@@ -31,14 +31,14 @@ pages, checked on December 2, 2026, and linked below.
 
 {/* Alternatives tables must be maintained in lexicographical (alphabetical) order by display name */}
 
-| Product   | Where did it come from?                                   | What did it say before?                                             | How do you correct it?                                                    |
-| :-------- | :-------------------------------------------------------- | :------------------------------------------------------------------ | :------------------------------------------------------------------------ |
-| Cognee    | [Document, chunk, and pipeline run][cognee-versioning]    | [Old node values are not kept][cognee-versioning]                   | [Write the node again with the same id][cognee-versioning]                |
-| Hindsight | [The source document][hindsight-memories]                 | [Edited facts carry an edit time][hindsight-memories]               | [Edit the fact, or invalidate it and undo that later][hindsight-memories] |
-| Letta     | Not described in the [memory docs][letta-memfs]           | [Git history of the memory files][letta-memfs]                      | [Edit the file and commit it][letta-memfs]                                |
-| Mem0      | [The conversation input behind each change][mem0-history] | [Old and new text for each change][mem0-history]                    | [Update the memory by id][mem0-update]                                    |
-| Worlds    | The source you record with the fact                       | Not kept for you. You can keep both facts, each with its source     | Run a [SPARQL update or patch](/worlds/update)                            |
-| Zep       | [The source episodes of each fact][zep-trace]             | [Times when a fact became valid and stopped being valid][zep-facts] | [Update the fact by id][zep-update], or [delete it][zep-delete]           |
+| Product   | Where did it come from?                                                                                | What did it say before?                                             | How do you correct it?                                                    |
+| :-------- | :----------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------ | :------------------------------------------------------------------------ |
+| Cognee    | [Document, chunk, and pipeline run][cognee-versioning]                                                 | [Old node values are not kept][cognee-versioning]                   | [Write the node again with the same id][cognee-versioning]                |
+| Hindsight | [The source document][hindsight-memories]                                                              | [Edited facts carry an edit time][hindsight-memories]               | [Edit the fact, or invalidate it and undo that later][hindsight-memories] |
+| Letta     | Not described in the [memory docs][letta-memfs]                                                        | [Git history of the memory files][letta-memfs]                      | [Edit the file and commit it][letta-memfs]                                |
+| Mem0      | [The conversation input behind each change][mem0-history]                                              | [Old and new text for each change][mem0-history]                    | [Update the memory by id][mem0-update]                                    |
+| Worlds    | The source you record with the fact. A hosted world can also record the API key and time of each write | Not kept for you. You can keep both facts, each with its source     | Run a [SPARQL update or patch](/worlds/update)                            |
+| Zep       | [The source episodes of each fact][zep-trace]                                                          | [Times when a fact became valid and stopped being valid][zep-facts] | [Update the fact by id][zep-update], or [delete it][zep-delete]           |
 
 The Mem0 history in this table is the hosted platform's API.
 
@@ -98,12 +98,18 @@ ORDER BY DESC(?date)
 
 You can see that the agent has two answers, and which source to check.
 
+A hosted world can also record which API key wrote each fact and when. This is
+off by default. To turn it on, send `{ "provenance": true }` to
+`PATCH https://data.wazoo.dev/worlds/{worldId}` with a world token. Read the
+records with `POST https://data.wazoo.dev/worlds/{worldId}/provenance`. Facts
+written while it is off have no records.
+
 ## When Worlds does not fit
 
 - You want memory to build itself from conversations or documents. Worlds does
   not extract facts for you.
-- You need a full change history without designing one. Worlds records the
-  sources you give it and does not keep previous versions of a fact.
+- You need a full change history without designing one. Worlds can record who
+  wrote a fact and when, but it does not keep previous versions of a fact.
 - You need a hosted product today. Hosted Worlds is in
   [private beta](/platform/private-beta). You can run the
   [open source SDK](https://github.com/wazootech/worlds-sdk-ts) now.
