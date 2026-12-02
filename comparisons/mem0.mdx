@@ -7,19 +7,19 @@ hidden: true
 
 ## At a glance
 
-|                 | Worlds                           | [Mem0](https://mem0.ai)                 |
-| :-------------- | :------------------------------- | :-------------------------------------- |
-| Data model      | RDF triples                      | Extracted memory items                  |
-| How facts enter | Curated import                   | Automatic extraction from conversations |
-| Retrieval       | Hybrid search + SPARQL           | Similarity search                       |
-| Provenance      | Recorded as data in named graphs | Item-level                              |
-| Query language  | SPARQL                           | SDK retrieval                           |
+|                 | Worlds                           | [Mem0](https://mem0.ai)                                                                    |
+| :-------------- | :------------------------------- | :----------------------------------------------------------------------------------------- |
+| Data model      | RDF triples                      | Extracted memory items                                                                     |
+| How facts enter | Curated import                   | Automatic extraction from conversations                                                    |
+| Retrieval       | Hybrid search + SPARQL           | [Semantic, keyword, and entity search](https://docs.mem0.ai/core-concepts/how-it-works)    |
+| Provenance      | Recorded as data in named graphs | [Change history for each memory](https://docs.mem0.ai/api-reference/memory/history-memory) |
+| Query language  | SPARQL                           | SDK retrieval                                                                              |
 
 ## The philosophical difference
 
 [Mem0](https://mem0.ai) captures memories from conversations and stores them as
-extracted items you retrieve by similarity. The memory layer decides what
-matters and returns the most similar entries when asked.
+extracted items. Search combines semantic similarity with keyword and entity
+matching. The memory layer decides what matters and returns the best matches.
 
 Worlds inverts that. You decide which facts matter, assert them as RDF triples,
 and the engine stores them in the graph. Retrieval is deterministic: the graph
@@ -28,7 +28,8 @@ which.
 
 Extracted memories are convenient for chat applications. They are weak when the
 agent's answer must be defensible, because the stored item is a model-generated
-summary rather than a fact tied to a source.
+summary. Mem0's hosted platform keeps the conversation input behind each change,
+so you can trace the summary, but the model still decided what it says.
 
 ## When Worlds fits
 
