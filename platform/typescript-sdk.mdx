@@ -79,7 +79,7 @@ console.log(data?.worlds);
 const created = await createWorld({
   client,
   body: {
-    world: { displayName: "Support Knowledge", region: "auto" },
+    displayName: "Support Knowledge",
   },
 });
 const worldId = created.data!.world.id;
