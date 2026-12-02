@@ -1,0 +1,196 @@
+---
+title: "Check a folder of Markdown notes and let an AI query it"
+sidebarTitle: "Check Markdown notes"
+description:
+  "Find broken links and missing fields in a folder of Markdown notes, then let
+  Claude or another AI tool ask questions about them."
+---
+
+A folder of notes gets worse over time. Links break when you rename files, and
+some notes are missing a field that the others have. An AI tool reading the
+folder will not notice either problem.
+
+[Wiki CLI](https://github.com/wazootech/wiki) is a free command line tool that
+checks a folder of Markdown files for both. It also lets an AI tool query the
+notes. Your files stay plain Markdown, and you do not need an account.
+
+## Set up the checks
+
+<Steps>
+  <Step title="Install Wiki CLI">
+    You need [Node.js](https://nodejs.org) 20 or later.
+
+    ```bash
+    npm install -g wazootech-wiki
+    ```
+
+  </Step>
+  <Step title="Create a wiki">
+    Run this in a new folder:
+
+    ```bash
+    wiki init
+    ```
+
+    It creates a `wiki.yml` settings file and an empty `wiki` folder. Put your
+    notes in `wiki`. To use a folder you already have, change `wiki.input` in
+    `wiki.yml` to its name. File names cannot contain spaces.
+
+  </Step>
+  <Step title="Add fields to your notes">
+    Fields go between the `---` lines at the top of a note. This is called
+    frontmatter. `type` says what the note is about.
+
+    ```markdown title="wiki/Sandra_Ortiz.md"
+    ---
+    type: schema:Person
+    name: Sandra Ortiz
+    ---
+
+    # Sandra Ortiz
+    ```
+
+    ```markdown title="wiki/Billing_Migration.md"
+    ---
+    type: schema:Project
+    name: Billing migration
+    manager: wiki:Sandra_Ortiz
+    ---
+
+    # Billing migration
+
+    Run by [Sandra](Sandra_Ortiz.md).
+    ```
+
+    This third note has two problems. It has no manager, and it links to a note
+    that does not exist.
+
+    ```markdown title="wiki/Search_Rewrite.md"
+    ---
+    type: schema:Project
+    name: Search rewrite
+    ---
+
+    # Search rewrite
+
+    Follows the [launch plan](Launch_Plan.md).
+    ```
+
+  </Step>
+  <Step title="Say which fields are required">
+    Rules are notes too. This one says that every project needs a name and a
+    manager:
+
+    ```markdown title="wiki/Project_Shape.md"
+    ---
+    type: sh:NodeShape
+    sh:targetClass: schema:Project
+    sh:property:
+      - sh:path: schema:name
+        sh:minCount: 1
+      - sh:path: schema:manager
+        sh:minCount: 1
+        sh:message: Every project needs a manager.
+    ---
+
+    # Project shape
+
+    Rules for project notes.
+    ```
+
+    The rules use [SHACL](https://www.w3.org/TR/shacl/), a W3C standard for
+    checking data.
+
+  </Step>
+</Steps>
+
+## Find missing fields
+
+```bash
+wiki check
+```
+
+The report names the note and the rule it breaks. This is the part that matters:
+
+```text title="Output (shortened)"
+Focus Node: <https://wiki.example.org/Search_Rewrite>
+Result Path: <https://schema.org/manager>
+Message: Every project needs a manager.
+```
+
+## Find broken links
+
+```bash
+wiki lint --strict
+```
+
+```text title="Output"
+Errors:
+  - In Search_Rewrite: Broken Markdown link [Launch_Plan.md] points to non-existent document.
+```
+
+Without `--strict`, broken links are warnings, and you only see them with
+`wiki lint -v`.
+
+Both commands exit with code 1 when they find an error, so you can run them in
+CI or a Git hook. They print nothing when everything passes.
+
+## Ask a question yourself
+
+Add `manager: wiki:Sandra_Ortiz` to `Search_Rewrite.md`. Then save this query,
+which asks for every project Sandra manages:
+
+```sparql title="sandra.rq"
+PREFIX schema: <https://schema.org/>
+PREFIX wiki: <https://wiki.example.org/>
+
+SELECT ?name WHERE {
+  ?project a schema:Project ;
+    schema:name ?name ;
+    schema:manager wiki:Sandra_Ortiz .
+}
+ORDER BY ?name
+```
+
+```bash
+wiki query < sandra.rq
+```
+
+```text title="Output"
+name
+-----------------
+Billing migration
+Search rewrite
+```
+
+In PowerShell, use `Get-Content sandra.rq | wiki query`.
+
+## Let an AI query it
+
+Wiki CLI includes an MCP server, which is how AI tools connect to other
+programs. To add it to Claude Code, use the full path to the folder that holds
+`wiki.yml`:
+
+```bash
+claude mcp add wiki -- wiki -c /path/to/your/folder mcp
+```
+
+Then ask a question such as "which projects does Sandra manage?". Claude can
+read pages, follow links between them, and run queries. The server is read-only
+unless you start it with `--allow-write`.
+
+Other tools that support MCP can run the same command:
+`wiki -c /path/to/your/folder mcp`.
+
+## Know the limits
+
+- Wiki CLI can only check fields that you write down. It does not read the body
+  of a note and fill them in for you.
+- File names cannot contain spaces. `wiki check` reports each one as an error,
+  so rename `Launch Plan.md` to `Launch_Plan.md` first.
+
+## Next steps
+
+- [Wiki CLI documentation](https://wiki.wazoo.dev)
+- [Combine several wikis](/guides/multi-wiki)
+- [Get exact answers instead of similar text](/guides/exact-answers)
