@@ -60,7 +60,7 @@ Worlds is deliberately narrow. It does not:
 | [Letta](/comparisons/letta)                               | Stateful agent runtime          | Files and vector index                  | File-level               | Self-host              |
 | [LLM Wiki](/comparisons/llm-wiki)                         | Agent-compiled markdown wiki    | File traversal & wikilinks              | Article-level            | Vault files            |
 | [Maindex](/comparisons/maindex)                           | Typed memory layer              | MCP-based retrieval                     | Provenance-typed         | Managed                |
-| [Mem0](/comparisons/mem0)                                 | Extracted agent memories        | Similarity search                       | Item-level               | Hosted or self-host    |
+| [Mem0](/comparisons/mem0)                                 | Extracted agent memories        | Semantic, keyword & entity search       | Per-memory history       | Hosted or self-host    |
 | [Memblock](/comparisons/memblock)                         | Block-based memory structures   | Block lookup + vectors                  | Session-level            | Managed                |
 | [MemClaw](/comparisons/memclaw)                           | Shared fleet partition          | Partition-aware retrieval               | Governed access          | Managed                |
 | [MemMachine](/comparisons/memmachine)                     | Graph + SQL hybrid              | Graph traversal + vectors               | Graph-derived            | Self-host or cloud     |
@@ -79,7 +79,7 @@ Worlds is deliberately narrow. It does not:
 | [Twilio Memory Store](/comparisons/twilio-memory-store)   | Structured memory buckets       | Bucket lookup + vectors                 | Bucket-level             | Managed                |
 | [Vault-LD](/comparisons/vault-ld)                         | Markdown to/from RDF round-trip | YAML-LD + `@context` parser             | Note-level               | Open specification     |
 | [Vector databases](/comparisons/vector-databases)         | Embedding index                 | Nearest neighbors                       | None                     | Usually hosted         |
-| [Zep](/comparisons/zep)                                   | Extracted agent memories        | Similarity search                       | Session-level            | Hosted or self-host    |
+| [Zep](/comparisons/zep)                                   | Temporal knowledge graph        | Semantic, full-text & graph search      | Source episodes per fact | Hosted or self-host    |
 
 Polygres adds graph-style retrieval over Postgres records rather than RDF
 triples. Turso is the substrate underneath Worlds' `worlds-libsql` adapter

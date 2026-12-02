@@ -7,20 +7,22 @@ hidden: true
 
 ## At a glance
 
-|                 | Worlds                           | [Zep](https://www.getzep.com)           |
-| :-------------- | :------------------------------- | :-------------------------------------- |
-| Data model      | RDF triples                      | Session memory and extracted entities   |
-| How facts enter | Curated import                   | Automatic extraction from conversations |
-| Retrieval       | Hybrid search + SPARQL           | Similarity search                       |
-| Provenance      | Recorded as data in named graphs | Session-level                           |
-| Query language  | SPARQL                           | SDK retrieval                           |
+|                 | Worlds                           | [Zep](https://www.getzep.com)                                                            |
+| :-------------- | :------------------------------- | :--------------------------------------------------------------------------------------- |
+| Data model      | RDF triples                      | Temporal knowledge graph of extracted entities and facts                                 |
+| How facts enter | Curated import                   | Automatic extraction from conversations                                                  |
+| Retrieval       | Hybrid search + SPARQL           | [Semantic, full-text, and graph search](https://help.getzep.com/searching-the-graph)     |
+| Provenance      | Recorded as data in named graphs | [Each fact links to its source episodes](https://help.getzep.com/v4/source-traceability) |
+| Query language  | SPARQL                           | SDK retrieval                                                                            |
 
 ## The philosophical difference
 
 [Zep](https://www.getzep.com) keeps long-term memory for agents by capturing
-conversation history and extracting entities and facts over time. Retrieval
-returns what is similar to the current context, with temporal awareness baked
-into the memory model.
+conversation history and extracting entities and facts over time into a
+knowledge graph. Search combines semantic similarity with full-text search and
+can expand along the graph. Each fact records when it became valid and when it
+stopped being valid. [Graphiti](/comparisons/graphiti) is the open source engine
+behind it.
 
 Worlds stores facts you assert as RDF triples in named graphs. The engine does
 not watch conversations and extract from them. You curate, the graph holds, and
@@ -28,8 +30,8 @@ not watch conversations and extract from them. You curate, the graph holds, and
 
 Temporal memory is valuable for chat continuity: the agent remembers what
 happened earlier in the session. It is a weaker foundation for acting on facts,
-because the recalled item is a derived memory, not a fact with a verifiable
-source.
+because a model extracted the recalled fact. Zep links it to the source episode,
+but its documentation notes that this does not establish that the fact is true.
 
 ## When Worlds fits
 
