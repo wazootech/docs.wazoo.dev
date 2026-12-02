@@ -1,0 +1,155 @@
+---
+title: "Get exact answers instead of similar text"
+sidebarTitle: "Exact answers"
+description:
+  "Give your AI agent facts it can query, so a question like 'which projects
+  does Sandra manage?' returns the full, correct list."
+---
+
+Vector search returns the passages that look most like your question. That works
+for "what did we say about billing?". It works badly for "which projects does
+Sandra manage?", because that question has one correct list. The closest
+passages can miss a project, or include one that Sandra only commented on.
+
+For questions like that, store the facts and query them. This guide does it in
+one file, on your machine, with no account and no model key.
+
+## Choose the right tool for the question
+
+| Question                                        | Use            |
+| :---------------------------------------------- | :------------- |
+| "What did we discuss about the billing change?" | Text search    |
+| "Which projects does Sandra manage?"            | A fact query   |
+| "How many projects have no manager?"            | A fact query   |
+| "Who is Sandra?", then a question about them    | Both, in order |
+
+You often need both. Search turns a name into an identifier, and the query uses
+that identifier to get the exact answer.
+
+## Build it
+
+<Steps>
+  <Step title="Install the packages">
+    You need [Node.js](https://nodejs.org).
+
+    ```bash
+    npm init -y
+    npx jsr add @worlds/sdk @wazoo/sparql-engine
+    ```
+
+  </Step>
+  <Step title="Store some facts">
+    Create `exact.mjs`. The facts are written in
+    [Turtle](https://www.w3.org/TR/turtle/), a plain text format where each
+    statement is a subject, a property, and a value.
+
+    ```js title="exact.mjs"
+    import { WorldsSdk } from "@worlds/sdk";
+    import { RdfjsQuadStore, RdfjsSearchIndex } from "@worlds/sdk/rdfjs";
+    import { MemoryStore, WazooSparqlEngine } from "@wazoo/sparql-engine";
+
+    const store = new MemoryStore();
+    const world = new WorldsSdk({
+      quadStore: new RdfjsQuadStore({ store }),
+      searchIndex: new RdfjsSearchIndex(store),
+      sparqlEngine: new WazooSparqlEngine({ store }),
+    });
+
+    await world.import({
+      source: {
+        kind: "serialized",
+        contentType: "text/turtle",
+        data: `
+          @prefix ex: <https://example.com/> .
+          @prefix schema: <https://schema.org/> .
+
+          ex:sandra a schema:Person ; schema:name "Sandra Ortiz" .
+          ex:gregory a schema:Person ; schema:name "Gregory Davidson" .
+
+          ex:billing a schema:Project ; schema:name "Billing migration" ;
+            ex:managedBy ex:sandra .
+          ex:search a schema:Project ; schema:name "Search rewrite" ;
+            ex:managedBy ex:sandra .
+          ex:mobile a schema:Project ; schema:name "Mobile app" ;
+            ex:managedBy ex:gregory .
+        `,
+      },
+    });
+    ```
+
+  </Step>
+  <Step title="Find the person, then query the facts">
+    Add this to the end of the file. `findPerson` searches by name.
+    `projectsManagedBy` asks for every project with that manager.
+
+    ```js title="exact.mjs"
+    export async function findPerson(name) {
+      const { results } = await world.search({ query: name });
+      return [...new Set(results.map((result) => result.subject))];
+    }
+
+    export async function projectsManagedBy(personIri) {
+      const response = await world.sparql({
+        query: `
+          PREFIX ex: <https://example.com/>
+          PREFIX schema: <https://schema.org/>
+          SELECT ?name WHERE {
+            ?project a schema:Project ;
+              schema:name ?name ;
+              ex:managedBy <${personIri}> .
+          }
+          ORDER BY ?name`,
+      });
+      return response.data.results.bindings.map((row) => row.name.value);
+    }
+
+    const [sandra] = await findPerson("Sandra");
+    console.log(sandra);
+    console.log(await projectsManagedBy(sandra));
+    ```
+
+  </Step>
+  <Step title="Run it">
+    ```bash
+    node exact.mjs
+    ```
+
+    ```text title="Output"
+    https://example.com/sandra
+    [ 'Billing migration', 'Search rewrite' ]
+    ```
+
+    You get both of Sandra's projects and not Gregory's. Running it again gives
+    the same answer.
+
+  </Step>
+</Steps>
+
+## Give it to your agent
+
+Expose the two functions as tools. The model decides which one to call, and the
+answer comes from the stored facts. See [AI SDK](/integrations/ai-sdk) and
+[Mastra](/integrations/mastra) for setup.
+
+Two things to handle when you do:
+
+- A search can match more than one person. Return every match and have the agent
+  ask which one the user means.
+- Only put identifiers that came from your own search results into a query. Do
+  not paste raw user text into it.
+
+## Know the limits
+
+- The answer is only as good as the stored facts. If nobody recorded that Sandra
+  manages a project, the query will not find it.
+- Someone has to write the facts down. Worlds does not extract them from your
+  documents.
+- This example keeps everything in memory, so the facts are gone when the
+  process ends. To keep them, use a [hosted world](/worlds/first-query) or a
+  [storage adapter](/projects/worlds).
+
+## Next steps
+
+- [Query](/worlds/query): more about the query language, SPARQL
+- [Search](/worlds/search): how text search in a world works
+- [Trace a wrong memory to its source](/comparisons/mem0-alternatives)

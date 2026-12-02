@@ -115,6 +115,8 @@
           "guides/memory",
           "guides/company-brain",
           "guides/custom-sparql-engine",
+          "guides/exact-answers",
+          "guides/check-markdown-notes",
           "guides/entity-resolution",
           "guides/rdf-objections",
           "guides/multi-wiki",
@@ -162,6 +164,7 @@
         "group": "Comparisons",
         "pages": [
           "comparisons/index",
+          "comparisons/mem0-alternatives",
           "comparisons/cocoindex",
           "comparisons/cognee",
           "comparisons/diy-memory-infra",

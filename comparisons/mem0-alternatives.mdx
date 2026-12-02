@@ -1,0 +1,137 @@
+---
+title: "Mem0 alternatives when you need to see why a memory is wrong"
+sidebarTitle: "Mem0 alternatives"
+description:
+  "How Mem0, Zep, Letta, Cognee, Hindsight, and Worlds let you trace, inspect,
+  and correct a wrong agent memory, with prices and licenses."
+---
+
+Your agent told a customer something false, and the false thing was in its
+memory. To fix it, you need to answer three questions: where did this memory
+come from, what did it say before, and how do you correct it?
+
+This page compares six products on those questions. We make one of them, Wazoo
+Worlds. The facts about the others come from their own documentation and pricing
+pages, checked on December 2, 2026, and linked below.
+
+## Short answer
+
+- If you want memories extracted from conversations and a change history for
+  each one, start with Mem0. It may already do what you need.
+- If facts change over time and you want each one linked to the message it came
+  from, look at Zep, or at Graphiti, the open source engine behind it.
+- If you want to read and edit memory as files with Git history, look at Letta.
+- If your memory comes from documents, look at Cognee.
+- If you want to correct or retire one extracted fact and have later conclusions
+  updated, look at Hindsight.
+- If you would rather decide what gets stored than debug what a model extracted,
+  look at Worlds.
+
+## Compare how they explain a wrong memory
+
+{/* Alternatives tables must be maintained in lexicographical (alphabetical) order by display name */}
+
+| Product   | Where did it come from?                                   | What did it say before?                                             | How do you correct it?                                                    |
+| :-------- | :-------------------------------------------------------- | :------------------------------------------------------------------ | :------------------------------------------------------------------------ |
+| Cognee    | [Document, chunk, and pipeline run][cognee-versioning]    | [Old node values are not kept][cognee-versioning]                   | [Write the node again with the same id][cognee-versioning]                |
+| Hindsight | [The source document][hindsight-memories]                 | [Edited facts carry an edit time][hindsight-memories]               | [Edit the fact, or invalidate it and undo that later][hindsight-memories] |
+| Letta     | Not described in the [memory docs][letta-memfs]           | [Git history of the memory files][letta-memfs]                      | [Edit the file and commit it][letta-memfs]                                |
+| Mem0      | [The conversation input behind each change][mem0-history] | [Old and new text for each change][mem0-history]                    | [Update the memory by id][mem0-update]                                    |
+| Worlds    | The source you record with the fact                       | Not kept for you. You can keep both facts, each with its source     | Run a [SPARQL update or patch](/worlds/update)                            |
+| Zep       | [The source episodes of each fact][zep-trace]             | [Times when a fact became valid and stopped being valid][zep-facts] | [Update the fact by id][zep-update], or [delete it][zep-delete]           |
+
+The Mem0 history in this table is the hosted platform's API.
+
+## Compare prices and licenses
+
+| Product   | Open source license                      | Hosted price                                                                                          |
+| :-------- | :--------------------------------------- | :---------------------------------------------------------------------------------------------------- |
+| Cognee    | [Apache-2.0][cognee-repo]                | [Free with 100M tokens included, then 10 cents per 1M tokens. Premium is $99 a month][cognee-pricing] |
+| Hindsight | [MIT][hindsight-repo]                    | [Usage-based, from a prepaid balance][hindsight-pricing]                                              |
+| Letta     | [Apache-2.0][letta-repo]                 | [Free for up to 3 stateful agents. Pro is $20 a month][letta-pricing]                                 |
+| Mem0      | [Apache-2.0][mem0-repo]                  | [Free plan. After 30 days it needs your own model key to add memories][mem0-pricing]                  |
+| Worlds    | [WTFPL][worlds-repo]                     | [Free during private beta](/platform/pricing). Access is by request                                   |
+| Zep       | [Apache-2.0 for Graphiti][graphiti-repo] | [10,000 free credits a month. Flex is $125 a month][zep-pricing]                                      |
+
+## How this works in Worlds
+
+Worlds does not extract memories from conversations. Your code or your agent
+writes each fact on purpose, which means a wrong fact was written by something
+you can find. To make it findable, store each fact in a named graph for its
+source, and describe that source with facts of its own.
+
+Here, two sources disagree about how a customer wants to be contacted:
+
+```turtle title="memory.trig"
+@prefix ex: <https://example.com/> .
+@prefix schema: <https://schema.org/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+ex:call-nov-03 { ex:sandra ex:prefers ex:email . }
+ex:ticket-118 { ex:sandra ex:prefers ex:phone . }
+
+ex:call-nov-03 dcterms:title "Sales call, 3 November" ;
+  dcterms:date "2026-11-03"^^xsd:date .
+ex:ticket-118 dcterms:title "Support ticket 118" ;
+  dcterms:date "2026-11-20"^^xsd:date .
+```
+
+This query returns each answer with the source that supports it, newest first:
+
+```sparql title="Why does the agent believe this?"
+PREFIX ex: <https://example.com/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+
+SELECT ?value ?source ?date WHERE {
+  GRAPH ?graph { ex:sandra ex:prefers ?value }
+  ?graph dcterms:title ?source ;
+    dcterms:date ?date .
+}
+ORDER BY DESC(?date)
+```
+
+| value                       | source                 | date       |
+| :-------------------------- | :--------------------- | :--------- |
+| `https://example.com/phone` | Support ticket 118     | 2026-11-20 |
+| `https://example.com/email` | Sales call, 3 November | 2026-11-03 |
+
+You can see that the agent has two answers, and which source to check.
+
+## When Worlds does not fit
+
+- You want memory to build itself from conversations or documents. Worlds does
+  not extract facts for you.
+- You need a full change history without designing one. Worlds records the
+  sources you give it and does not keep previous versions of a fact.
+- You need a hosted product today. Hosted Worlds is in
+  [private beta](/platform/private-beta). You can run the
+  [open source SDK](https://github.com/wazootech/worlds-sdk-ts) now.
+
+## Next steps
+
+- [Get exact answers instead of similar text](/guides/exact-answers)
+- [Compare Worlds with each product](/comparisons/index)
+- [Update facts in a world](/worlds/update)
+
+[cognee-versioning]:
+  https://docs.cognee.ai/core-concepts/further-concepts/memory-versioning
+[cognee-repo]: https://github.com/topoteretes/cognee
+[cognee-pricing]: https://www.cognee.ai/pricing
+[hindsight-memories]: https://hindsight.ai/oss/developer/api/memories
+[hindsight-repo]: https://github.com/hindsightai/hindsight
+[hindsight-pricing]: https://hindsight.ai/oss/cloud-enterprise/hindsight-cloud
+[letta-memfs]: https://docs.letta.com/concepts/memfs
+[letta-repo]: https://github.com/letta-ai/letta
+[letta-pricing]: https://docs.letta.com/letta-code/pricing
+[mem0-history]: https://docs.mem0.ai/api-reference/memory/history-memory
+[mem0-update]: https://docs.mem0.ai/core-concepts/memory-operations/update
+[mem0-repo]: https://github.com/mem0ai/mem0
+[mem0-pricing]: https://docs.mem0.ai/platform/pricing
+[worlds-repo]: https://github.com/wazootech/worlds-sdk-ts
+[zep-trace]: https://help.getzep.com/v4/source-traceability
+[zep-facts]: https://help.getzep.com/v4/facts
+[zep-update]: https://help.getzep.com/v4/adding-fact-triplets
+[zep-delete]: https://help.getzep.com/v4/deleting-data-from-the-graph
+[zep-pricing]: https://www.getzep.com/pricing
+[graphiti-repo]: https://github.com/getzep/graphiti
