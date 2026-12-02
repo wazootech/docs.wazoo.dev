@@ -53,7 +53,7 @@ import { createTools } from "@wazoo/tools";
 
 const store = new Store();
 const client = new WorldsSdk({
-  quadStore: new RdfjsQuadStore(store),
+  quadStore: new RdfjsQuadStore({ store }),
   searchIndex: new RdfjsSearchIndex(store),
   sparqlEngine: new WazooSparqlEngine({ store }),
 });
