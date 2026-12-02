@@ -211,9 +211,8 @@ turn when you send a terminate message, which the SDK's `close()` does.
     ```
 
     <Note>
-      The hosted beta currently runs keyword full-text search. Vector
-      ranking and the hybrid flow are coming; see [Search](/worlds/search)
-      for the current status. SPARQL is the structured recall path either
+      The hosted beta runs keyword full-text search by default. To add vector
+      ranking, [bring your own embedding key](/guides/byok-embeddings). SPARQL is the structured recall path either
       way, so prompt the agent to prefer it for questions about relations
       (who manages what, which entities have which property) and to use
       search for fuzzy text lookups.

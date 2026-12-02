@@ -42,9 +42,10 @@ These are active limitations during the private beta:
 - Free, with limits: private beta access is free and paid plans are not
   available yet. A daily write limit and a limit of 10 active Worlds apply, and
   both may be adjusted. See [Pricing](/platform/pricing#usage-limits).
-- Search: the hosted beta uses full-text search only; an embedding provider is
-  not configured. Successful imports rebuild the full-text projection, but the
-  manual [Reindex](/console/reindex) action currently reports completion without
+- Search: the hosted beta uses full-text search by default. To add vector search
+  to a world, [bring your own embedding key](/guides/byok-embeddings).
+  Successful imports rebuild the full-text projection, but the manual
+  [Reindex](/console/reindex) action currently reports completion without
   rebuilding.
 - Mobile responsiveness: the console is optimized for desktop browsers.
 
