@@ -7,13 +7,13 @@ hidden: true
 
 ## At a glance
 
-|                | Linked Markdown (Wazoo)                                                                                                                          | [Vault-LD](https://github.com/The-Knowledge-Graph-Guys/vault-ld) (The-Knowledge-Graph-Guys) |
-| :------------- | :----------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------ |
-| Core focus     | Formal W3C specification, multi-lang Extract API, & toolchain                                                                                    | Open specification & round-trip parser concept                                              |
-| Frontmatter    | Standard JSON-LD / YAML-LD frontmatter                                                                                                           | YAML-LD (JSON-LD serialized as YAML) with `@context`                                        |
-| Reference SDKs | PyPI ([`linked-markdown`](https://pypi.org/project/linked-markdown/)) & JSR ([`@wazoo/linked-markdown`](https://jsr.io/@wazoo/linked-markdown/)) | Reference specification repo                                                                |
-| Ecosystem      | Integrated with [`wiki`](/projects/wiki), [`Worlds`](/projects/worlds), and [`memsdk`](/projects/memsdk)                                         | Standalone note vault specification                                                         |
-| Publications   | Published W3C CG Editor's Draft & [Zenodo DOI paper](https://zenodo.org/records/21216085)                                                        | Open specification (`SPEC.md`)                                                              |
+|                | Linked Markdown (Wazoo)                                                                                                                                                | [Vault-LD](https://github.com/The-Knowledge-Graph-Guys/vault-ld) (The-Knowledge-Graph-Guys) |
+| :------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------ |
+| Core focus     | Formal W3C specification, multi-lang Extract API, & toolchain                                                                                                          | Open specification & round-trip parser concept                                              |
+| Frontmatter    | Standard JSON-LD / YAML-LD frontmatter                                                                                                                                 | YAML-LD (JSON-LD serialized as YAML) with `@context`                                        |
+| Reference SDKs | PyPI ([`linked-markdown`](https://pypi.org/project/linked-markdown/)) & npm ([`@wazootech/linked-markdown`](https://www.npmjs.com/package/@wazootech/linked-markdown)) | Reference specification repo                                                                |
+| Ecosystem      | Integrated with [`wiki`](/projects/wiki), [`Worlds`](/projects/worlds), and [`memsdk`](/projects/memsdk)                                                               | Standalone note vault specification                                                         |
+| Publications   | Published W3C CG Editor's Draft & [Zenodo DOI paper](https://zenodo.org/records/21216085)                                                                              | Open specification (`SPEC.md`)                                                              |
 
 ## The convergence of Linked Markdown and Vault-LD
 
@@ -49,9 +49,9 @@ format:
 
 - Linked Markdown (LMD) is backed by production-grade tooling: official
   multi-language Extract APIs (`linked-markdown-py` on PyPI,
-  `@wazoo/linked-markdown` on JSR), a formal W3C Community Group Editor's Draft,
-  a published research paper (Zenodo DOI: `10.5281/zenodo.21216085`), and a
-  complete CLI toolchain (`wiki`, `memory`, `memsdk`, and Wazoo Worlds).
+  `@wazootech/linked-markdown` on npm), a formal W3C Community Group Editor's
+  Draft, a published research paper (Zenodo DOI: `10.5281/zenodo.21216085`), and
+  a complete CLI toolchain (`wiki`, `memory`, `memsdk`, and Wazoo Worlds).
 - Vault-LD is an open specification (`SPEC.md`) for lossless round-trip parsing
   in personal knowledge bases.
 
@@ -60,10 +60,9 @@ format:
 - Ready-to-install packages for Python
   ([`pip install linked-markdown`](https://pypi.org/project/linked-markdown/))
   and TypeScript
-  ([`jsr:@wazoo/linked-markdown`](https://jsr.io/@wazoo/linked-markdown)) with
-  deterministic
-  [`extract()`](https://jsr.io/@wazoo/linked-markdown/doc/~/extract) APIs that
-  convert markdown directly to RDF quads and JSON-LD nodes.
+  ([`npm install @wazootech/linked-markdown`](https://www.npmjs.com/package/@wazootech/linked-markdown))
+  with deterministic [`extract()`](/projects/linked-markdown#parse-frontmatter)
+  APIs that convert markdown directly to RDF quads and JSON-LD nodes.
 - A formal W3C JSON-LD Community Group specification and a published DOI paper
   on semantic Markdown infrastructure.
 - Native integration with the `wiki` CLI (linting, SHACL shape validation,

@@ -11,11 +11,11 @@ The `WorldsSdk` facade does not care which engine answers SPARQL. The
 
 ## Which path?
 
-| I need…                                     | Use                              | Install                             |
-| ------------------------------------------- | -------------------------------- | ----------------------------------- |
-| SPARQL over an in-memory or RDF/JS store    | `WazooSparqlEngine` (built-in)   | `@wazoo/sparql-engine`              |
-| Federation across multiple SPARQL endpoints | Comunica engine (this guide)     | `@comunica/query-sparql-rdfjs-lite` |
-| A custom backend (libSQL, Postgres, etc.)   | Implement the interface yourself | `@wazoo/sparql-engine` for types    |
+| I need…                                     | Use                              | Install                              |
+| ------------------------------------------- | -------------------------------- | ------------------------------------ |
+| SPARQL over an in-memory or RDF/JS store    | `WazooSparqlEngine` (built-in)   | `@wazootech/sparql-engine`           |
+| Federation across multiple SPARQL endpoints | Comunica engine (this guide)     | `@comunica/query-sparql-rdfjs-lite`  |
+| A custom backend (libSQL, Postgres, etc.)   | Implement the interface yourself | `@wazootech/sparql-engine` for types |
 
 ### Built-in engine (zero config)
 
@@ -23,9 +23,9 @@ If you have an RDF/JS `Store`, the built-in engine covers SPARQL 1.1 & 1.2 with
 timeout and abort handling — no adapter needed:
 
 ```typescript
-import { WorldsSdk } from "@worlds/sdk";
-import { RdfjsQuadStore, RdfjsSearchIndex } from "@worlds/sdk/rdfjs";
-import { WazooSparqlEngine, MemoryStore } from "@wazoo/sparql-engine";
+import { WorldsSdk } from "@wazootech/worlds-sdk";
+import { RdfjsQuadStore, RdfjsSearchIndex } from "@wazootech/worlds-sdk/rdfjs";
+import { WazooSparqlEngine, MemoryStore } from "@wazootech/sparql-engine";
 
 const store = new MemoryStore();
 const client = new WorldsSdk({
@@ -50,7 +50,8 @@ implement the interface yourself. It is a single method.
 ## The contract
 
 `SparqlEngineInterface` (defined in
-[`@wazoo/sparql-engine`](https://jsr.io/@wazoo/sparql-engine)) has one method:
+[`@wazootech/sparql-engine`](https://www.npmjs.com/package/@wazootech/sparql-engine))
+has one method:
 
 ```typescript
 execute(request: SparqlRequest): Promise<SparqlResponse>;
@@ -62,18 +63,38 @@ execute(request: SparqlRequest): Promise<SparqlResponse>;
   `{ kind: "ask", data }`, `{ kind: "construct", data }`, or `{ kind: "void" }`.
 
 The types (`SparqlEngineInterface`, `SparqlRequest`, `SparqlResponse`,
-`SparqlValue`, etc.) are defined in `@wazoo/sparql-engine` and re-exported
-through `@worlds/sdk/sparql-engine` for SDK consumers. If you are implementing
-an engine, import from `@wazoo/sparql-engine` directly.
+`SparqlValue`, etc.) are defined in `@wazootech/sparql-engine` and re-exported
+through `@wazootech/worlds-sdk/sparql-engine` for SDK consumers. If you are
+implementing an engine, import from `@wazootech/sparql-engine` directly.
 
 ## Install
 
 Comunica and its RDF/JS types are npm packages. The types and term converter
 come from the Wazoo SPARQL engine:
 
-```bash
-deno add npm:@comunica/query-sparql-rdfjs-lite npm:@rdfjs/types jsr:@wazoo/sparql-engine
+<CodeGroup>
+
+```bash npm
+npm install @comunica/query-sparql-rdfjs-lite @rdfjs/types @wazootech/worlds-sdk @wazootech/sparql-engine
 ```
+
+```bash deno
+deno add npm:@comunica/query-sparql-rdfjs-lite npm:@rdfjs/types npm:@wazootech/worlds-sdk npm:@wazootech/sparql-engine
+```
+
+```bash pnpm
+pnpm add --allow-build=core-js @comunica/query-sparql-rdfjs-lite @rdfjs/types @wazootech/worlds-sdk @wazootech/sparql-engine
+```
+
+```bash yarn
+yarn add @comunica/query-sparql-rdfjs-lite @rdfjs/types @wazootech/worlds-sdk @wazootech/sparql-engine
+```
+
+```bash bun
+bun add @comunica/query-sparql-rdfjs-lite @rdfjs/types @wazootech/worlds-sdk @wazootech/sparql-engine
+```
+
+</CodeGroup>
 
 ## Implement the interface
 
@@ -82,18 +103,20 @@ imports and SPARQL queries see one consistent dataset.
 
 Comunica returns raw RDF/JS terms in async streams. The `SparqlEngineInterface`
 expects SPARQL JSON results format. The `rdfTermToSparqlValue` function from
-`@wazoo/sparql-engine` handles the conversion (including RDF 1.2 directional
+`@wazootech/sparql-engine` handles the conversion (including RDF 1.2 directional
 language-tagged literals).
 
 ```typescript comunica-sparql-engine.ts
 import { QueryEngine } from "@comunica/query-sparql-rdfjs-lite";
 import type * as rdfjs from "@rdfjs/types";
 import type {
+  SparqlBinding,
   SparqlEngineInterface,
   SparqlRequest,
   SparqlResponse,
-} from "@wazoo/sparql-engine";
-import { rdfTermToSparqlValue } from "@wazoo/sparql-engine";
+  WazooSparqlEngineOptions,
+} from "@wazootech/sparql-engine";
+import { rdfTermToSparqlValue } from "@wazootech/sparql-engine";
 
 /** Minimal shape of a Comunica query result. */
 interface ComunicaResult {
@@ -105,7 +128,7 @@ interface ComunicaResult {
 export class ComunicaSparqlEngine implements SparqlEngineInterface {
   readonly #engine = new QueryEngine();
 
-  constructor(private readonly store: rdfjs.Store) {}
+  constructor(private readonly store: WazooSparqlEngineOptions["store"]) {}
 
   async execute(request: SparqlRequest): Promise<SparqlResponse> {
     return await this.#run(request);
@@ -113,7 +136,8 @@ export class ComunicaSparqlEngine implements SparqlEngineInterface {
 
   async #run(request: SparqlRequest): Promise<SparqlResponse> {
     const result = (await this.#engine.query(request.query, {
-      sources: [this.store],
+      // The built-in store's types leave out Node.js stream methods.
+      sources: [this.store as unknown as rdfjs.Store],
       baseIRI: request.baseIri,
     })) as ComunicaResult;
 
@@ -143,16 +167,16 @@ export class ComunicaSparqlEngine implements SparqlEngineInterface {
 
   async #select(result: ComunicaResult): Promise<{
     head: { vars: string[] };
-    results: { bindings: Record<string, unknown>[] };
+    results: { bindings: SparqlBinding[] };
   }> {
     const meta = await result.metadata!();
     const vars = meta.variables.map((v) => v.value);
-    const bindings: Record<string, unknown>[] = [];
+    const bindings: SparqlBinding[] = [];
 
     for await (const b of (await result.execute()) as AsyncIterable<{
       get(v: string): rdfjs.Term | undefined;
     }>) {
-      const row: Record<string, unknown> = {};
+      const row: SparqlBinding = {};
       for (const v of vars) {
         const term = b.get(v);
         if (term) row[v] = rdfTermToSparqlValue(term);
@@ -232,9 +256,9 @@ Swap the engine in the same way you would configure any other
 `SparqlEngineInterface`:
 
 ```typescript index.ts
-import { WorldsSdk } from "@worlds/sdk";
-import { RdfjsQuadStore, RdfjsSearchIndex } from "@worlds/sdk/rdfjs";
-import { MemoryStore } from "@wazoo/sparql-engine";
+import { WorldsSdk } from "@wazootech/worlds-sdk";
+import { RdfjsQuadStore, RdfjsSearchIndex } from "@wazootech/worlds-sdk/rdfjs";
+import { MemoryStore } from "@wazootech/sparql-engine";
 import { ComunicaSparqlEngine } from "./comunica-sparql-engine.ts";
 
 const store = new MemoryStore();
@@ -252,16 +276,17 @@ interface documents.
 
 ## Notes
 
-- **Import from `@wazoo/sparql-engine`, not `@worlds/sdk`.** The SDK re-exports
-  the types for convenience (`@worlds/sdk/sparql-engine`), but
-  `@wazoo/sparql-engine` is where they are defined. Engine implementors should
-  depend on `@wazoo/sparql-engine` directly — it gives you the interface, the
-  types, and `rdfTermToSparqlValue` in one import.
+- **Import from `@wazootech/sparql-engine`, not `@wazootech/worlds-sdk`.** The
+  SDK re-exports the types for convenience
+  (`@wazootech/worlds-sdk/sparql-engine`), but `@wazootech/sparql-engine` is
+  where they are defined. Engine implementors should depend on
+  `@wazootech/sparql-engine` directly — it gives you the interface, the types,
+  and `rdfTermToSparqlValue` in one import.
 - **Transactional updates.** Comunica writes directly to the store. If your
   backend needs atomic writes through its own transaction (like the built-in
   engine's `createTransaction`), wrap the read store in a
-  `TransactionalRdfjsStore` from `@worlds/sdk/quad-store`, hand that to the
-  engine, and commit on `void` responses.
+  `TransactionalRdfjsStore` from `@wazootech/worlds-sdk/quad-store`, hand that
+  to the engine, and commit on `void` responses.
 - **When to stay on Wazoo.** The built-in `WazooSparqlEngine` is zero-dependency
   and covers SPARQL 1.1 & 1.2 for in-process RDF/JS stores. Reach for a custom
   engine when you need capabilities it does not provide — for example Comunica's

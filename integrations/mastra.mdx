@@ -6,48 +6,49 @@ description: "Connect Worlds to Mastra"
 
 [Mastra](https://mastra.ai/) is an un-opinionated AI framework you can run
 alongside your application code. Because it follows Vercel AI SDK standards,
-`@wazoo/tools` works with Mastra agents out of the box.
+`@wazootech/tools` works with Mastra agents out of the box.
 
 ## Installation
 
-Install Mastra core and the Wazoo AI tools:
+Install the Wazoo AI tools, Mastra core with a model provider, and the packages
+for the in-memory world in the example below:
 
 <CodeGroup>
 
 ```bash npm
-npm i @mastra/core && npx jsr add @wazoo/tools
+npm install @wazootech/tools @mastra/core @ai-sdk/google @wazootech/worlds-sdk @wazootech/sparql-engine n3
 ```
 
 ```bash deno
-deno add npm:@mastra/core jsr:@wazoo/tools
+deno add npm:@wazootech/tools npm:@mastra/core npm:@ai-sdk/google npm:@wazootech/worlds-sdk npm:@wazootech/sparql-engine npm:n3
 ```
 
 ```bash pnpm
-pnpm add @mastra/core && pnpm dlx jsr add @wazoo/tools
+pnpm add --allow-build=core-js @wazootech/tools @mastra/core @ai-sdk/google @wazootech/worlds-sdk @wazootech/sparql-engine n3
 ```
 
 ```bash yarn
-yarn add @mastra/core && yarn dlx jsr add @wazoo/tools
+yarn add @wazootech/tools @mastra/core @ai-sdk/google @wazootech/worlds-sdk @wazootech/sparql-engine n3
 ```
 
 ```bash bun
-bun add @mastra/core && bunx jsr add @wazoo/tools
+bun add @wazootech/tools @mastra/core @ai-sdk/google @wazootech/worlds-sdk @wazootech/sparql-engine n3
 ```
 
 </CodeGroup>
 
 ## Usage
 
-You can pass `@wazoo/tools` directly to a Mastra `Agent`.
+You can pass `@wazootech/tools` directly to a Mastra `Agent`.
 
 ```typescript
 import { Agent } from "@mastra/core/agent";
 import { google } from "@ai-sdk/google";
-import { WorldsSdk } from "@worlds/sdk";
-import { RdfjsQuadStore, RdfjsSearchIndex } from "@worlds/sdk/rdfjs";
-import { WazooSparqlEngine } from "@wazoo/sparql-engine";
+import { WorldsSdk } from "@wazootech/worlds-sdk";
+import { RdfjsQuadStore, RdfjsSearchIndex } from "@wazootech/worlds-sdk/rdfjs";
+import { WazooSparqlEngine } from "@wazootech/sparql-engine";
 import { Store } from "n3";
-import { createTools } from "@wazoo/tools";
+import { createTools } from "@wazootech/tools";
 
 const store = new Store();
 const client = new WorldsSdk({
@@ -83,9 +84,9 @@ individually:
 ```typescript
 import { Agent } from "@mastra/core/agent";
 import { google } from "@ai-sdk/google";
-import { createSearchWorldTool } from "@wazoo/tools";
+import { createSearchWorldTool } from "@wazootech/tools";
 
-// client is the @worlds/sdk instance from the usage example above.
+// client is the @wazootech/worlds-sdk instance from the usage example above.
 const agent = new Agent({
   name: "SearchAgent",
   model: google("gemini-3.8-flash"),

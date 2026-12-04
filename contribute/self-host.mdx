@@ -31,20 +31,49 @@ the repository-specific setup.
 
 ## Storage backends
 
-Worlds storage drivers ship as standalone JSR packages. Pick the backend that
+Worlds storage drivers ship as standalone npm packages. Pick the backend that
 matches your persistence needs. All five durable backends now ship full SDK
 factories with hybrid search and parity-green CI suites.
 
+Install the package for your backend. For SQLite:
+
+<CodeGroup>
+
+```bash npm
+npm install @wazootech/worlds-sqlite
+```
+
+```bash deno
+deno add npm:@wazootech/worlds-sqlite
+```
+
+```bash pnpm
+pnpm add --allow-build=core-js @wazootech/worlds-sqlite
+```
+
+```bash yarn
+yarn add @wazootech/worlds-sqlite
+```
+
+```bash bun
+bun add @wazootech/worlds-sqlite
+```
+
+</CodeGroup>
+
+For another backend, use its package name from the sections below. LibSQL also
+needs `@libsql/client`, and PostgreSQL also needs `postgres`.
+
 ### LibSQL / Turso
 
-[`@worlds/libsql`](https://jsr.io/@worlds/libsql) provides durable LibSQL
-storage with hybrid full-text and vector search. `createLibsqlWorldsSdk`
-assembles a quad store, search index, and SPARQL engine over a LibSQL
-connection:
+[`@wazootech/worlds-libsql`](https://www.npmjs.com/package/@wazootech/worlds-libsql)
+provides durable LibSQL storage with hybrid full-text and vector search.
+`createLibsqlWorldsSdk` assembles a quad store, search index, and SPARQL engine
+over a LibSQL connection:
 
 ```typescript
 import { createClient } from "@libsql/client";
-import { createLibsqlWorldsSdk } from "@worlds/libsql";
+import { createLibsqlWorldsSdk } from "@wazootech/worlds-libsql";
 
 const databaseClient = createClient({ url: ":memory:" });
 const client = await createLibsqlWorldsSdk({ client: databaseClient });
@@ -56,14 +85,14 @@ database.
 
 ### PostgreSQL
 
-[`@worlds/postgres`](https://jsr.io/@worlds/postgres) provides durable
-PostgreSQL storage with hybrid tsvector + pgvector search.
+[`@wazootech/worlds-postgres`](https://www.npmjs.com/package/@wazootech/worlds-postgres)
+provides durable PostgreSQL storage with hybrid tsvector + pgvector search.
 `createPostgresWorldsSdk` assembles a quad store, search index, and SPARQL
 engine over a PostgreSQL connection:
 
 ```typescript
 import postgres from "postgres";
-import { createPostgresWorldsSdk } from "@worlds/postgres";
+import { createPostgresWorldsSdk } from "@wazootech/worlds-postgres";
 
 const sql = postgres("postgres://user:password@localhost/worlds");
 const client = await createPostgresWorldsSdk({ sql });
@@ -71,38 +100,40 @@ const client = await createPostgresWorldsSdk({ sql });
 
 ### SQLite (local file)
 
-[`@worlds/sqlite`](https://jsr.io/@worlds/sqlite) provides durable SQLite
-storage via `node:sqlite` with hybrid FTS5 + sqlite-vec search.
-`createSqliteWorldsSdk` assembles a quad store, search index, and SPARQL engine:
+[`@wazootech/worlds-sqlite`](https://www.npmjs.com/package/@wazootech/worlds-sqlite)
+provides durable SQLite storage via `node:sqlite` with hybrid FTS5 + sqlite-vec
+search. `createSqliteWorldsSdk` assembles a quad store, search index, and SPARQL
+engine:
 
 ```typescript
-import { createSqliteWorldsSdk } from "@worlds/sqlite";
+import { createSqliteWorldsSdk } from "@wazootech/worlds-sqlite";
 
 const client = await createSqliteWorldsSdk({ path: ":memory:" });
 ```
 
 ### Cloudflare D1
 
-[`@worlds/cloudflare`](https://jsr.io/@worlds/cloudflare) provides durable D1
-storage with FTS5 keyword search. `createCloudflareWorldsSdk` assembles a quad
-store, search index, and SPARQL engine over a D1 binding:
+[`@wazootech/worlds-cloudflare`](https://www.npmjs.com/package/@wazootech/worlds-cloudflare)
+provides durable D1 storage with FTS5 keyword search.
+`createCloudflareWorldsSdk` assembles a quad store, search index, and SPARQL
+engine over a D1 binding:
 
 ```typescript
-import { createCloudflareWorldsSdk } from "@worlds/cloudflare";
+import { createCloudflareWorldsSdk } from "@wazootech/worlds-cloudflare";
 
 // Inside a Cloudflare Worker with a D1 binding:
-const client = await createCloudflareWorldsSdk({ d1: env.DB });
+const client = await createCloudflareWorldsSdk({ database: env.DB });
 ```
 
 ### IndexedDB (browser)
 
-[`@worlds/indexeddb`](https://jsr.io/@worlds/indexeddb) provides durable
-browser-native storage via IndexedDB with JS-side hybrid TF-IDF + cosine search.
-`createIndexeddbWorldsSdk` assembles a quad store, search index, and SPARQL
-engine:
+[`@wazootech/worlds-indexeddb`](https://www.npmjs.com/package/@wazootech/worlds-indexeddb)
+provides durable browser-native storage via IndexedDB with JS-side hybrid
+TF-IDF + cosine search. `createIndexeddbWorldsSdk` assembles a quad store,
+search index, and SPARQL engine:
 
 ```typescript
-import { createIndexeddbWorldsSdk } from "@worlds/indexeddb";
+import { createIndexeddbWorldsSdk } from "@wazootech/worlds-indexeddb";
 
 const client = await createIndexeddbWorldsSdk({ dbName: "wazoo" });
 ```

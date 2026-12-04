@@ -14,7 +14,7 @@ manages Ethan" by querying a relation instead of hoping a chunk contains it.
 This guide builds a voice agent with three parts:
 
 1. Streaming speech-to-text (AssemblyAI) turns speech into question text.
-2. An LLM turn (Vercel AI SDK) answers using `@wazoo/tools` recall tools:
+2. An LLM turn (Vercel AI SDK) answers using `@wazootech/tools` recall tools:
    `searchWorld` and `executeSparql` against a world.
 3. Streaming text-to-speech (AssemblyAI) speaks the reply over one WebSocket
    session for the whole conversation.
@@ -32,13 +32,13 @@ the speech-to-text leg from an audio file, the same path a mic pipeline uses.
   are not interchangeable; see [Your first query](/worlds/first-query) for what
   each grants.
 - An AssemblyAI API key.
-- Node.js 18+.
+- Node.js 22 or later.
 
 ## Architecture
 
 ```
 mic (or file) -> streaming STT (ws)
-              -> LLM turn with @wazoo/tools recall tools
+              -> LLM turn with @wazootech/tools recall tools
                    searchWorld + executeSparql against the world
               -> reply text, split into sentences
               -> streaming TTS session (one ws for the conversation)
@@ -57,7 +57,7 @@ turn when you send a terminate message, which the SDK's `close()` does.
   <Step title="Install the SDKs">
 
     ```bash
-    npm install assemblyai@4.42.0 ai @ai-sdk/deepseek @wazoo/tools @worlds/client
+    npm install assemblyai@4.42.0 ai @ai-sdk/deepseek @wazootech/tools @wazootech/worlds-sdk @wazootech/sparql-engine
     ```
 
     Any AI SDK model provider works in place of DeepSeek; the agent turn is
@@ -137,7 +137,6 @@ turn when you send a terminate message, which the SDK's `close()` does.
     import { readFile } from "node:fs/promises";
     import { AssemblyAI } from "assemblyai";
 
-    const client = new AssemblyAI({ apiKey: process.env.ASSEMBLYAI_API_KEY });
     const finals: string[] = [];
     const client = new AssemblyAI({ apiKey: process.env.ASSEMBLYAI_API_KEY });
     const transcriber = client.streaming.transcriber({
@@ -175,40 +174,24 @@ turn when you send a terminate message, which the SDK's `close()` does.
   </Step>
   <Step title="Give the agent a world">
 
-    `@wazoo/tools` exposes recall tools that wrap a Worlds client. Point them
-    at the hosted data plane by adapting `@worlds/client`:
+    `@wazootech/tools` exposes recall tools that wrap a Worlds client. Connect
+    the client to your hosted world with `createWazooSdk`:
 
     ```ts
-    import { createClient, searchWorld, sparqlWorld } from "@worlds/client";
-    import { createRecallTools } from "@wazoo/tools";
+    import { createWazooSdk } from "@wazootech/worlds-sdk/wazoo";
+    import { createRecallTools } from "@wazootech/tools";
 
-    const client = createClient({
+    const hosted = createWazooSdk({
       baseUrl: "https://data.wazoo.dev",
-      auth: process.env.WORLDS_TOKEN, // a wzw_ world token
+      token: process.env.WORLDS_TOKEN!, // a wzw_ world token
+      worldId: process.env.WORLD_ID!,
     });
-
-    const hosted = {
-      search: async ({ query, topK, minScore }) => {
-        const response = await searchWorld({
-          client,
-          path: { worldId: process.env.WORLD_ID! },
-          body: { query, limit: topK, minScore },
-        });
-        return response.data; // { results: [...] }
-      },
-      sparql: async ({ query }: { query: string }) => {
-        const response = await sparqlWorld({
-          client,
-          path: { worldId: process.env.WORLD_ID! },
-          body: { query },
-        });
-        // The tool surfaces `data`; `kind` must not be "void".
-        return { kind: "select", data: response.data };
-      },
-    };
 
     const recall = createRecallTools({ client: hosted });
     ```
+
+    If a lookup fails, the tool returns `success: false` and the reason to the
+    model.
 
     <Note>
       The hosted beta runs keyword full-text search by default. To add vector
@@ -236,12 +219,13 @@ turn when you send a terminate message, which the SDK's `close()` does.
     swap the same recall tools onto an embedded world:
 
     ```ts
-    import { MemoryStore, WazooSparqlEngine } from "@wazoo/sparql-engine";
-    import { WorldsSdk } from "@worlds/sdk";
-    import { RdfjsQuadStore, RdfjsSearchIndex } from "@worlds/sdk/rdfjs";
+    import { MemoryStore, WazooSparqlEngine } from "@wazootech/sparql-engine";
+    import { WorldsSdk } from "@wazootech/worlds-sdk";
+    import { RdfjsQuadStore, RdfjsSearchIndex } from "@wazootech/worlds-sdk/rdfjs";
 
+    const store = new MemoryStore();
     const worlds = new WorldsSdk({
-      quadStore: new RdfjsQuadStore({ store: new MemoryStore() }),
+      quadStore: new RdfjsQuadStore({ store }),
       searchIndex: new RdfjsSearchIndex(store),
       sparqlEngine: new WazooSparqlEngine({ store }),
     });
@@ -392,5 +376,5 @@ change if you swap either audio provider.
 - Add barge-in: stream partial transcripts during TTS playback and cancel the
   session when the speaker starts talking.
 - Give the agent write access with
-  [the ingest tools](https://jsr.io/@wazoo/tools) so the conversation itself
-  updates the world.
+  [the ingest tools](https://www.npmjs.com/package/@wazootech/tools) so the
+  conversation itself updates the world.
