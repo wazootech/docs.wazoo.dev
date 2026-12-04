@@ -1,9 +1,9 @@
 ---
 title: "TypeScript SDK"
-description: "Use @wazoo/client to manage Wazoo platform resources."
+description: "Use @wazootech/client to manage Wazoo platform resources."
 ---
 
-`@wazoo/client` is the primary TypeScript SDK for the
+`@wazootech/client` is the primary TypeScript SDK for the
 [Wazoo Platform API](/platform/api). It provides a typed interface for managing
 your Wazoo infrastructure: provisioning Worlds, managing API tokens (`wzp_` and
 `wzw_`), and tracking resource usage and billing.
@@ -13,23 +13,23 @@ your Wazoo infrastructure: provisioning Worlds, managing API tokens (`wzp_` and
 <CodeGroup>
 
 ```bash npm
-npx jsr add @wazoo/client
+npm install @wazootech/client
 ```
 
 ```bash deno
-deno add jsr:@wazoo/client
+deno add npm:@wazootech/client
 ```
 
 ```bash pnpm
-pnpm dlx jsr add @wazoo/client
+pnpm add @wazootech/client
 ```
 
 ```bash yarn
-yarn dlx jsr add @wazoo/client
+yarn add @wazootech/client
 ```
 
 ```bash bun
-bunx jsr add @wazoo/client
+bun add @wazootech/client
 ```
 
 </CodeGroup>
@@ -40,7 +40,7 @@ The client does not read environment variables on its own. Create a client that
 points at the platform API and pass your platform token explicitly:
 
 ```typescript
-import { createClient, listWorlds } from "@wazoo/client";
+import { createClient, listWorlds } from "@wazootech/client";
 
 const client = createClient({
   baseUrl: "https://api.wazoo.dev",
@@ -64,7 +64,7 @@ import {
   updateWorld,
   deleteWorld,
   createClient,
-} from "@wazoo/client";
+} from "@wazootech/client";
 
 const client = createClient({
   baseUrl: "https://api.wazoo.dev",
@@ -108,10 +108,10 @@ await deleteWorld({ client, path: { worldId } });
 unchanged as the `worldId` path value.
 
 Creating a platform world provisions per-World graph storage. Use
-`data.wazoo.dev`, the generated [`@worlds/client`](/projects/worlds), or the
-embedded [`@worlds/sdk`](/projects/worlds) for graph data operations inside that
-world. See [Platform API](/platform/api#data-plane-boundary) for the hosted
-architecture.
+`data.wazoo.dev`, the generated [`@wazootech/worlds-client`](/projects/worlds),
+or the embedded [`@wazootech/worlds-sdk`](/projects/worlds) for graph data
+operations inside that world. See
+[Platform API](/platform/api#data-plane-boundary) for the hosted architecture.
 
 ## Platform API tokens
 
@@ -121,7 +121,7 @@ import {
   listPlatformTokens,
   createPlatformToken,
   deletePlatformToken,
-} from "@wazoo/client";
+} from "@wazootech/client";
 
 const client = createClient({
   baseUrl: "https://api.wazoo.dev",
@@ -156,7 +156,7 @@ import {
   listWorldTokens,
   createWorldToken,
   deleteWorldToken,
-} from "@wazoo/client";
+} from "@wazootech/client";
 
 const client = createClient({
   baseUrl: "https://api.wazoo.dev",
@@ -183,7 +183,7 @@ await deleteWorldToken({
 ## Usage and limits
 
 ```typescript
-import { createClient, getWorldUsage, getWorldLimits } from "@wazoo/client";
+import { createClient, getWorldUsage, getWorldLimits } from "@wazootech/client";
 
 const client = createClient({
   baseUrl: "https://api.wazoo.dev",
@@ -205,9 +205,15 @@ const limits = await getWorldLimits({
 ## Billing
 
 ```typescript
-import { getWorldBilling } from "@wazoo/client";
+import { createClient, getWorldBilling } from "@wazootech/client";
+
+const client = createClient({
+  baseUrl: "https://api.wazoo.dev",
+  auth: process.env.WAZOO_PLATFORM_TOKEN,
+});
 
 const billing = await getWorldBilling({
+  client,
   path: { worldId },
 });
 console.log(billing.data?.billing.state);
@@ -219,7 +225,7 @@ By default, SDK functions automatically use the built-in client. You can
 configure global defaults or create isolated custom client instances:
 
 ```typescript
-import { client, createClient, listWorlds } from "@wazoo/client";
+import { client, createClient, listWorlds } from "@wazootech/client";
 
 // Configure default client globally (e.g. set global headers or custom token)
 client.setConfig({
@@ -240,11 +246,11 @@ const { data } = await listWorlds({ client: customClient });
 The SDK returns a discriminated union by default:
 
 ```typescript
-const r = await listWorlds();
+const r = await getWorld({ client, path: { worldId } });
 if (r.error) {
   console.error(r.error.error.code, r.error.error.message);
 } else {
-  console.log(r.data?.worlds);
+  console.log(r.data?.world);
 }
 ```
 
@@ -252,6 +258,6 @@ Set `throwOnError: true` on the client for exception-based handling.
 
 ## Runtime
 
-The SDK is a fetch-based ESM package published on JSR. It runs in any modern
+The SDK is a fetch-based ESM package published on npm. It runs in any modern
 JavaScript runtime that provides `fetch`: Node.js, Cloudflare Workers, Deno,
 Bun, and browsers.

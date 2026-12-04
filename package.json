@@ -1,5 +1,5 @@
 {
-  "name": "@wazoo/docs",
+  "name": "@wazootech/docs",
   "version": "0.1.0",
   "private": true,
   "description": "Official documentation hub for the Wazoo project ecosystem, built with Mintlify.",

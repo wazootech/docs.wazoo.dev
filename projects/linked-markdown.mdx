@@ -83,7 +83,7 @@ The frontmatter parses directly into JSON-LD attributes via `extract`:
 | Repository                                                            | Purpose                                                          |
 | --------------------------------------------------------------------- | ---------------------------------------------------------------- |
 | [linked-markdown](https://github.com/wazootech/linked-markdown)       | Specification, paper, conformance suite, and community materials |
-| [linked-markdown-ts](https://github.com/wazootech/linked-markdown-ts) | TypeScript implementation published on JSR                       |
+| [linked-markdown-ts](https://github.com/wazootech/linked-markdown-ts) | TypeScript implementation published on npm                       |
 | [linked-markdown-py](https://github.com/wazootech/linked-markdown-py) | Python implementation published on PyPI                          |
 
 ## Install
@@ -91,23 +91,23 @@ The frontmatter parses directly into JSON-LD attributes via `extract`:
 <CodeGroup>
 
 ```bash npm
-npx jsr add @wazoo/linked-markdown
+npm install @wazootech/linked-markdown
 ```
 
 ```bash deno
-deno add jsr:@wazoo/linked-markdown
+deno add npm:@wazootech/linked-markdown
 ```
 
 ```bash pnpm
-pnpm dlx jsr add @wazoo/linked-markdown
+pnpm add @wazootech/linked-markdown
 ```
 
 ```bash yarn
-yarn dlx jsr add @wazoo/linked-markdown
+yarn add @wazootech/linked-markdown
 ```
 
 ```bash bun
-bunx jsr add @wazoo/linked-markdown
+bun add @wazootech/linked-markdown
 ```
 
 ```bash python
@@ -123,7 +123,7 @@ Use `extract` to read semantic attributes from a Markdown document:
 <CodeGroup>
 
 ```typescript TypeScript
-import { extract } from "@wazoo/linked-markdown";
+import { extract } from "@wazootech/linked-markdown";
 
 const result = extract(`---
 {
@@ -176,10 +176,11 @@ graph.parse(data=json.dumps(result.attrs), format="json-ld")
 ```
 
 ```typescript TypeScript (jsonld)
+import type { JsonLdDocument } from "jsonld";
 import jsonld from "jsonld";
-import { extract } from "@wazoo/linked-markdown";
+import { extract } from "@wazootech/linked-markdown";
 
-const result = extract(markdown);
+const result = extract<JsonLdDocument>(markdown);
 const quads = await jsonld.toRDF(result.attrs);
 // quads is an Array of RDF/JS quads, directly loadable into RDF quad stores
 ```

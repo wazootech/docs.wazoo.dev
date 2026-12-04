@@ -306,7 +306,7 @@
           },
           {
             "label": "TypeScript reference",
-            "href": "https://jsr.io/@worlds/sdk"
+            "href": "https://www.npmjs.com/package/@wazootech/worlds-sdk"
           }
         ]
       },

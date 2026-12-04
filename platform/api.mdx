@@ -95,7 +95,8 @@ HTTP/1.1 201 Created
 
 The Platform API does not execute SPARQL, search triples, import RDF, or export
 RDF. Those operations belong to the Worlds Data API (`data.wazoo.dev`), its
-generated client `@worlds/client`, or the embedded `@worlds/sdk`.
+generated client `@wazootech/worlds-client`, or the embedded
+`@wazootech/worlds-sdk`.
 
 The Data API runs inside a Cloudflare Worker. Graph data lives in a shared
 Cloudflare D1 database, partitioned by world. Each world gets a cached
