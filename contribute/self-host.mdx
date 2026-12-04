@@ -1,6 +1,6 @@
 ---
 title: "Self-host"
-description: "Host Worlds locally or via Docker"
+description: "Run the Worlds API locally or embed Worlds in your app"
 ---
 
 Worlds self-hosting is available through the respective GitHub repositories. Use
@@ -12,22 +12,58 @@ how hosted Worlds work, see [Worlds](/worlds/index).
 Self-hosting is not part of the private beta. The supported path depends on
 which Worlds components you run:
 
-- [`worlds-api`](https://github.com/wazootech/worlds-api): the self-hostable
-  Worlds data-plane service (search, SPARQL, import, export).
+- [`worlds-api`](https://github.com/wazootech/worlds-api): the Worlds data-plane
+  service (search, SPARQL, import, export). You can
+  [run it locally](#run-the-worlds-api-locally).
 - [`worlds-sdk-ts`](https://github.com/wazootech/worlds-sdk-ts): local and
   embedded Worlds SDK usage.
 - [`worlds-client-ts`](https://github.com/wazootech/worlds-client-ts): generated
-  data-plane HTTP client for the hosted or self-hosted Worlds API.
+  data-plane HTTP client for the hosted or local Worlds API.
 - [`worlds-libsql`](https://github.com/wazootech/worlds-libsql): durable
   SQLite-compatible storage through LibSQL/Turso-style backends.
 - [`worlds-postgres`](https://github.com/wazootech/worlds-postgres): durable
   PostgreSQL-backed storage.
-- [`worlds-vps`](https://github.com/wazootech/worlds-vps): full-stack VPS
-  deployment composition with Terraform and Docker Compose.
 
-Private networking patterns such as Docker Compose, Tailscale, or Cloudflare
-Tunnel depend on your deployment environment and should be configured alongside
-the repository-specific setup.
+Private networking patterns such as Tailscale or Cloudflare Tunnel depend on
+your deployment environment and should be configured alongside the
+repository-specific setup.
+
+## Run the Worlds API locally
+
+`worlds-api` runs on Cloudflare Workers and stores worlds in Cloudflare D1. It
+has no container image. On your machine, Wrangler simulates both, so you need no
+Cloudflare account.
+
+You need Git, Node.js 22 or later, and pnpm 12.
+
+Clone the repository, install its packages, and create your settings file:
+
+```sh
+git clone https://github.com/wazootech/worlds-api.git
+cd worlds-api
+pnpm install
+cp .dev.vars.example .dev.vars
+```
+
+In `.dev.vars`, replace the value of `WORLDS_API_ADMIN_KEY` with a random string
+of your own. Then start the server:
+
+```sh
+pnpm run dev
+```
+
+In a second terminal, check that it is running:
+
+```sh
+curl http://localhost:8787/health
+```
+
+```json
+{ "status": "ok", "gitSha": null }
+```
+
+Wrangler keeps the local database in `.wrangler/state`. Vector search is not
+available locally, so search matches keywords only.
 
 ## Storage backends
 
@@ -136,36 +172,6 @@ search index, and SPARQL engine:
 import { createIndexeddbWorldsSdk } from "@wazootech/worlds-indexeddb";
 
 const client = await createIndexeddbWorldsSdk({ dbName: "wazoo" });
-```
-
-## VPS deployment
-
-[`worlds-vps`](https://github.com/wazootech/worlds-vps) owns full-stack
-orchestration for running Wazoo services on a VPS: DigitalOcean droplet and
-firewall Terraform, cloud-init bootstrap, Caddy routing, and Docker Compose
-wiring for the service images.
-
-Copy `.env.example` to `.env`, set the values used by `docker-compose.yml`, then
-start the stack:
-
-```sh
-cp .env.example .env
-docker compose config
-docker compose up -d
-```
-
-The compose file wires the `ghcr.io/wazootech` service images: `wazoo-api`,
-`worlds-api`, and `wazoo-console`, fronted by Caddy for HTTPS routing. Both API
-images bind their storage at deploy time (Cloudflare D1); the containers no
-longer accept a LibSQL/Turso URL through the environment.
-
-For the DigitalOcean droplet, create `do.auto.tfvars` with the variables listed
-in the repository README, then apply the Terraform composition:
-
-```sh
-terraform init
-terraform plan -out=tfplan
-terraform apply "tfplan"
 ```
 
 ## Deployment responsibilities
