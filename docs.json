@@ -254,6 +254,8 @@
           "POST /worlds/{worldId}/sparql",
           "POST /worlds/sparql",
           "POST /worlds/{worldId}/reindex",
+          "POST /worlds/{worldId}/provenance",
+          "GET /worlds/{worldId}/usage",
           "GET /api-keys",
           "POST /api-keys",
           "DELETE /api-keys/{keyId}",
