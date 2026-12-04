@@ -30,11 +30,11 @@ that identifier to get the exact answer.
 
 <Steps>
   <Step title="Install the packages">
-    You need [Node.js](https://nodejs.org).
+    You need [Node.js](https://nodejs.org) 22 or later.
 
     ```bash
     npm init -y
-    npx jsr add @worlds/sdk @wazoo/sparql-engine
+    npm install @wazootech/worlds-sdk @wazootech/sparql-engine
     ```
 
   </Step>
@@ -44,9 +44,9 @@ that identifier to get the exact answer.
     statement is a subject, a property, and a value.
 
     ```js title="exact.mjs"
-    import { WorldsSdk } from "@worlds/sdk";
-    import { RdfjsQuadStore, RdfjsSearchIndex } from "@worlds/sdk/rdfjs";
-    import { MemoryStore, WazooSparqlEngine } from "@wazoo/sparql-engine";
+    import { WorldsSdk } from "@wazootech/worlds-sdk";
+    import { RdfjsQuadStore, RdfjsSearchIndex } from "@wazootech/worlds-sdk/rdfjs";
+    import { MemoryStore, WazooSparqlEngine } from "@wazootech/sparql-engine";
 
     const store = new MemoryStore();
     const world = new WorldsSdk({

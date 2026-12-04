@@ -33,7 +33,7 @@ Worlds ships two search index implementations:
 
 - `SqliteSearchIndex` (durable): Full hybrid search with FTS5 keyword search and
   sqlite-vec vector search. Supports Reciprocal Rank Fusion (RRF) to combine
-  both signals. Requires `@worlds/sqlite` and an `EmbeddingService`.
+  both signals. Requires `@wazootech/worlds-sqlite` and an `EmbeddingService`.
 
 ## How rules are set
 
@@ -139,11 +139,10 @@ uses two steps:
 - SPARQL deterministic retrieval gets exact facts
 
 ```typescript
-import type { WorldsSdkInterface } from "@worlds/sdk";
-import { WorldsSdk } from "@worlds/sdk";
-import type { RdfjsQuadStore } from "@worlds/sdk/rdfjs";
-import { RdfjsQuadStore, RdfjsSearchIndex } from "@worlds/sdk/rdfjs";
-import { MemoryStore, WazooSparqlEngine } from "@wazoo/sparql-engine";
+import type { WorldsSdkInterface } from "@wazootech/worlds-sdk";
+import { WorldsSdk } from "@wazootech/worlds-sdk";
+import { RdfjsQuadStore, RdfjsSearchIndex } from "@wazootech/worlds-sdk/rdfjs";
+import { MemoryStore, WazooSparqlEngine } from "@wazootech/sparql-engine";
 
 const store = new MemoryStore();
 const client: WorldsSdkInterface = new WorldsSdk({
@@ -175,7 +174,7 @@ const searchResults = await client.search({
 });
 
 // Step 2: SPARQL deterministic retrieval (facts)
-const subject = searchResults.results[0]?.subject;
+const subject = searchResults.results?.[0]?.subject;
 if (subject) {
   const sparqlResult = await client.sparql({
     query: `
@@ -200,18 +199,16 @@ enables semantic similarity search where natural language queries find
 conceptually related information.
 
 ```typescript
-import { createSqliteWorldsSdk } from "@worlds/sqlite";
-import { AiSdkEmbeddingService } from "@worlds/sdk/ai-sdk";
-import { createGoogleGenerativeAI } from "@ai-sdk/google";
-
-const google = createGoogleGenerativeAI();
+import { createSqliteWorldsSdk } from "@wazootech/worlds-sqlite";
+import { AiSdkEmbeddingService } from "@wazootech/worlds-sdk/ai-sdk";
+import { openai } from "@ai-sdk/openai";
 
 const client = await createSqliteWorldsSdk({
   path: ":memory:",
   embeddingService: new AiSdkEmbeddingService({
-    model: google.textEmbeddingModel("text-embedding-004"),
+    model: openai.embeddingModel("text-embedding-3-small"),
   }),
-  vectorDimensions: 768, // text-embedding-004 produces 768-dimensional vectors
+  vectorDimensions: 1536, // text-embedding-3-small produces 1536-dimensional vectors
   loadVectorExtension: true,
 });
 
@@ -244,7 +241,7 @@ const searchResults = await client.search({
 });
 
 // Step 2: SPARQL deterministic retrieval (facts)
-const subject = searchResults.results[0]?.subject;
+const subject = searchResults.results?.[0]?.subject;
 if (subject) {
   const sparqlResult = await client.sparql({
     query: `
@@ -264,24 +261,25 @@ client.close();
 The neural network finds the starting point through semantic similarity. SPARQL
 retrieves the exact facts. No guessing.
 
-Note: The example above uses Google's `text-embedding-004` through the AI SDK.
-For fully local embeddings without an API key, import
-`UniversalSentenceEncoderEmbeddingService` from `@worlds/sdk/tfjs-use` — it
-bundles the TF.js Universal Sentence Encoder lite model with a vendored
-tokenizer.
+Note: The example above uses OpenAI's `text-embedding-3-small` through the AI
+SDK and needs an `OPENAI_API_KEY`. `AiSdkEmbeddingService` uses version 6 of the
+AI SDK, so install `@ai-sdk/openai@3`. Later provider versions fail with
+`Unsupported model version`. For fully local embeddings without an API key,
+import `UniversalSentenceEncoderEmbeddingService` from
+`@wazootech/worlds-sdk/tfjs-use` — it bundles the TF.js Universal Sentence
+Encoder lite model with a vendored tokenizer.
 
 ### AI agent tools: neural network using rules
 
 When an AI agent uses Worlds, it calls tools that enforce the boundary:
 
 ```typescript
-import type { WorldsSdkInterface } from "@worlds/sdk";
-import { WorldsSdk } from "@worlds/sdk";
-import { RdfjsQuadStore, RdfjsSearchIndex } from "@worlds/sdk/rdfjs";
-import { MemoryStore, WazooSparqlEngine } from "@wazoo/sparql-engine";
-import { createTools } from "@wazoo/tools";
-import type { GenerateTextResult } from "ai";
-import { generateText } from "ai";
+import type { WorldsSdkInterface } from "@wazootech/worlds-sdk";
+import { WorldsSdk } from "@wazootech/worlds-sdk";
+import { RdfjsQuadStore, RdfjsSearchIndex } from "@wazootech/worlds-sdk/rdfjs";
+import { MemoryStore, WazooSparqlEngine } from "@wazootech/sparql-engine";
+import { createTools } from "@wazootech/tools";
+import { generateText, stepCountIs } from "ai";
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
 
 const google = createGoogleGenerativeAI();
@@ -299,9 +297,10 @@ const tools = createTools({
 });
 
 // LLM decides what to ask, graph provides facts
-const result: GenerateTextResult = await generateText({
-  model: google("gemini-2.5-flash"),
-  tools,
+const result = await generateText({
+  model: google("gemini-3.8-flash"),
+  tools: { ...tools },
+  stopWhen: stepCountIs(5), // lets the model answer after it calls a tool
   prompt: "What is Ethan's role?",
 });
 ```

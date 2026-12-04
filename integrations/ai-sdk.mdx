@@ -6,33 +6,35 @@ description: "Connect Worlds knowledge graphs to Vercel AI SDK"
 
 The [Vercel AI SDK](https://sdk.vercel.ai/) is the TypeScript toolkit for
 building AI applications with React, Svelte, and Vue. The Wazoo AI tools package
-(`@wazoo/tools`) exposes tools that let LLMs [search](/worlds/search) and
-[query](/worlds/query) `@worlds/sdk` knowledge graphs.
+(`@wazootech/tools`) exposes tools that let LLMs [search](/worlds/search) and
+[query](/worlds/query) `@wazootech/worlds-sdk` knowledge graphs.
 
 ## Installation
 
-Install the Wazoo AI Tools from JSR:
+Install the Wazoo AI tools, the AI SDK with a model provider, and the packages
+for the in-memory world in the example below. The tools need version 7 of the AI
+SDK:
 
 <CodeGroup>
 
 ```bash npm
-npx jsr add @wazoo/tools
+npm install @wazootech/tools ai @ai-sdk/google @wazootech/worlds-sdk @wazootech/sparql-engine n3
 ```
 
 ```bash deno
-deno add jsr:@wazoo/tools
+deno add npm:@wazootech/tools npm:ai npm:@ai-sdk/google npm:@wazootech/worlds-sdk npm:@wazootech/sparql-engine npm:n3
 ```
 
 ```bash pnpm
-pnpm dlx jsr add @wazoo/tools
+pnpm add --allow-build=core-js @wazootech/tools ai @ai-sdk/google @wazootech/worlds-sdk @wazootech/sparql-engine n3
 ```
 
 ```bash yarn
-yarn dlx jsr add @wazoo/tools
+yarn add @wazootech/tools ai @ai-sdk/google @wazootech/worlds-sdk @wazootech/sparql-engine n3
 ```
 
 ```bash bun
-bunx jsr add @wazoo/tools
+bun add @wazootech/tools ai @ai-sdk/google @wazootech/worlds-sdk @wazootech/sparql-engine n3
 ```
 
 </CodeGroup>
@@ -43,13 +45,13 @@ The tools are designed to work with the
 [Vercel AI SDK](https://sdk.ai/docs/ai-sdk-core/tools-and-tool-calling).
 
 ```typescript
-import { generateText } from "ai";
+import { generateText, stepCountIs } from "ai";
 import { google } from "@ai-sdk/google";
-import { WorldsSdk } from "@worlds/sdk";
-import { RdfjsQuadStore, RdfjsSearchIndex } from "@worlds/sdk/rdfjs";
-import { WazooSparqlEngine } from "@wazoo/sparql-engine";
+import { WorldsSdk } from "@wazootech/worlds-sdk";
+import { RdfjsQuadStore, RdfjsSearchIndex } from "@wazootech/worlds-sdk/rdfjs";
+import { WazooSparqlEngine } from "@wazootech/sparql-engine";
 import { Store } from "n3";
-import { createTools } from "@wazoo/tools";
+import { createTools } from "@wazootech/tools";
 
 const store = new Store();
 const client = new WorldsSdk({
@@ -64,7 +66,8 @@ const tools = createTools({
 
 const { text } = await generateText({
   model: google("gemini-3.8-flash"),
-  tools,
+  tools: { ...tools },
+  stopWhen: stepCountIs(5), // lets the model answer after it calls a tool
   prompt: "Find all people in the knowledge base and describe them.",
 });
 ```
@@ -85,9 +88,9 @@ import {
   createImportRdfTool,
   createExportRdfTool,
   createReindexWorldTool,
-} from "@wazoo/tools";
+} from "@wazootech/tools";
 
-// client is the @worlds/sdk instance from the usage example above.
+// client is the @wazootech/worlds-sdk instance from the usage example above.
 const executeSparql = createExecuteSparqlTool(client);
 const searchWorld = createSearchWorldTool(client);
 const importRdf = createImportRdfTool(client);

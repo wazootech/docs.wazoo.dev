@@ -32,8 +32,8 @@ flavor (such as the memory metaphor) is essential for intuition.
   - **Worlds API / Platform**: The product and interface names.
   - **Wazoo / Wazoo Technologies**: The company and ecosystem that oversees
     Worlds and its sibling open-source projects. Use it for company-level
-    references: Wazoo Platform API, Wazoo Console, the `@wazoo/*` packages, and
-    the project family. The product itself is "Worlds".
+    references: Wazoo Platform API, Wazoo Console, the `@wazootech/*` packages,
+    and the project family. The product itself is "Worlds".
   - **Worlds**: The canonical product name. Use bare "Worlds" in general prose,
     headings, and navigation.
   - **Wazoo Worlds**: The full brand name. Use it only where it disambiguates or
@@ -137,7 +137,8 @@ flavor (such as the memory metaphor) is essential for intuition.
 
 ### Imports
 
-- **Import grouping**: Group by module source path (e.g., `ai`, `@worlds/sdk`).
+- **Import grouping**: Group by module source path (e.g., `ai`,
+  `@wazootech/worlds-sdk`).
 - **Import separation**: Mandate separate `import type` and `import`
   declarations per source.
 - **Import ordering**: When importing from the same path, the `import type`
@@ -146,12 +147,12 @@ flavor (such as the memory metaphor) is essential for intuition.
     ```typescript
     import type { Tool } from "ai";
     import { tool } from "ai";
-    import type { WorldsSdkInterface } from "@worlds/sdk";
-    import { WorldsSdk } from "@worlds/sdk";
+    import type { WorldsSdkInterface } from "@wazootech/worlds-sdk";
+    import { WorldsSdk } from "@wazootech/worlds-sdk";
     ```
   - _Bad:_
     ```typescript
-    import { type WorldsSdkInterface, WorldsSdk } from "@worlds/sdk";
+    import { type WorldsSdkInterface, WorldsSdk } from "@wazootech/worlds-sdk";
     ```
 - **Tree-shaking optimization**: Use the most specific module entry points
   (e.g., `import { ulid } from "@std/ulid/ulid"`).
