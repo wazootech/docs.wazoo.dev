@@ -37,27 +37,27 @@ Explore the live Wikipedia-styled template demo powered by Wiki at
 
 ## Programmatic integration
 
-Wiki ships as an embeddable Python library and a TypeScript SDK backed by the
-same CLI engine.
+The npm package exports the CLI engine as a TypeScript library. The Python
+package runs the CLI and returns its output.
 
 ### Python
 
 ```python
-from wazootech_wiki import Wiki
+import wiki
 
-wiki = Wiki("./my-vault")
-wiki.check(strict=True)
-wiki.build()
+result = wiki.run(["check", "--strict"], cwd="./my-vault")
+if not result.ok:
+    print(result.stderr)
 ```
 
 ### TypeScript
 
 ```typescript
-import { Wiki } from "wazootech-wiki";
+import { Wiki } from "@wazootech/wiki";
 
-const wiki = Wiki.load({ config: "wiki.yaml" });
+const wiki = Wiki.load("wiki.yml");
 
-await wiki.check({ strict: true });
+await wiki.check(null, { strict: true });
 await wiki.build();
 ```
 
@@ -71,22 +71,34 @@ wiki --help
 ```
 
 ```bash npm
-npx wazootech-wiki --help
+npm install -g @wazootech/wiki
+wiki --help
+```
+
+```bash deno
+deno install -g -A --name wiki npm:@wazootech/wiki
+wiki --help
 ```
 
 ```bash pnpm
-pnpm dlx wazootech-wiki --help
+pnpm add -g @wazootech/wiki
+wiki --help
 ```
 
 ```bash yarn
-yarn dlx wazootech-wiki --help
+yarn global add @wazootech/wiki
+wiki --help
 ```
 
 ```bash bun
-bunx wazootech-wiki --help
+bun add -g @wazootech/wiki
+wiki --help
 ```
 
 </CodeGroup>
+
+The npm package needs Node.js 22 or later. The yarn command works with Yarn 1
+only. To run it once without installing, use `npx @wazootech/wiki --help`.
 
 ## Quickstart
 

@@ -5,7 +5,8 @@ description:
   Git submodules."
 ---
 
-`wspace` (published as [`@wazoo/workspace`](https://jsr.io/@wazoo/workspace)) is
+`wspace` (published as
+[`@wazootech/workspace`](https://www.npmjs.com/package/@wazootech/workspace)) is
 a Git-native CLI that manages multi-repository Wazoo workspaces without Git
 submodules. It consolidates workspace conventions into a manifest
 (`workspace.json`) and standardizes feature development with Git worktrees.
@@ -27,44 +28,50 @@ ecosystem without submodules:
 
 ## Repositories and packages
 
-| Package / Repository                                        | Purpose                                 | Distribution                                              |
-| ----------------------------------------------------------- | --------------------------------------- | --------------------------------------------------------- |
-| [workspace-cli](https://github.com/wazootech/workspace-cli) | Workspace CLI implementation (`wspace`) | [JSR `@wazoo/workspace`](https://jsr.io/@wazoo/workspace) |
+| Package / Repository                                        | Purpose                                 | Distribution                                                                     |
+| ----------------------------------------------------------- | --------------------------------------- | -------------------------------------------------------------------------------- |
+| [workspace-cli](https://github.com/wazootech/workspace-cli) | Workspace CLI implementation (`wspace`) | [npm `@wazootech/workspace`](https://www.npmjs.com/package/@wazootech/workspace) |
 
 ## Installation
 
-Install the `wspace` CLI with Deno, or add the package with npm or Bun:
+Install the `wspace` command:
 
 <CodeGroup>
-```sh Deno
-deno install -g -A --name wspace jsr:@wazoo/workspace/cli
+
+```bash npm
+npm install -g @wazootech/workspace
 ```
 
-```sh npm
-npx jsr add @wazoo/workspace
-node node_modules/@wazoo/workspace/src/cli.js install
+```bash deno
+deno install -g -A --name wspace npm:@wazootech/workspace
 ```
 
-```sh Bun
-bunx jsr add @wazoo/workspace
-bun node_modules/@wazoo/workspace/src/cli.js install
+```bash pnpm
+pnpm add -g @wazootech/workspace
 ```
 
-```sh From source
+```bash yarn
+yarn global add @wazootech/workspace
+```
+
+```bash bun
+bun add -g @wazootech/workspace
+```
+
+```bash source
 git clone https://github.com/wazootech/workspace-cli.git
 cd workspace-cli
-deno task build
+bun install --frozen-lockfile
+bun run build
 ```
 
 </CodeGroup>
 
-The Deno command installs a binary named `wspace`. Building from source writes
-the binary to `./wspace`.
+The npm package needs Node.js 22 or later. The yarn command works with Yarn 1
+only. Building from source needs Bun and writes the binary to `./wspace`.
 
-The npm and Bun commands do not create a `wspace` command. Run them in the
-directory that contains `workspace.json`, and replace `wspace` in the examples
-on this page with `node node_modules/@wazoo/workspace/src/cli.js` or
-`bun node_modules/@wazoo/workspace/src/cli.js`.
+To run it once without installing, use `npx @wazootech/workspace check`. Use the
+full name: the `wspace` package on npm is an unrelated tool.
 
 ## Command reference
 

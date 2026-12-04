@@ -35,16 +35,16 @@ discard the rest, instead of keeping every message.
 ## Quickstart
 
 Start with the hosted API when you want managed storage, or use the embedded
-`@worlds/sdk` when you want in-memory graph memory during development.
+`@wazootech/worlds-sdk` when you want in-memory graph memory during development.
 
 Hosted Worlds has two surfaces:
 
-- The Wazoo Platform API (`@wazoo/client`) manages platform resources such as
-  user-owned Worlds and tokens.
+- The Wazoo Platform API (`@wazootech/client`) manages platform resources such
+  as user-owned Worlds and tokens.
 - The Worlds Data API, hosted at `data.wazoo.dev`, handles graph data through
   import, export, search, and SPARQL operations. Its generated TypeScript client
-  is `@worlds/client`; the embedded `@worlds/sdk` exposes the same operations
-  in-process.
+  is `@wazootech/worlds-client`; the embedded `@wazootech/worlds-sdk` exposes
+  the same operations in-process.
 
 ### Prerequisites
 
@@ -124,36 +124,36 @@ To provision hosted resources programmatically, use the
 ### Embedded client
 
 For in-memory graph memory during development, wire the core adapters into a
-`WorldsSdk` from `@worlds/sdk`:
+`WorldsSdk` from `@wazootech/worlds-sdk`:
 
 <CodeGroup>
 
 ```bash npm
-npx jsr add @worlds/sdk
+npm install @wazootech/worlds-sdk @wazootech/sparql-engine n3
 ```
 
 ```bash deno
-deno add jsr:@worlds/sdk
+deno add npm:@wazootech/worlds-sdk npm:@wazootech/sparql-engine npm:n3
 ```
 
 ```bash pnpm
-pnpm dlx jsr add @worlds/sdk
+pnpm add --allow-build=core-js @wazootech/worlds-sdk @wazootech/sparql-engine n3
 ```
 
 ```bash yarn
-yarn dlx jsr add @worlds/sdk
+yarn add @wazootech/worlds-sdk @wazootech/sparql-engine n3
 ```
 
 ```bash bun
-bunx jsr add @worlds/sdk
+bun add @wazootech/worlds-sdk @wazootech/sparql-engine n3
 ```
 
 </CodeGroup>
 
 ```typescript index.ts
-import { WorldsSdk } from "@worlds/sdk";
-import { RdfjsQuadStore, RdfjsSearchIndex } from "@worlds/sdk/rdfjs";
-import { WazooSparqlEngine } from "@wazoo/sparql-engine";
+import { WorldsSdk } from "@wazootech/worlds-sdk";
+import { RdfjsQuadStore, RdfjsSearchIndex } from "@wazootech/worlds-sdk/rdfjs";
+import { WazooSparqlEngine } from "@wazootech/sparql-engine";
 import { Store } from "n3";
 
 const store = new Store();
@@ -166,7 +166,10 @@ const client = new WorldsSdk({
 await client.import({
   source: {
     kind: "serialized",
-    data: "<urn:user:person> <https://wazoo.dev/#uses> <urn:wazoo:worlds> .",
+    data: `
+      <urn:user:person> <https://wazoo.dev/#uses> <urn:wazoo:worlds> .
+      <urn:wazoo:worlds> <https://schema.org/name> "Worlds" .
+    `,
     contentType: "text/turtle",
   },
 });
@@ -183,7 +186,7 @@ The native [WazooSparqlEngine](https://github.com/wazootech/sparql-engine)
 implements that interface and is the engine used here.
 
 Durable embedded backends are published as separate packages, including
-`@worlds/libsql` (LibSQL/Turso) and `@worlds/postgres`.
+`@wazootech/worlds-libsql` (LibSQL/Turso) and `@wazootech/worlds-postgres`.
 
 ### Next steps
 

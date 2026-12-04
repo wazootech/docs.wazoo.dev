@@ -4,46 +4,29 @@ description:
   "Wazoo Platform CLI installation, global flags, and command reference"
 ---
 
-<Note type="warn">
-  The `@wazoo/cli` package is currently unavailable: every published JSR version
-  (0.0.1 through 0.0.6) has been yanked, so all installation commands below
-  fail, and the package is not published to npm. This reference is retained for
-  when the CLI republishes. In the meantime, use the [Platform
-  API](/platform/api) directly - everything the CLI does is a documented HTTP
-  call.
-</Note>
-
-The Wazoo CLI (`@wazoo/cli`) allows you to manage Wazoo Platform resources,
-query memory worlds, manage API tokens, and perform graph data operations
-directly from your terminal.
+The Wazoo CLI (`wazoo`) lets you manage Wazoo Platform resources, query memory
+worlds, manage API tokens, and perform graph data operations from your terminal.
 
 ## Installation
 
-Install the canonical Wazoo CLI globally via JSR.
+The CLI is not published as a package, so do not install one with a similar
+name. Run it from its [repository](https://github.com/wazootech/wazoo-cli), with
+Node.js and [pnpm](https://pnpm.io/installation):
 
-<CodeGroup>
-
-```bash npm
-npx jsr add --global @wazoo/cli
+```bash
+git clone https://github.com/wazootech/wazoo-cli.git
+cd wazoo-cli
+pnpm install
+pnpm run build
+node bin/wazoo.js --help
 ```
 
-```bash deno
-deno install -Ar --name wazoo jsr:@wazoo/cli
-```
+These docs write `wazoo` for `node bin/wazoo.js`. In Bash, run this in the
+`wazoo-cli` folder to make the examples work as written:
 
-```bash pnpm
-pnpm dlx jsr add --global @wazoo/cli
+```bash
+alias wazoo="node $PWD/bin/wazoo.js"
 ```
-
-```bash yarn
-yarn dlx jsr add --global @wazoo/cli
-```
-
-```bash bun
-bunx jsr add --global @wazoo/cli
-```
-
-</CodeGroup>
 
 ## Global options
 
@@ -54,6 +37,11 @@ All `wazoo` commands accept the following global flags:
 | `--api-url <url>` | Wazoo API base URL (overrides `WAZOO_API_URL` environment variable)           |
 | `--token <token>` | Wazoo API authentication token (overrides `WAZOO_API_TOKEN` / `WORLDS_TOKEN`) |
 | `--json`          | Output response data in structured JSON format                                |
+
+## Exit codes
+
+A command that fails, for example because the API returns an error, prints the
+reason to standard error and exits with code `1`.
 
 ## Platform commands
 
