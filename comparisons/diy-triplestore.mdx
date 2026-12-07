@@ -5,14 +5,14 @@ description: "Worlds vs running your own RDF store: the cost of operations."
 
 ## At a glance
 
-|            | Worlds             | DIY triplestore          |
-| :--------- | :----------------- | :----------------------- |
-| Data model | RDF triples        | RDF triples              |
-| Query      | SPARQL             | SPARQL                   |
-| Ingestion  | Import API         | Your pipeline            |
-| Hosting    | Managed data plane | You operate it           |
-| Security   | Scoped tokens      | Your IAM                 |
-| Search     | Hybrid built in    | Vector index is your job |
+|            | Worlds                        | DIY triplestore          |
+| :--------- | :---------------------------- | :----------------------- |
+| Data model | RDF triples                   | RDF triples              |
+| Query      | SPARQL                        | SPARQL                   |
+| Ingestion  | Import API                    | Your pipeline            |
+| Hosting    | Managed data plane            | You operate it           |
+| Security   | Scoped tokens                 | Your IAM                 |
+| Search     | Keyword; hybrid with your key | Vector index is your job |
 
 ## The philosophical difference
 
@@ -23,14 +23,15 @@ standards Worlds builds on. If you run one yourself, you get the graph and every
 operational problem that comes with it: provisioning, backups, security,
 scaling, rate limits, and observability.
 
-Worlds is a managed context engine. The data plane serves import, export, hybrid
+Worlds is a managed context engine. The data plane serves import, export,
 search, and SPARQL behind scoped tokens, and embedded adapters give you the same
 graph locally for development and edge deployment.
 
 ## When Worlds fits
 
 - You want the RDF model without running graph infrastructure.
-- Agents need [hybrid search](/worlds/search), not just SPARQL, out of the box.
+- Agents need [search](/worlds/search), not just SPARQL: keyword search out of
+  the box, and hybrid search once you bring your own embedding key.
 - You want a hosted multi-tenant data plane with token scoping.
 
 ## When Worlds does not fit

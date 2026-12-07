@@ -11,9 +11,9 @@ hidden: true
 |                   | Worlds                                               | Traditional Triplestores (Jena, GraphDB, Oxigraph) |
 | :---------------- | :--------------------------------------------------- | :------------------------------------------------- |
 | Primary role      | Multi-modal AI context engine & RDF knowledge graph  | Dedicated RDF graph database & SPARQL endpoint     |
-| Data model        | RDF quad store + hybrid vector index                 | RDF triples/quads with OWL/RDFS reasoning          |
-| Retrieval         | Reciprocal Rank Fusion (SPARQL + Vector + Full-text) | Standard W3C SPARQL 1.1 Query & Update             |
-| Embedding search  | Native vector index integrated into RRF retrieval    | Varies (plugin-based or external vector stores)    |
+| Data model        | RDF quad store + full-text and optional vector index | RDF triples/quads with OWL/RDFS reasoning          |
+| Retrieval         | SPARQL + keyword search; hybrid RRF with your key    | Standard W3C SPARQL 1.1 Query & Update             |
+| Embedding search  | With your own embedding provider key                 | Varies (plugin-based or external vector stores)    |
 | Storage Substrate | LibSQL/Turso, Postgres, or Cloud                     | Custom disk structures / RocksDB / Java storage    |
 
 ## Overlap and shared capabilities
@@ -32,15 +32,16 @@ The difference lies in target architecture:
 - Traditional triplestores are standalone graph databases optimized for heavy
   Semantic Web reasoning (OWL/RDFS), enterprise ontologies, and pure SPARQL 1.1
   endpoints.
-- Worlds is built specifically as an AI context engine. It fuses SPARQL graph
-  traversal with native vector embeddings and full-text search using Reciprocal
-  Rank Fusion (RRF), running on lightweight storage backends like LibSQL/Turso
-  and Postgres.
+- Worlds is built specifically as an AI context engine. It pairs SPARQL graph
+  traversal with full-text search, running on lightweight storage backends like
+  LibSQL/Turso and Postgres. Hosted search is keyword-only until you
+  [bring your own embedding key](/guides/byok-embeddings); then it fuses vector
+  and full-text results using Reciprocal Rank Fusion (RRF).
 
 ## When Worlds fits
 
-- You need hybrid retrieval combining SPARQL graph filters with vector semantic
-  search for AI agents.
+- You need SPARQL graph queries and search in one service for AI agents, with
+  vector search once you bring your own embedding key.
 - You want lightweight, edge-ready storage adapters (LibSQL, Postgres) without
   managing a Java JVM cluster.
 
