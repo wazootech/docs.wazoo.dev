@@ -1,0 +1,15 @@
+// The peer agent site: the wazoo_glossary network on a second origin, so
+// wazoo_docs can show cross-site loading with consent. Static assets only.
+//
+// `npm run build` writes dist/peer/agents/ and dist/peer/_headers. Build with
+// PEER_SITE_URL set to this Worker's public URL plus /agents before deploying.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "wazoo-agents-glossary",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist/peer",
+  },
+  "workers_dev": true,
+  "preview_urls": false,
+}

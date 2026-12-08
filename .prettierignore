@@ -1,0 +1,8 @@
+# The agent site's dependencies and build output (see agents/.gitignore).
+# Prettier reads only the root .gitignore, so they are listed here too.
+agents/node_modules/
+agents/.cache/
+agents/.wrangler/
+agents/build/
+agents/dist/
+agents/package-lock.json

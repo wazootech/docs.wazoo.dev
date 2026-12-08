@@ -1,0 +1,19 @@
+// The docs.wazoo.dev agent site: static assets only, no Worker script.
+//
+// `npm run build` writes dist/docs/agents/ (the wazoo_docs network, its
+// manifest and the nsDeploy runtime) and dist/docs/_headers (CORS on the
+// public artifacts, CSP on the page). Build with
+// DOCS_SITE_URL=https://docs.wazoo.dev/agents before deploying.
+//
+// Not deployed yet. Going live needs a docs.wazoo.dev/agents/* route on this
+// Worker (zone wazoo.dev); docs.wazoo.dev itself stays on Mintlify.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "wazoo-docs-agents",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist/docs",
+  },
+  "workers_dev": false,
+  "preview_urls": false,
+}
