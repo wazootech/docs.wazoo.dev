@@ -10,3 +10,7 @@
 # pnpm 12 writes a multi-document lockfile that Mintlify cannot parse.
 pnpm-lock.yaml
 pnpm-workspace.yaml
+
+# The agent site (agents/README.md) is a separate Cloudflare Worker, not
+# Mintlify content: Mintlify would inject its JavaScript into every docs page.
+agents/

@@ -1,0 +1,42 @@
+# wazoo_glossary: a small peer network published on a second origin.
+#
+# docs.wazoo.dev loads it, after the visitor consents, and runs it in the
+# visitor's browser with the caller's model router. wazoo_docs is a link slot
+# back to the caller: calling it from inside a docs request is a composition
+# cycle, which the runtime stops.
+{
+  metadata = {
+    description = "Defines Wazoo terms such as world, verified fact, provenance and shape."
+    sample_queries = ["What is a world in Wazoo?"]
+  }
+
+  tools = [
+    {
+      name = "wazoo_glossary_agent"
+      function = {
+        description = "Defines one Wazoo term in two or three sentences."
+        parameters = {
+          type = "object"
+          properties = {
+            request = {
+              type = "string"
+              description = "The term to define."
+            }
+          }
+          required = ["request"]
+        }
+      }
+      instructions = """
+Define the Wazoo term you are asked about in two or three plain sentences.
+
+- world: a knowledge graph that holds one agent's or app's facts as RDF.
+- verified fact: a fact whose source has been checked; agents may act on it.
+- provenance: where a fact came from and who wrote it, stored next to the fact.
+- shape: a SHACL rule a world checks before it accepts a write.
+
+For anything longer than a definition, call wazoo_docs.
+"""
+      tools = ["wazoo_docs"]
+    }
+  ]
+}

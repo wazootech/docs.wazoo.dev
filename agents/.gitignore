@@ -1,0 +1,8 @@
+node_modules/
+# Build output: the nsDeploy checkout, the bundled actions and both webroots.
+.cache/
+build/
+dist/
+# Local wrangler state and e2e artifacts.
+.wrangler/
+test-results/

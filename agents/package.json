@@ -1,0 +1,30 @@
+{
+  "name": "@wazootech/docs-agents",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The docs.wazoo.dev agent site for the Open Agentic Web MVP Profile 0.3.",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.ts",
+    "typecheck": "tsc --noEmit",
+    "dev:docs": "wrangler dev -c wrangler.docs.jsonc --port 8791 --persist-to .wrangler/docs",
+    "dev:peer": "wrangler dev -c wrangler.peer.jsonc --port 8792 --persist-to .wrangler/peer",
+    "test:e2e": "node test/e2e.ts"
+  },
+  "license": "WTFPL",
+  "dependencies": {
+    "@mlc-ai/web-llm": "0.2.89",
+    "@wazootech/sparql-engine": "0.5.15",
+    "@wazootech/worlds-indexeddb": "0.3.6",
+    "@wazootech/worlds-sdk": "0.11.7"
+  },
+  "devDependencies": {
+    "@rdfjs/types": "2.0.1",
+    "@types/node": "26.6.11",
+    "esbuild": "0.28.2",
+    "events": "3.3.0",
+    "playwright": "1.65.2",
+    "typescript": "7.0.2",
+    "wrangler": "4.171.1"
+  }
+}
