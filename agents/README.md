@@ -1,4 +1,4 @@
-# docs.wazoo.dev agent site
+# Wazoo agent site (agentic.wazoo.dev)
 
 This folder publishes Wazoo's entry for the Open Agentic Web Challenge: an agent
 site that follows the
@@ -42,7 +42,7 @@ pinned commit into `.cache/`.
 ```sh
 npm ci
 npm run build
-npm run dev:docs   # http://127.0.0.1:8791/agents/
+npm run dev:docs   # http://127.0.0.1:8791/
 npm run dev:peer   # http://localhost:8792/
 ```
 
@@ -71,15 +71,22 @@ network.
 
 ## Deploy
 
-Neither Worker is deployed. `docs.wazoo.dev` is a DNS-only CNAME to Mintlify, so
-a `docs.wazoo.dev/agents/*` Worker route won't run until that record is proxied
-through Cloudflare. To go live once it is:
+Live at https://agentic.wazoo.dev (Worker `wazoo-docs-agents`) and
+https://glossary.wazoo.dev (Worker `wazoo-agents-glossary`), each a Worker
+custom domain in the `wazoo.dev` zone. `docs.wazoo.dev/agents` redirects to the
+docs agent site. Deploys are manual:
 
-1. Build with `DOCS_SITE_URL=https://docs.wazoo.dev/agents` and
-   `PEER_SITE_URL=https://glossary.wazoo.dev`.
-2. Deploy `wrangler.peer.jsonc`, which attaches the `glossary.wazoo.dev` custom
-   domain, and `wrangler.docs.jsonc`.
-3. Add a `docs.wazoo.dev/agents/*` route to the `wazoo-docs-agents` Worker.
+```sh
+npm ci
+DOCS_SITE_URL=https://agentic.wazoo.dev PEER_SITE_URL=https://glossary.wazoo.dev npm run build
+npx wrangler deploy -c wrangler.peer.jsonc
+npx wrangler deploy -c wrangler.docs.jsonc
+DOCS_URL=https://agentic.wazoo.dev PEER_URL=https://glossary.wazoo.dev PLAYWRIGHT_CHANNEL=chrome npm run test:e2e
+```
+
+To take a site down, `npx wrangler delete -c wrangler.docs.jsonc` (or
+`wrangler.peer.jsonc`) removes the Worker and its custom domain. To roll back
+one version, `npx wrangler rollback`.
 
 `dist/<site>/_headers` sets `Access-Control-Allow-Origin: *` on the public
 artifacts and a Content-Security-Policy on the page.

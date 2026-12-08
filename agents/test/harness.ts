@@ -4,7 +4,7 @@ import type { Browser, BrowserContext, Page } from "playwright";
 import { createStub, routeStub, STUB_ORIGIN } from "./stub-router.ts";
 
 /** DOCS is the docs agent site's webroot, ending in a slash. */
-export const DOCS = (process.env.DOCS_URL ?? "http://127.0.0.1:8791/agents/").replace(/\/?$/, "/");
+export const DOCS = (process.env.DOCS_URL ?? "http://127.0.0.1:8791/").replace(/\/?$/, "/");
 /** PEER is the glossary peer's webroot, ending in a slash. */
 export const PEER = (process.env.PEER_URL ?? "http://localhost:8792/").replace(/\/?$/, "/");
 /** PEER_ORIGIN is the glossary peer's origin. */

@@ -366,6 +366,16 @@
   },
   "redirects": [
     {
+      "source": "/agents",
+      "destination": "https://agentic.wazoo.dev",
+      "permanent": false
+    },
+    {
+      "source": "/agents/:slug*",
+      "destination": "https://agentic.wazoo.dev",
+      "permanent": false
+    },
+    {
       "source": "/",
       "destination": "/introduction"
     },

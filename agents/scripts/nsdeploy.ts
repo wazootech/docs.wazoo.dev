@@ -14,7 +14,7 @@ export interface BundleRequest {
   hocon: string;
   siteDir: string;
   out: string;
-  /** siteUrl is the public webroot, such as https://docs.wazoo.dev/agents. */
+  /** siteUrl is the public webroot, such as https://agentic.wazoo.dev. */
   siteUrl: string;
   /** links binds link slots in the network to peer network URLs. */
   links: Record<string, string>;

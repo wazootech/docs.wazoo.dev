@@ -1,13 +1,12 @@
-// The docs.wazoo.dev agent site: static assets only, no Worker script.
+// The wazoo_docs agent site at https://agentic.wazoo.dev: static assets only,
+// no Worker script.
 //
-// `npm run build` writes dist/docs/agents/ (the wazoo_docs network, its
-// manifest, the nsDeploy runtime and the in-browser default model router) and
+// `npm run build` writes dist/docs/ (the wazoo_docs network, its manifest, the
+// nsDeploy runtime and the in-browser default model router) and
 // dist/docs/_headers (CORS on the public artifacts, CSP on the page). Build
-// with DOCS_SITE_URL=https://docs.wazoo.dev/agents before deploying.
-//
-// Not deployed. docs.wazoo.dev is a DNS-only CNAME to Mintlify, so a
-// docs.wazoo.dev/agents/* Worker route would not run until that record is
-// proxied by Cloudflare, which is a DNS change for the owner to decide.
+// with DOCS_SITE_URL=https://agentic.wazoo.dev before deploying;
+// `wrangler deploy` then attaches the agentic.wazoo.dev custom domain.
+// docs.wazoo.dev/agents redirects here from Mintlify (docs.json).
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "wazoo-docs-agents",
@@ -15,6 +14,7 @@
   "assets": {
     "directory": "./dist/docs",
   },
+  "routes": [{ "pattern": "agentic.wazoo.dev", "custom_domain": true }],
   "workers_dev": false,
   "preview_urls": false,
 }

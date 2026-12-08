@@ -1,10 +1,11 @@
 // build.ts builds both agent sites into dist/:
-//   dist/docs/  the wazoo_docs network and the default in-browser model
-//   dist/peer/  the wazoo_glossary network, served from a second origin
+//   dist/docs/  the wazoo_docs network and the default in-browser model,
+//               served at agentic.wazoo.dev
+//   dist/peer/  the wazoo_glossary network on a second origin, glossary.wazoo.dev
 // DOCS_SITE_URL and PEER_SITE_URL are the public webroots. Their path becomes
 // the folder inside dist/<site>/. The defaults are the local wrangler dev
 // ports the e2e test uses; production is
-//   DOCS_SITE_URL=https://docs.wazoo.dev/agents PEER_SITE_URL=https://glossary.wazoo.dev
+//   DOCS_SITE_URL=https://agentic.wazoo.dev PEER_SITE_URL=https://glossary.wazoo.dev
 import { build } from "esbuild";
 import { mkdirSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -14,7 +15,7 @@ import { ensureNsdeploy, staticBundle } from "./nsdeploy.ts";
 import { finalize } from "./publish.ts";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
-const docsUrl = (process.env.DOCS_SITE_URL ?? "http://127.0.0.1:8791/agents").replace(/\/$/, "");
+const docsUrl = (process.env.DOCS_SITE_URL ?? "http://127.0.0.1:8791").replace(/\/$/, "");
 const peerUrl = (process.env.PEER_SITE_URL ?? "http://localhost:8792").replace(/\/$/, "");
 const prefixOf = (url: string) => new URL(url).pathname.replace(/^\/|\/$/g, "");
 

@@ -7,8 +7,8 @@
   "scripts": {
     "build": "node scripts/build.ts",
     "typecheck": "tsc --noEmit",
-    "dev:docs": "wrangler dev -c wrangler.docs.jsonc --port 8791",
-    "dev:peer": "wrangler dev -c wrangler.peer.jsonc --port 8792",
+    "dev:docs": "wrangler dev -c wrangler.docs.jsonc --port 8791 --persist-to .wrangler/docs",
+    "dev:peer": "wrangler dev -c wrangler.peer.jsonc --port 8792 --persist-to .wrangler/peer",
     "test:e2e": "node test/e2e.ts"
   },
   "license": "WTFPL",
