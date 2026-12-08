@@ -112,10 +112,9 @@ before import, the way you add TypeScript types to code that already runs.
 The example data above has no schema. The next section adds one without
 rewriting the existing facts.
 
-Worlds does not validate writes against SHACL shapes yet, so run validation in
-your pipeline before data reaches the world. Validation on every write, on by
-default with a per-world opt-out, is planned
-([worlds-sdk-ts#151](https://github.com/wazootech/worlds-sdk-ts/issues/151)).
+A hosted world checks every write against the shapes in its graph
+`https://wazoo.dev/ns/worlds#shapes`, and refuses a write that breaks them with
+a 422. The check is on by default, with a per-world opt-out (`shacl: false`).
 
 ## How does a schema change work?
 
