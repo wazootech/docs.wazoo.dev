@@ -61,13 +61,14 @@ PLAYWRIGHT_CHANNEL=chrome npm run test:e2e
 Set `DOCS_URL` and `PEER_URL` to test deployed sites. A scripted stub answers
 every model call through Playwright routes, and a fake `web-llm.js` stands in
 for WebLLM, so no real model, weights or key are used. It checks the published
-default router and that nothing downloads before the click, BYOK routing, the
-four browser actions with confirmation and SHACL refusal, consent before the
-peer is contacted, that the peer never receives the key and can't change the
-router, that only the allowed `docs_locale` private-context field reaches the
-peer, and visible errors for a composition cycle, an over-budget request, a
-denied origin, a network name the peer doesn't publish and an invalid peer
-network.
+default router and that nothing downloads before the click, that a new visitor
+sees the free in-browser model before BYOK, a retry after a failed download, a
+page load with no error responses, BYOK routing, the four browser actions with
+confirmation and SHACL refusal, consent before the peer is contacted, that the
+peer never receives the key and can't change the router, that only the allowed
+`docs_locale` private-context field reaches the peer, and visible errors for a
+composition cycle, an over-budget request, a denied origin, a network name the
+peer doesn't publish and an invalid peer network.
 
 ## Deploy
 
@@ -89,4 +90,6 @@ To take a site down, `npx wrangler delete -c wrangler.docs.jsonc` (or
 one version, `npx wrangler rollback`.
 
 `dist/<site>/_headers` sets `Access-Control-Allow-Origin: *` on the public
-artifacts and a Content-Security-Policy on the page.
+artifacts and a Content-Security-Policy on the page. The page also gets
+`Cache-Control: no-transform`, so Cloudflare doesn't inject its Web Analytics
+beacon, a third-party script the CSP would block.

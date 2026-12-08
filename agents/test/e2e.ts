@@ -18,6 +18,7 @@ import {
   type Session,
 } from "./harness.ts";
 import { checkDefaultModel } from "./default-model.ts";
+import { checkCleanLoad, checkFirstRun } from "./first-run.ts";
 
 const browser: Browser = await chromium.launch({
   headless: true,
@@ -44,7 +45,16 @@ await check(
   () => checkDefaultModel(browser),
 );
 
-const factIdOf = (receipt: string) =>
+await check(
+  "first run: free model first, BYOK second, retry after a failed download",
+  () => checkFirstRun(browser),
+);
+
+await check("clean load: no beacon injection, no 404s", () =>
+  checkCleanLoad(browser),
+);
+
+const factIdOf =(receipt: string) =>
   /urn:wazoo:fact:[\w:-]+/.exec(receipt)?.[0] ?? "";
 
 await check(

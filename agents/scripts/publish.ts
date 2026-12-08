@@ -1,5 +1,6 @@
 // publish.ts adjusts a generated webroot for Cloudflare Workers static assets:
-// it narrows the peer policy to an allowlist and writes the _headers file.
+// it narrows the peer policy to an allowlist, adds a favicon and writes the
+// _headers file.
 // The page CSP allows 'wasm-unsafe-eval' for the in-browser model's WebGPU
 // kernels; it still allows no script from another origin.
 import { createHash } from "node:crypto";
@@ -25,6 +26,19 @@ function allowlistPeers(webroot: string): void {
     note: "Only the origins in allowed_peers may be contacted, each after the visitor consents.",
   };
   writeFileSync(path, `${JSON.stringify(manifest, null, 2)}\n`);
+}
+
+/** FAVICON is the site icon, so browsers don't request a missing favicon.ico. */
+const FAVICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#0ea5e9"/><path d="M6 9l4 14 6-10 6 10 4-14" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>
+`;
+
+/** addFavicon writes favicon.svg and links it from index.html. */
+function addFavicon(webroot: string): void {
+  writeFileSync(join(webroot, "favicon.svg"), FAVICON);
+  const indexPath = join(webroot, "index.html");
+  const link = '<link rel="icon" href="./favicon.svg" type="image/svg+xml" />';
+  writeFileSync(indexPath, readFileSync(indexPath, "utf8").replace("</head>", `  ${link}
+</head>`));
 }
 
 /** inlineScriptHashes lists CSP hashes of index.html's inline scripts. */
@@ -70,12 +84,17 @@ function contentSecurityPolicy(webroot: string): string {
 export function finalize(assetsRoot: string, prefix: string): void {
   const webroot = join(assetsRoot, prefix);
   allowlistPeers(webroot);
+  addFavicon(webroot);
   const generated = join(webroot, "_headers");
   const headers = join(assetsRoot, "_headers");
   if (generated !== headers) renameSync(generated, headers);
   const page = [
     prefix ? `/${prefix}/*` : "/*",
     `  Content-Security-Policy: ${contentSecurityPolicy(webroot)}`,
+    // no-transform stops Cloudflare from injecting its Web Analytics beacon,
+    // a third-party script the CSP would block anyway. The rest is the
+    // Workers assets default: revalidate on every load.
+    "  Cache-Control: public, max-age=0, must-revalidate, no-transform",
     "  X-Content-Type-Options: nosniff",
     "  Referrer-Policy: strict-origin-when-cross-origin",
     "",

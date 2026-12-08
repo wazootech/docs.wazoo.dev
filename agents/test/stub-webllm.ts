@@ -21,7 +21,19 @@ export async function CreateMLCEngine(modelId, config) {
 }
 `;
 
-const TOOLS = /<tools>\n([\s\S]*?)\n<\/tools>/;
+/** FLAKY_WEBLLM fails its first load as a dropped download does, then loads. */
+export const FLAKY_WEBLLM = `
+${FAKE_WEBLLM.replace("export async function CreateMLCEngine", "async function load")}
+export async function CreateMLCEngine(modelId, config) {
+  if (!sessionStorage.getItem("flaky-webllm-failed")) {
+    sessionStorage.setItem("flaky-webllm-failed", "1");
+    throw new TypeError("Failed to fetch");
+  }
+  return load(modelId, config);
+}
+`;
+
+const TOOLS =/<tools>\n([\s\S]*?)\n<\/tools>/;
 const RESPONSE = /^<tool_response>\n([\s\S]*)\n<\/tool_response>$/;
 
 /** fromPrompt rebuilds the OpenAI request the router translated. */
