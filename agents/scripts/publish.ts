@@ -1,5 +1,7 @@
 // publish.ts adjusts a generated webroot for Cloudflare Workers static assets:
 // it narrows the peer policy to an allowlist and writes the _headers file.
+// The page CSP allows 'wasm-unsafe-eval' for the in-browser model's WebGPU
+// kernels; it still allows no script from another origin.
 import { createHash } from "node:crypto";
 import { readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -49,7 +51,7 @@ function inlineScriptHashes(webroot: string): string[] {
 function contentSecurityPolicy(webroot: string): string {
   return [
     "default-src 'self'",
-    `script-src 'self' ${inlineScriptHashes(webroot).join(" ")}`,
+    `script-src 'self' 'wasm-unsafe-eval' ${inlineScriptHashes(webroot).join(" ")}`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: https:",
     "connect-src 'self' https: http://127.0.0.1:* http://localhost:*",
@@ -70,9 +72,9 @@ export function finalize(assetsRoot: string, prefix: string): void {
   allowlistPeers(webroot);
   const generated = join(webroot, "_headers");
   const headers = join(assetsRoot, "_headers");
-  renameSync(generated, headers);
+  if (generated !== headers) renameSync(generated, headers);
   const page = [
-    `/${prefix}/*`,
+    prefix ? `/${prefix}/*` : "/*",
     `  Content-Security-Policy: ${contentSecurityPolicy(webroot)}`,
     "  X-Content-Type-Options: nosniff",
     "  Referrer-Policy: strict-origin-when-cross-origin",

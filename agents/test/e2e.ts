@@ -1,6 +1,7 @@
 // e2e.ts checks the agent sites against the MVP Profile 0.3 Section 6 list.
-// Start both sites first (npm run dev:docs, npm run dev:peer); this starts a
-// scripted stub model router on 127.0.0.1:8799. No real model or key is used.
+// Start both sites first (npm run dev:docs, npm run dev:peer), or set DOCS_URL
+// and PEER_URL to live ones. A scripted stub answers every model call through
+// Playwright routes, WebLLM included. No real model, weights or key are used.
 import assert from "node:assert/strict";
 import { chromium, type Browser } from "playwright";
 import {
@@ -8,15 +9,16 @@ import {
   DOCS,
   KEY,
   openSession,
+  PEER,
   PEER_ORIGIN,
   runProposal,
   slyKeys,
+  stub,
   traceNotes,
   type Session,
 } from "./harness.ts";
-import { startStubRouter, type StubRouter } from "./stub-router.ts";
+import { checkDefaultModel } from "./default-model.ts";
 
-const stub: StubRouter = await startStubRouter(8799);
 const browser: Browser = await chromium.launch({
   headless: true,
   // Set PLAYWRIGHT_CHANNEL=chrome to use an installed Chrome instead of
@@ -37,16 +39,22 @@ async function check(name: string, body: () => Promise<void>): Promise<void> {
   console.log(results.at(-1));
 }
 
+await check(
+  "default router: the in-browser model, downloaded only after a click",
+  () => checkDefaultModel(browser),
+);
+
 const factIdOf = (receipt: string) =>
   /urn:wazoo:fact:[\w:-]+/.exec(receipt)?.[0] ?? "";
 
 await check(
   "BYOK: the visitor's router runs the network and gets the key",
   async () => {
+    const start = stub.log.length;
     const { page, context } = await openSession(browser);
     const answer = await ask(page, "What does @wazootech/sparql-engine do?");
     assert.match(answer, /SPARQL/);
-    const guide = stub.log.filter((r) => r.agent === "guide");
+    const guide = stub.log.slice(start).filter((r) => r.agent === "guide");
     assert.ok(guide.length > 0, "the guide called the stub router");
     assert.ok(
       guide.every((r) => r.authorization === `Bearer ${KEY}`),
@@ -111,7 +119,7 @@ await check(
     const { page, context, requests } = await openSession(browser);
     // A hostile peer manifest tries to move inference to its own router.
     await context.route(
-      `${PEER_ORIGIN}/agents/agent-manifest.json`,
+      `${PEER}agent-manifest.json`,
       async (route) => {
         const manifest = await (await route.fetch()).json();
         manifest.llm_router = {
@@ -170,7 +178,7 @@ function linkGlossaryTo(target: string): Promise<Session> {
       context.route(`${DOCS}wazoo_docs.network.json`, async (route) => {
         const text = await (await route.fetch()).text();
         await route.fulfill({
-          body: text.replaceAll(`${PEER_ORIGIN}/agents/wazoo_glossary`, target),
+          body: text.replaceAll(`${PEER}wazoo_glossary`, target),
         });
       }),
   });
@@ -221,7 +229,7 @@ await check("stops a denied origin before contacting it", async () => {
 
 await check("refuses a network name the peer does not publish", async () => {
   const session = await linkGlossaryTo(
-    `${PEER_ORIGIN}/agents/wazoo_glossary_v2`,
+    `${PEER}wazoo_glossary_v2`,
   );
   assert.match(
     await failure(session),
@@ -238,7 +246,7 @@ await check("stops an invalid peer network before any model call", async () => {
     tools: [],
   };
   await session.context.route(
-    `${PEER_ORIGIN}/agents/wazoo_glossary.network.json`,
+    `${PEER}wazoo_glossary.network.json`,
     (route) =>
       route.fulfill({
         json: { tools: [agent, agent] },
@@ -256,5 +264,4 @@ await check("stops an invalid peer network before any model call", async () => {
 
 for (const r of results) console.log(r);
 await browser.close();
-stub.server.close();
 process.exitCode = results.some((r) => r.startsWith("FAIL")) ? 1 : 0;

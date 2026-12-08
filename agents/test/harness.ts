@@ -1,9 +1,18 @@
-// harness.ts drives the nsDeploy UI in Chromium for the e2e test.
+// harness.ts drives the nsDeploy UI in Chromium for the e2e test. DOCS_URL
+// and PEER_URL point it at live sites; the defaults are the wrangler dev ports.
 import type { Browser, BrowserContext, Page } from "playwright";
+import { createStub, routeStub, STUB_ORIGIN } from "./stub-router.ts";
 
-export const DOCS = "http://127.0.0.1:8791/agents/";
-export const PEER_ORIGIN = "http://localhost:8792";
-export const ROUTER = "http://127.0.0.1:8799/v1";
+/** DOCS is the docs agent site's webroot, ending in a slash. */
+export const DOCS = (process.env.DOCS_URL ?? "http://127.0.0.1:8791/agents/").replace(/\/?$/, "/");
+/** PEER is the glossary peer's webroot, ending in a slash. */
+export const PEER = (process.env.PEER_URL ?? "http://localhost:8792/").replace(/\/?$/, "/");
+/** PEER_ORIGIN is the glossary peer's origin. */
+export const PEER_ORIGIN = new URL(PEER).origin;
+/** ROUTER is the stub's OpenAI-compatible base URL. */
+export const ROUTER = `${STUB_ORIGIN}/v1`;
+/** stub is the scripted model every session reaches. */
+export const stub = createStub();
 /** KEY is a fake BYOK key. It only ever reaches the stub router. */
 export const KEY = "fake-key-for-e2e-tests";
 
@@ -27,6 +36,8 @@ export type Decision = "allow" | "always" | "decline";
 export interface SessionOptions {
   /** prepare runs before navigation, e.g. to add request routes. */
   prepare?: (context: BrowserContext) => Promise<unknown>;
+  /** byok sets up the stub as the visitor's own router; default true. */
+  byok?: boolean;
 }
 
 /** openSession opens the docs site with the stub router set up as BYOK. */
@@ -35,6 +46,7 @@ export async function openSession(
   options: SessionOptions = {},
 ): Promise<Session> {
   const context = await browser.newContext();
+  await routeStub(context, stub);
   await options.prepare?.(context);
   const requests: Seen[] = [];
   context.on("request", async (request) => {
@@ -42,15 +54,17 @@ export async function openSession(
   });
   // The tab's BYOK setup, as the settings dialog stores it. Set on the caller
   // origin only.
-  await context.addInitScript(
-    ({ key, router }) => {
-      if (location.port !== "8791") return;
-      sessionStorage.setItem("nsweb-byok-tab-key", key);
-      sessionStorage.setItem("nsweb-byok-router", router);
-      sessionStorage.setItem("nsweb-byok-model", "stub-model");
-    },
-    { key: KEY, router: ROUTER },
-  );
+  if (options.byok !== false) {
+    await context.addInitScript(
+      ({ key, router, origin }) => {
+        if (location.origin !== origin) return;
+        sessionStorage.setItem("nsweb-byok-tab-key", key);
+        sessionStorage.setItem("nsweb-byok-router", router);
+        sessionStorage.setItem("nsweb-byok-model", "stub-model");
+      },
+      { key: KEY, router: ROUTER, origin: new URL(DOCS).origin },
+    );
+  }
   const page = await context.newPage();
   page.on("pageerror", (error) =>
     console.log(`  page error: ${error.message}`),
@@ -100,6 +114,14 @@ export async function ask(
   const before = await page.locator(".ns-msg.bot").count();
   await page.locator(".ns-input").fill(text);
   await page.locator(".ns-send").click();
+  // Wait for the turn to start, so a bubble from before it can't end the wait.
+  await page
+    .waitForFunction(
+      () => document.querySelector("[data-turn-active]")?.getAttribute("data-turn-active") === "true",
+      undefined,
+      { timeout: 5_000 },
+    )
+    .catch(() => undefined);
   const deadline = Date.now() + 60_000;
   while (Date.now() < deadline) {
     const card = page.locator(
