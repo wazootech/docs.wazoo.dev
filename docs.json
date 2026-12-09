@@ -142,6 +142,10 @@
         "pages": ["reference/cli/index"]
       },
       {
+        "group": "Reference",
+        "pages": ["reference/changelog"]
+      },
+      {
         "group": "Integrations",
         "pages": [
           "integrations/agents-skills-mcp",
@@ -305,6 +309,10 @@
           {
             "label": "Worlds CLI reference",
             "href": "/reference/cli"
+          },
+          {
+            "label": "Changelog",
+            "href": "/reference/changelog"
           },
           {
             "label": "TypeScript reference",
