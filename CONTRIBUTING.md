@@ -82,10 +82,14 @@ Wazoo documentation is published for both human developers and AI coding agents:
 1. **Create a branch** off `main` with a descriptive name like
    `feat/wiki-quickstart`.
 2. **Commit clearly** — atomic commits with concise messages.
-3. **Run checks** — `pnpm run precommit` must pass.
-4. **Open a PR** — include a summary of what changed and why. Link related
+3. **Update the changelog** - notable user-facing changes update
+   `reference/changelog.mdx` in the same pull request. Add the release date and
+   version, group the change under Added, Changed, or Fixed, and link the source
+   pull request.
+4. **Run checks** — `pnpm run precommit` must pass.
+5. **Open a PR** — include a summary of what changed and why. Link related
    issues.
-5. **Reviews** — all PRs require at least one maintainer review before merging.
+6. **Reviews** — all PRs require at least one maintainer review before merging.
 
 ## Community guidelines
 
