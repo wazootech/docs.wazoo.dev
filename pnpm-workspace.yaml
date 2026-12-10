@@ -8,6 +8,10 @@ allowBuilds:
   '@scarf/scarf': false
   keytar: false
   puppeteer: false
+  # Both ship prebuilt platform binaries; their install scripts are only a
+  # check or a build-from-source fallback.
+  '@parcel/watcher': false
+  esbuild: false
 # pnpm 12 skips releases younger than a day. Our own packages are
 # consumed right after they publish, so they bypass that delay.
 minimumReleaseAgeExclude:
