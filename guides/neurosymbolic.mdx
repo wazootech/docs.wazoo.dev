@@ -26,7 +26,7 @@ entity types. It does not resolve duplicates.
 
 ### Search implementations
 
-Worlds ships two search index implementations:
+Worlds offers several search index implementations:
 
 - `RdfjsSearchIndex` (in-memory): Keyword-only substring matching. Useful for
   testing and development. Does not support vector embeddings.
@@ -34,6 +34,10 @@ Worlds ships two search index implementations:
 - `SqliteSearchIndex` (durable): Full hybrid search with FTS5 keyword search and
   sqlite-vec vector search. Supports Reciprocal Rank Fusion (RRF) to combine
   both signals. Requires `@wazootech/worlds-sqlite` and an `EmbeddingService`.
+
+- `IndexeddbSearchIndex` (browser storage): Hybrid search with TF-IDF keyword
+  scoring and cosine similarity. Pass a text splitter and an embedding service
+  to `createIndexeddbWorldsSdk`.
 
 ## How rules are set
 
@@ -264,10 +268,114 @@ retrieves the exact facts. No guessing.
 Note: The example above uses OpenAI's `text-embedding-3-small` through the AI
 SDK and needs an `OPENAI_API_KEY`. `AiSdkEmbeddingService` uses version 6 of the
 AI SDK, so install `@ai-sdk/openai@3`. Later provider versions fail with
-`Unsupported model version`. For fully local embeddings without an API key,
-import `UniversalSentenceEncoderEmbeddingService` from
-`@wazootech/worlds-sdk/tfjs-use` — it bundles the TF.js Universal Sentence
-Encoder lite model with a vendored tokenizer.
+`Unsupported model version`.
+
+### Local embeddings with TensorFlow.js
+
+Use `UniversalSentenceEncoderEmbeddingService` from
+`@wazootech/worlds-sdk/tfjs-use` to generate 512-dimensional embeddings on your
+device without an API key. The service downloads the USE lite model and
+vocabulary on first use and keeps the loaded model in memory for that service
+instance. Text you embed stays in your process.
+
+Install the packages in a local Bun project. `fake-indexeddb` supplies IndexedDB
+for this command-line example.
+
+```bash
+bun add @wazootech/worlds-sdk @wazootech/worlds-indexeddb fake-indexeddb
+```
+
+Save this example as `local-embeddings.ts`. The text splitter keeps each short
+literal in one chunk. Set `vectorDimensions` to match the model output.
+
+```typescript
+import "fake-indexeddb/auto";
+import { createIndexeddbWorldsSdk } from "@wazootech/worlds-indexeddb/sdk";
+import { UniversalSentenceEncoderEmbeddingService } from "@wazootech/worlds-sdk/tfjs-use";
+
+const modelBaseUrl = Bun.env.USE_MODEL_BASE_URL;
+const embeddingService = new UniversalSentenceEncoderEmbeddingService(
+  modelBaseUrl
+    ? {
+        modelUrl: `${modelBaseUrl}/model.json`,
+        vocabUrl: `${modelBaseUrl}/vocab.json`,
+      }
+    : {},
+);
+
+const sdk = await createIndexeddbWorldsSdk({
+  dbName: "local-embeddings",
+  textSplitter: {
+    async createDocuments(texts) {
+      return texts.map((pageContent) => ({ pageContent, metadata: {} }));
+    },
+  },
+  embeddingService,
+  vectorDimensions: 512,
+});
+
+await sdk.import({
+  source: {
+    kind: "serialized",
+    contentType: "text/turtle",
+    data: `
+      @prefix schema: <https://schema.org/> .
+      <urn:wazoo:ethan> schema:description "Ethan designs data storage systems." .
+      <urn:wazoo:sandra> schema:description "Sandra organizes team events." .
+    `,
+  },
+});
+
+const result = await sdk.search({ query: "database architecture", topK: 1 });
+console.log(result.results?.[0]?.text);
+```
+
+Run the example. The semantic query returns
+`Ethan designs data storage systems.`
+
+```bash
+bun local-embeddings.ts
+```
+
+#### Run with downloaded model files
+
+From a [Worlds SDK checkout](https://github.com/wazootech/worlds-sdk-ts), run
+the download task while online. Keep `model.json`, `vocab.json`, and all seven
+weight shards together in the output directory printed by the task.
+
+```bash
+bun run download:tfjs-use
+```
+
+From that output directory, serve the files on your machine.
+
+```bash
+python3 -m http.server 8765 --bind 127.0.0.1
+```
+
+Back in the example project, point the embedding service at that server. With
+the packages and model files already installed, this run needs no internet
+connection.
+
+```bash
+USE_MODEL_BASE_URL=http://127.0.0.1:8765 bun local-embeddings.ts
+```
+
+#### Browser deployment and provider choice
+
+In a browser build, use native IndexedDB and omit the `fake-indexeddb/auto`
+import. The published embedding module imports Node compatibility modules, so
+configure your bundler to resolve them. Use HTTP URLs for model and vocabulary
+files and pass them as `modelUrl` and `vocabUrl`. For offline use, precache the
+app, the model, the vocabulary, the weight shards, and the TensorFlow.js WASM
+assets.
+
+USE lite uses a WASM backend on the device. Measure the first load and
+subsequent queries separately, and reuse the embedding service so repeated
+queries share the loaded model. A cloud provider such as Google via
+`AiSdkEmbeddingService` runs inference remotely and needs network access and
+credentials. If you change models, use the new model's vector dimensions and
+rebuild the search index so stored and query vectors come from the same model.
 
 ### AI agent tools: neural network using rules
 
