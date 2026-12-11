@@ -36,31 +36,33 @@ MemSDK freezes a proven interface instead of inventing a new one. It provides:
 
 ## Installation
 
-Both `memsdk` and its adapters are distributed directly from GitHub. They are
-not currently published to the npm registry.
+The core package is published to npm as
+[`@wazootech/memsdk`](https://www.npmjs.com/package/@wazootech/memsdk). The
+backend adapters are still distributed directly from GitHub and are not
+published to the npm registry.
 
 Install the core package with any npm-compatible package manager:
 
 <CodeGroup>
 ```sh npm
-npm install github:wazootech/memsdk
+npm install @wazootech/memsdk
 ```
 
 ```sh pnpm
-pnpm add github:wazootech/memsdk
+pnpm add @wazootech/memsdk
 ```
 
 ```sh yarn
-yarn add github:wazootech/memsdk
+yarn add @wazootech/memsdk
 ```
 
 ```sh bun
-bun add github:wazootech/memsdk
+bun add @wazootech/memsdk
 ```
 
 </CodeGroup>
 
-Install a backend adapter (e.g. Letta):
+Install a backend adapter (e.g. Letta) from GitHub:
 
 <CodeGroup>
 ```sh npm
@@ -81,29 +83,30 @@ bun add github:wazootech/memsdk-letta
 
 </CodeGroup>
 
-For reproducible installs, pin to a tag or commit:
+For reproducible adapter installs, pin to a tag or commit:
 
 <CodeGroup>
 ```sh npm
-npm install github:wazootech/memsdk#<tag-or-commit>
+npm install github:wazootech/memsdk-letta#<tag-or-commit>
 ```
 
 ```sh pnpm
-pnpm add github:wazootech/memsdk#<tag-or-commit>
+pnpm add github:wazootech/memsdk-letta#<tag-or-commit>
 ```
 
 ```sh yarn
-yarn add github:wazootech/memsdk#<tag-or-commit>
+yarn add github:wazootech/memsdk-letta#<tag-or-commit>
 ```
 
 ```sh bun
-bun add github:wazootech/memsdk#<tag-or-commit>
+bun add github:wazootech/memsdk-letta#<tag-or-commit>
 ```
 
 </CodeGroup>
 
-Packages build from source during installation via `prepare`, then expose
-compiled ESM entrypoints and TypeScript declarations from `dist`.
+The npm package ships compiled ESM entrypoints and TypeScript declarations from
+`dist`. Adapters installed from GitHub build from source during installation via
+`prepare`.
 
 ### Runtime support
 
@@ -111,20 +114,19 @@ compiled ESM entrypoints and TypeScript declarations from `dist`.
 and the package declares no `engines` constraint. Runtime support therefore
 comes down to how the package is resolved, not runtime-specific code:
 
-| Runtime       | Status                    | Resolution path                                                                                   |
-| ------------- | ------------------------- | ------------------------------------------------------------------------------------------------- |
-| Node.js       | Supported                 | Any npm-compatible package manager (`npm`, `pnpm`, `yarn`)                                        |
-| Bun           | Supported                 | `bun add github:wazootech/memsdk`                                                                 |
-| Vite/browser  | Supported through bundler | Package dependency, then import normally from app code                                            |
-| Edge runtimes | Supported through bundler | Package dependency, bundled by the platform deployer                                              |
-| Deno          | Not first-class yet       | Blocked by distribution channel, not the runtime: `npm:` specifiers need an npm-registry artifact |
-| Browser/CDN   | Not first-class yet       | Blocked by distribution channel: esm.sh/jsdelivr/unpkg resolve npm packages                       |
+| Runtime       | Status                    | Resolution path                                            |
+| ------------- | ------------------------- | ---------------------------------------------------------- |
+| Node.js       | Supported                 | Any npm-compatible package manager (`npm`, `pnpm`, `yarn`) |
+| Bun           | Supported                 | `bun add @wazootech/memsdk`                                |
+| Vite/browser  | Supported through bundler | Package dependency, then import normally from app code     |
+| Edge runtimes | Supported through bundler | Package dependency, bundled by the platform deployer       |
+| Deno          | Supported                 | `deno add npm:@wazootech/memsdk`                           |
+| Browser/CDN   | Supported via esm.sh      | Direct ES module import or HTML import map                 |
 
 Because `memsdk` is primarily a TypeScript contract plus Zod schemas, browser
-and edge use should go through a bundler today. Direct `<script>`/CDN usage is
-not a supported distribution path yet. Publishing to the npm registry would
-unblock Deno `npm:` specifiers, browser CDNs, and edge registries from a single
-artifact.
+and edge app code should go through a bundler. For a browser without a build
+step, [esm.sh](https://esm.sh/@wazootech/memsdk) serves the npm package as an ES
+module.
 
 Adapters such as `memsdk-letta` depend on backend SDKs and should run
 server-side unless browser bundling has been validated for your app.
@@ -134,7 +136,7 @@ server-side unless browser bundling has been validated for your app.
 Use the core contract to write backend-agnostic app code:
 
 ```typescript
-import type { SupermemoryInterface } from "memsdk";
+import type { SupermemoryInterface } from "@wazootech/memsdk";
 
 function buildApp(client: SupermemoryInterface) {
   return client.search({ q: "project notes" });
