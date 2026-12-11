@@ -1,7 +1,8 @@
 ---
 title: "Agents, skills, and MCP"
 description:
-  "How AI coding agents connect to Wazoo memory using skills and MCP protocol."
+  "How AI coding agents connect to Wazoo memory using the wazoo CLI and MCP
+  protocol."
 ---
 
 ## Overview
@@ -27,7 +28,10 @@ act on unverified facts with SHACL. They also consult a glossary agent on
 [glossary.wazoo.dev](https://glossary.wazoo.dev) after you consent. Run them on
 an in-browser model, or bring your own model key.
 
-## Install the `wazoo` skill
+## Use the `wazoo` CLI
 
-For install instructions and the full reference, see
-[the `wazoo` skill docs](/skills/wazoo).
+Coding agents that run shell commands reach Worlds through the
+[`wazoo` CLI](/reference/cli), which covers both the control plane and the data
+plane. For setup in a specific agent, see
+[Claude Code](/integrations/claude-code), [Codex](/integrations/codex),
+[Cursor](/integrations/cursor), or [OpenCode](/integrations/opencode).

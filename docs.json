@@ -84,10 +84,6 @@
         ]
       },
       {
-        "group": "Skills",
-        "pages": ["skills/wazoo", "skills/wspace"]
-      },
-      {
         "group": "Ecosystem",
         "pages": [
           "projects/worlds",
@@ -412,6 +408,14 @@
     {
       "source": "/worlds/memory-appraisal",
       "destination": "/projects/worlds"
+    },
+    {
+      "source": "/skills/wazoo",
+      "destination": "/reference/cli"
+    },
+    {
+      "source": "/skills/wspace",
+      "destination": "/projects/workspace"
     },
     {
       "source": "/projects/wiki/templates",

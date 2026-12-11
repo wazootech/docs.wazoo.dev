@@ -7,7 +7,7 @@ description:
 
 A company brain is a shared knowledge graph that your agents query instead of
 scraping Slack threads and stale Notion pages. This guide builds one with
-Worlds, the Wiki CLI, and the `wazoo` agent skill.
+Worlds, the Wiki CLI, and the `wazoo` CLI.
 
 Vector-only chunk search returns whatever text is most similar to a query. A
 company brain returns verified facts: assertions that passed shape validation
@@ -111,23 +111,17 @@ and carry provenance you can trace to their source.
   </Step>
   <Step title="Connect agent runtimes">
 
-    Install the `wazoo` skill so coding agents can query the brain with native
-    tool calls:
+    Coding agents such as Claude Code, Cursor, OpenCode, and Gemini query the
+    brain by running the `wazoo` CLI. Export the platform token the CLI reads:
 
     ```bash
-    npx skills add wazootech/wazoo-skills --skill=wazoo
+    export WAZOO_API_TOKEN=wzp_YOUR_PLATFORM_TOKEN
     ```
 
-    Export the tokens the skill reads:
-
-    ```bash
-    export WAZOO_PLATFORM_TOKEN=wzp_YOUR_PLATFORM_TOKEN
-    export WORLDS_TOKEN=wzw_YOUR_WORLDS_TOKEN
-    ```
-
-    Claude Code, Cursor, OpenCode, and Gemini agents pick up the skill from
-    their workspace automatically. See the [Wazoo skill](/skills/wazoo) page
-    for environment setup and update instructions.
+    Data-plane commands take the world token with `--token`, as in
+    `wazoo worlds search "$WORLD_ID" --query "..." --token "$WORLDS_TOKEN"`.
+    See the [CLI reference](/reference/cli) for installation and the full
+    command list.
 
   </Step>
 </Steps>
