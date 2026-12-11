@@ -152,8 +152,8 @@
           "integrations/ai-sdk",
           "integrations/claude-code",
           "integrations/codex",
-          "integrations/cursor",
           "integrations/gemini-api",
+          "integrations/grok-build",
           "integrations/mastra",
           "integrations/n8n",
           "integrations/openclaw",
@@ -373,6 +373,10 @@
     ]
   },
   "redirects": [
+    {
+      "source": "/integrations/cursor",
+      "destination": "/integrations/grok-build"
+    },
     {
       "source": "/agents",
       "destination": "https://agentic.wazoo.dev",

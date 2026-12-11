@@ -1,0 +1,64 @@
+---
+title: "Grok Build"
+icon: "/images/icons/grok-build.svg"
+description: "Connect Worlds to Grok Build with the wazoo CLI"
+---
+
+[Grok Build](https://docs.grok.com/build) (formerly Cursor) is a coding agent
+that runs on the desktop and in the terminal. Its agent runs shell commands, so
+it connects to Wazoo through the [`wazoo` CLI](/reference/cli).
+
+<Warning>
+  **Experimental Integration** The official Worlds capabilities for this
+  framework are under active development. Expect API friction and missing
+  language parity.
+</Warning>
+
+## Requirements
+
+- A platform token (`wzp_...`) for control-plane operations and a world token
+  (`wzw_...`) for data-plane operations. Mint both in the console (see
+  [tokens](/console/tokens)).
+
+## Install the CLI
+
+The CLI is not published as a package. Build it from its repository, as
+described in the [CLI reference](/reference/cli#installation):
+
+```bash
+git clone https://github.com/wazootech/wazoo-cli.git
+cd wazoo-cli
+pnpm install
+pnpm run build
+node bin/wazoo.js --help
+```
+
+The examples below write `wazoo` for `node bin/wazoo.js`. In Bash, run this in
+the `wazoo-cli` folder to make them work as written:
+
+```bash
+alias wazoo="node $PWD/bin/wazoo.js"
+```
+
+## Set the tokens
+
+The CLI reads its token from `--token`, then `WAZOO_API_TOKEN`, then
+`WORLDS_TOKEN`. Set a platform token (`wzp_`) for control-plane commands such as
+`wazoo worlds list` and `wazoo tokens`, and pass a world token (`wzw_`) with
+`--token` for data-plane commands:
+
+```bash
+export WAZOO_API_TOKEN="wzp_..." # control plane: worlds, tokens, usage
+
+wazoo worlds import "$WORLD_ID" --file notes.ttl --token "wzw_..."
+wazoo worlds search "$WORLD_ID" --query "company context engine" --token "wzw_..."
+```
+
+## What the agent can do
+
+With the CLI available, the agent can manage worlds, import Turtle, run SPARQL,
+and search. The underlying calls are the same surfaces documented in
+[Worlds](/worlds/index): [import](/worlds/update), [search](/worlds/search), and
+[SPARQL queries](/worlds/query).
+
+For the full command reference, see the [Wazoo CLI docs](/reference/cli).
