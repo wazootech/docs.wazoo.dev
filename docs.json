@@ -90,7 +90,8 @@
           "projects/wiki",
           "projects/linked-markdown",
           "projects/memsdk",
-          "projects/workspace"
+          "projects/workspace",
+          "projects/wazoobench"
         ]
       },
       {
@@ -150,6 +151,7 @@
           "integrations/codex",
           "integrations/cursor",
           "integrations/gemini-api",
+          "integrations/grok-bot",
           "integrations/mastra",
           "integrations/n8n",
           "integrations/openclaw",
