@@ -1,0 +1,111 @@
+---
+title: "Grok Bot"
+description: "Connect Worlds to Grok Bot with the wazoo CLI"
+---
+
+[Grok Bot](https://docs.grok.com/grok-bot/overview) is a proactive AI teammate
+whose Bots share a persistent cloud computer with a browser, filesystem, and
+terminal. A Bot runs shell commands in that terminal, so it connects to Wazoo
+through the [`wazoo` CLI](/reference/cli).
+
+A Bot keeps its own memory, but that memory belongs to the Bot. Storing facts in
+a world gives every Bot, conversation, and routine on your account one shared,
+queryable record of people, projects, decisions, and preferences. A Bot reads
+from the world before it acts and writes back what it learns, so later runs pick
+up where earlier ones stopped.
+
+<Warning>
+  **Experimental Integration** The official Worlds capabilities for this
+  framework are under active development. Expect API friction and missing
+  language parity.
+</Warning>
+
+## Requirements
+
+- A Wazoo account with a platform token (`wzp_...`) for control-plane operations
+  and a world token (`wzw_...`) for data-plane operations. Mint both in the
+  console (see [tokens](/console/tokens)).
+- Node.js and [pnpm](https://pnpm.io/installation) on the Bot's computer, to
+  build the CLI.
+
+## Install the CLI
+
+The CLI is not published as a package. Build it from its repository, as
+described in the [CLI reference](/reference/cli#installation):
+
+```bash
+git clone https://github.com/wazootech/wazoo-cli.git
+cd wazoo-cli
+pnpm install
+pnpm run build
+node bin/wazoo.js --help
+```
+
+The examples below write `wazoo` for `node bin/wazoo.js`. In Bash, run this in
+the `wazoo-cli` folder to make them work as written:
+
+```bash
+alias wazoo="node $PWD/bin/wazoo.js"
+```
+
+## Set the tokens
+
+Save the platform token as a
+[Grok Bot secret](https://grok.com/help/grok-bot/secrets) named
+`WAZOO_API_TOKEN`, and save the world token as a secret named `WORLDS_TOKEN`,
+instead of pasting either one into a conversation or a routine's instructions.
+The CLI reads its token from `--token`, then `WAZOO_API_TOKEN`, then
+`WORLDS_TOKEN`. Set a platform token (`wzp_`) for control-plane commands such as
+`wazoo worlds list` and `wazoo tokens`, and pass a world token (`wzw_`) with
+`--token` for data-plane commands:
+
+```bash
+export WAZOO_API_TOKEN="wzp_..." # control plane: worlds, tokens, usage
+export WORLD_ID="w_01jd8x5mqv7k3n9r2t4w6y8z0b"
+
+wazoo worlds list
+wazoo worlds get "$WORLD_ID"
+```
+
+## Read and write a world
+
+With the CLI available, a Bot can search a world, run SPARQL, import Turtle, and
+export the graph. The underlying calls are the same surfaces documented in
+[Worlds](/worlds/index): [search](/worlds/search),
+[SPARQL queries](/worlds/query), and [import](/worlds/update).
+
+```bash
+# Find facts about a topic
+wazoo worlds search "$WORLD_ID" --query "Ethan" --token "$WORLDS_TOKEN"
+
+# Answer a structural question
+wazoo worlds sparql "$WORLD_ID" \
+  --query "SELECT ?s ?p ?o WHERE { ?s ?p ?o } LIMIT 10" \
+  --token "$WORLDS_TOKEN"
+
+# Record new facts, labeled with where they came from
+wazoo worlds import "$WORLD_ID" --file notes.ttl --source grok-bot --token "$WORLDS_TOKEN"
+
+# Export the graph as Turtle
+wazoo worlds export "$WORLD_ID" --format turtle --token "$WORLDS_TOKEN"
+```
+
+## Use Worlds in routines
+
+A routine runs on a schedule or when an event arrives, and it runs the same way
+each time. Point every routine that needs shared knowledge at the same world:
+
+- At the start of a run, search or query the world for the facts the task
+  depends on, such as a person's preferences or a project's status.
+- At the end of a run, import what the run established as Turtle, with
+  `--source` set to a label that names the routine.
+
+Because the world lives outside any one conversation, a fact that one Bot
+records is available to every other Bot and routine that reads the same world.
+
+## Next steps
+
+- [Wazoo CLI reference](/reference/cli) for installation and the full command
+  list.
+- [Worlds](/projects/worlds) for the product overview.
+- [Platform API](/platform/api) for the control-plane endpoints.

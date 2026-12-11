@@ -1,0 +1,118 @@
+---
+title: "Wazoobench"
+description:
+  "Wazoobench is Wazoo's memory-lift benchmark: pass@1 with memory versus
+  without memory on held-out tasks with deterministic verifiers."
+---
+
+[Wazoobench](https://github.com/wazootech/wazoobench) is Wazoo's memory-lift
+benchmark. It answers one question, repeatably: does Wazoo memory make an agent
+pass more tasks? It runs the same agent and the same model on held-out tasks
+twice, once with memory and once without, and scores both runs with
+deterministic verifiers.
+
+## Why Wazoobench exists
+
+A memory system is useful only if it changes task outcomes. Wazoobench measures
+that difference directly as the change in pass@1 between the memory arm and the
+control arm.
+
+FrontierMemory is Wazoo's external-credibility channel, with high rigor and high
+overhead. Wazoobench is the internal channel: fast, cheap, and able to run in
+CI. It also serves as a regression suite for changes to dream-phase memory
+curation. The two are complementary.
+
+## How it works
+
+```text
+corpus (750 trajectories)
+  -> stratified train/held-out split
+  -> train-only memory (dream on train claims only)
+  -> held-out tasks (verifiers and dependency tags)
+  -> runner (agent with a bash tool)
+  -> scorer (pass@1, with versus without memory)
+```
+
+- Split: the 750-trajectory corpus is split into train and held-out sets,
+  stratified by task family. The split is deterministic for a given seed and is
+  recorded in `docs/data-split.json`.
+- Train-only memory: memory generation is split into extraction, which is
+  expensive, and dream, which runs locally at no token cost. Claims are filtered
+  to train trajectories before graph import, so the memory is built from train
+  data only without re-running extraction.
+- Auditable provenance: every claim carries the ID of the trajectory it came
+  from. A provenance lint checks that no held-out trajectory contributed to the
+  memory.
+- Held-out tasks: each task has a verifier built from simple checks, such as a
+  file existing, a JSON field equaling a value, or command output matching.
+- Dependency tags: tasks are tagged as depending on task, user, or environment
+  memory, so results show which kind of memory produces lift, not only how much.
+- Two arms: the memory arm seeds the agent by copying the memory folder into its
+  working directory, with `MEMORY.md` at the top read into the system prompt.
+  The control arm runs without memory.
+- Scoring: the scorer reports pass@1 per arm, the delta between arms, turn and
+  token cost, and breakdowns by task family and dependency tag.
+
+### Memory delivery modes
+
+The `--memory-mode` option selects how memory reaches the agent:
+
+- `folder` (default): the full `MEMORY.md` is placed in the system prompt.
+- `family`: the seeded memory is pruned to the task family's sections and the
+  general rules, along with the skill files those sections reference.
+- `inline`: the family's sections are injected into the system prompt as
+  instructions, and the full memory folder stays on disk.
+
+## Run the eval
+
+Wazoobench runs on [Bun](https://bun.sh). Clone the repository and install
+dependencies:
+
+```bash
+git clone https://github.com/wazootech/wazoobench.git
+cd wazoobench
+bun install
+```
+
+List the tasks that would run. This makes no model API calls:
+
+```bash
+bun run eval:list
+```
+
+The eval reads the train-only memory from `/tmp/train-only-mem` by default and
+exits if that folder is missing. The paid evals call a model provider:
+
+```bash
+bun run eval         # DeepSeek, default model deepseek-v4-flash
+bun run eval:claude  # Claude, default model claude-opus-5-5 with effort high
+```
+
+`bun run eval` maps to
+`bun run src/harness/eval.ts --memory /tmp/train-only-mem --model deepseek-v4-flash`.
+`bun run eval:claude` passes `--provider claude` instead. Change the Claude
+model and effort with `--model` and `--effort`. For Claude credentials, run
+`ant auth login` or set `ANTHROPIC_API_KEY`. DeepSeek uses `DEEPSEEK_API_KEY`.
+
+A task runs locally when its verifier can grade it without the task container.
+Container-only checks are recorded as skipped, never faked. Each task run has a
+limit of 30 turns by default and a default ceiling of 400,000 tokens; a run that
+exceeds the ceiling stops with `status=budget-aborted`.
+
+Results are written to `docs/runs/<date>-eval/` as `results.json` and
+`report.md`.
+
+## Reporting results
+
+Runs in `docs/runs` are development runs used to debug the harness and the
+memory pipeline. Treat numbers from ad-hoc local runs as debugging output, not
+as evidence of memory lift. Cite a number only when it comes from a baseline
+published by CI.
+
+## Related
+
+- [Wazoobench repository](https://github.com/wazootech/wazoobench)
+- [Wazoobench README](https://github.com/wazootech/wazoobench/blob/main/README.md)
+- [Split documentation](https://github.com/wazootech/wazoobench/blob/main/docs/split.md)
+- [Worlds](/projects/worlds)
+- [Projects](/projects)

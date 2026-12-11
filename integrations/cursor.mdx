@@ -1,13 +1,12 @@
 ---
 title: "Cursor"
 icon: "/images/icons/cursor.svg"
-description: "Connect Worlds to Cursor with the wazoo agent skill"
+description: "Connect Worlds to Cursor with the wazoo CLI"
 ---
 
-[Cursor](https://cursor.com) is an AI code editor. Cursor reads Agent Skills
-from `.agents/skills/` in project scope, so it connects to Wazoo through the
-[`wazoo` skill](/skills/wazoo) from
-[wazootech/wazoo-skills](https://github.com/wazootech-archive/wazoo-skills).
+[Cursor](https://cursor.com) is an AI code editor. Cursor runs shell commands
+from its agent, so it connects to Wazoo through the
+[`wazoo` CLI](/reference/cli).
 
 <Warning>
   **Experimental Integration** The official Worlds capabilities for this
@@ -21,37 +20,45 @@ from `.agents/skills/` in project scope, so it connects to Wazoo through the
   (`wzw_...`) for data-plane operations. Mint both in the console (see
   [tokens](/console/tokens)).
 
-## Install the skill
+## Install the CLI
 
-From your project root:
+The CLI is not published as a package. Build it from its repository, as
+described in the [CLI reference](/reference/cli#installation):
 
 ```bash
-npx skills add wazootech/wazoo-skills --skill=wazoo -y
+git clone https://github.com/wazootech/wazoo-cli.git
+cd wazoo-cli
+pnpm install
+pnpm run build
+node bin/wazoo.js --help
 ```
 
-This copies the skill to `.agents/skills/wazoo/SKILL.md`, which Cursor reads
-directly. The same location serves other agents (Codex, OpenCode, and more), so
-one install covers the whole toolkit. Commit `.agents/` and `skills-lock.json`
-so teammates get the same capability. Update with:
+The examples below write `wazoo` for `node bin/wazoo.js`. In Bash, run this in
+the `wazoo-cli` folder to make them work as written:
 
 ```bash
-npx skills update wazoo
+alias wazoo="node $PWD/bin/wazoo.js"
 ```
 
 ## Set the tokens
 
-The skill drives two REST surfaces through environment variables:
+The CLI reads its token from `--token`, then `WAZOO_API_TOKEN`, then
+`WORLDS_TOKEN`. Set a platform token (`wzp_`) for control-plane commands such as
+`wazoo worlds list` and `wazoo tokens`, and pass a world token (`wzw_`) with
+`--token` for data-plane commands:
 
 ```bash
-export WAZOO_PLATFORM_TOKEN="wzp_..." # control plane: worlds, tokens, usage
-export WORLDS_TOKEN="wzw_..." # data plane: import, search, SPARQL, export
+export WAZOO_API_TOKEN="wzp_..." # control plane: worlds, tokens, usage
+
+wazoo worlds import "$WORLD_ID" --file notes.ttl --token "wzw_..."
+wazoo worlds search "$WORLD_ID" --query "company context engine" --token "wzw_..."
 ```
 
 ## What the agent can do
 
-Once installed, the skill instructs the agent how to manage worlds, import
-Turtle, run SPARQL, and search. The underlying calls are the same surfaces
-documented in [Worlds](/worlds/index): [import](/worlds/update),
-[search](/worlds/search), and [SPARQL queries](/worlds/query).
+With the CLI available, the agent can manage worlds, import Turtle, run SPARQL,
+and search. The underlying calls are the same surfaces documented in
+[Worlds](/worlds/index): [import](/worlds/update), [search](/worlds/search), and
+[SPARQL queries](/worlds/query).
 
-For the full command reference, see [the `wazoo` skill docs](/skills/wazoo).
+For the full command reference, see the [Wazoo CLI docs](/reference/cli).
