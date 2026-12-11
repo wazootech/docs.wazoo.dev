@@ -177,9 +177,11 @@ const client = createClient({
 
 ## Generated code
 
-The package is generated with `@hey-api/openapi-ts` from a committed OpenAPI
-snapshot in the
-[`wazootech/worlds-client-ts`](https://github.com/wazootech-archive/worlds-client-ts)
-repository. Run `bun run sync:openapi` to refresh the snapshot, and
-`bun run generate` to regenerate `src/generated/`. CI fails if the checked-in
-snapshot drifts from the canonical document.
+The package lives in
+[`wazootech/worlds-api/clients/typescript`](https://github.com/wazootech/worlds-api/tree/main/clients/typescript)
+and is generated with `@hey-api/openapi-ts` from that repository's
+[`openapi/openapi.json`](https://github.com/wazootech/worlds-api/blob/main/openapi/openapi.json).
+In `clients/typescript`, run `bun run generate` to regenerate `src/generated/`
+from the spec. When the server's API changes, regenerate in the same pull
+request: CI runs `bun run generated:check`, which fails if `src/generated/` no
+longer matches the spec.
