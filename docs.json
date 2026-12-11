@@ -84,17 +84,14 @@
         ]
       },
       {
-        "group": "Skills",
-        "pages": ["skills/wazoo", "skills/wspace"]
-      },
-      {
         "group": "Ecosystem",
         "pages": [
           "projects/worlds",
           "projects/wiki",
           "projects/linked-markdown",
           "projects/memsdk",
-          "projects/workspace"
+          "projects/workspace",
+          "projects/wazoobench"
         ]
       },
       {
@@ -153,6 +150,7 @@
           "integrations/claude-code",
           "integrations/codex",
           "integrations/gemini-api",
+          "integrations/grok-bot",
           "integrations/grok-build",
           "integrations/mastra",
           "integrations/n8n",
@@ -414,6 +412,14 @@
     {
       "source": "/worlds/memory-appraisal",
       "destination": "/projects/worlds"
+    },
+    {
+      "source": "/skills/wazoo",
+      "destination": "/reference/cli"
+    },
+    {
+      "source": "/skills/wspace",
+      "destination": "/projects/workspace"
     },
     {
       "source": "/projects/wiki/templates",
