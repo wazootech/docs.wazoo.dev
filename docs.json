@@ -94,7 +94,8 @@
           "projects/wiki",
           "projects/linked-markdown",
           "projects/memsdk",
-          "projects/workspace"
+          "projects/workspace",
+          "projects/wazoobench"
         ]
       },
       {
