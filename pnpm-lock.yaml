@@ -187,7 +187,7 @@ importers:
     devDependencies:
       mintlify:
         specifier: ^4.2.639
-        version: 4.3.147
+        version: 4.3.148
       prettier:
         specifier: ^3.8.1
         version: 3.10.2
@@ -470,13 +470,13 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@mintlify/cli@4.1.146':
-    resolution: {integrity: sha512-Dc8hphpwu6h+zXD6B4aZWupdDLO3JSHUl4vxkv9vU+JrgC4Lxwy507mfWLRVYuKUCmIXjqAxt8wmeD+t1qcW2w==}
+  '@mintlify/cli@4.1.147':
+    resolution: {integrity: sha512-lp2Jzne8Xt4ejqOW8+4BJg2TIQxXLWHQa0Jnd9+6iHQlSb4nSqdE8OG1PzzPx/+EhdFNZXNzihhd7aCrK9S5wA==}
     engines: {node: '>=18.0.0'}
     hasBin: true
 
-  '@mintlify/package-builder@0.0.239':
-    resolution: {integrity: sha512-aN2CmchdjvUeFWaFaLl5kuVLNEPF3WiEA4ai7xRZWY/sdI972egUnbomzZSAplZnFXidTlpii5TjgsUyOU/klg==}
+  '@mintlify/package-builder@0.0.240':
+    resolution: {integrity: sha512-VegUsZppdPBnYxg0kwPThrVDgginBpgWe9srRC6ErUpwmDYQ9SFiAC+LaeFzvcF4Fy09WmsLV1FlAMCXQVaxsg==}
     engines: {node: '>=18.0.0'}
     hasBin: true
 
@@ -691,13 +691,13 @@ packages:
   minimist@1.2.8:
     resolution: {integrity: sha512-2yyAR8qBkN3YuheJanUpWC5U3bb5osDywNB8RzDVlDwDHbocAJveqqj1u8+SVD7jkWT4yvsHCpWqqWqAxb0zCA==}
 
-  mint@4.3.146:
-    resolution: {integrity: sha512-kGW65XtDVGW26wtY+LBw5SNmf0RObpfvnkJ6Shh6uHkeUddrCPP+DYURBZzx4Genqu7tFDdQ4k+RynUOTVQdrg==}
+  mint@4.3.147:
+    resolution: {integrity: sha512-W985kJiTFqii5o9q/2P5Ys1a9kG6ldfa8T6RP+OYxedJxKda5SvJwRnL0Zm5pYVZr48jehkBbLMk/3A3Yxh+gA==}
     engines: {node: '>=18.0.0'}
     hasBin: true
 
-  mintlify@4.3.147:
-    resolution: {integrity: sha512-ugaKYYA3AarbbeSMcJ9hYCsRhE+aCWNWcF8uSwahPsQWsgXuXVadiuNmp7ztFcAztjBf5Bvctcb2A66KzC4yFg==}
+  mintlify@4.3.148:
+    resolution: {integrity: sha512-wnXjI2TE6gUb832573wkj5MbHn5V0r7TVO8OGe97kz9uBG4dRKClOuemiQRvxQjH3RMo/9ZugOFyVjsErufS+A==}
     engines: {node: '>=18.0.0'}
     hasBin: true
 
@@ -957,16 +957,16 @@ snapshots:
   '@img/sharp-win32-x64@0.33.5':
     optional: true
 
-  '@mintlify/cli@4.1.146':
+  '@mintlify/cli@4.1.147':
     dependencies:
       sharp: 0.33.5
     optionalDependencies:
-      '@mintlify/package-builder': 0.0.239
+      '@mintlify/package-builder': 0.0.240
       '@parcel/watcher': 2.5.1
       fsevents: 2.3.3
       keytar: 7.9.0
 
-  '@mintlify/package-builder@0.0.239':
+  '@mintlify/package-builder@0.0.240':
     dependencies:
       entities: 7.0.1
       esbuild: 0.25.12
@@ -1191,13 +1191,13 @@ snapshots:
   minimist@1.2.8:
     optional: true
 
-  mint@4.3.146:
+  mint@4.3.147:
     dependencies:
-      '@mintlify/cli': 4.1.146
+      '@mintlify/cli': 4.1.147
 
-  mintlify@4.3.147:
+  mintlify@4.3.148:
     dependencies:
-      mint: 4.3.146
+      mint: 4.3.147
 
   mkdirp-classic@0.5.3:
     optional: true
