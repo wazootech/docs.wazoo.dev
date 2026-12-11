@@ -15,7 +15,7 @@
   "author": "Wazoo",
   "license": "WTFPL",
   "type": "commonjs",
-  "packageManager": "pnpm@12.11.2",
+  "packageManager": "pnpm@12.28.0",
   "devDependencies": {
     "mintlify": "^4.2.639",
     "prettier": "^3.8.1"
