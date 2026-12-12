@@ -33,6 +33,17 @@ The token does not have access to the resource. Check that:
 - A world token is scoped to the correct world.
 - A platform token has the required permissions.
 
+## World access
+
+### World not found
+
+The [Platform API](/platform/api) returns `404` (`NOT_FOUND`) when it can't find
+the world ID under your account.
+
+Call `GET /v1/worlds` with the same platform token. If the world appears, retry
+your request with its `id` instead of its display name. If it's missing, check
+that your token belongs to the account that owns the world.
+
 ## Connection issues
 
 ### Cannot reach the console
