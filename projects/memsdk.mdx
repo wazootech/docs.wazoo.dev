@@ -40,9 +40,10 @@ repositories, which are now archived.
 ## Installation
 
 The core package is published to npm as
-[`@wazootech/memsdk`](https://www.npmjs.com/package/@wazootech/memsdk). The
-backend adapters are not on npm yet. They will be published as
-`@wazootech/memsdk-letta` and `@wazootech/memsdk-worlds`.
+[`@wazootech/memsdk`](https://www.npmjs.com/package/@wazootech/memsdk), and the
+Letta adapter as
+[`@wazootech/memsdk-letta`](https://www.npmjs.com/package/@wazootech/memsdk-letta).
+The Worlds adapter is not published yet.
 
 Install the core package with any npm-compatible package manager:
 
@@ -65,52 +66,29 @@ bun add @wazootech/memsdk
 
 </CodeGroup>
 
-Until then, install the last standalone Letta adapter from its archived
-repository:
+Install the Letta adapter the same way:
 
 <CodeGroup>
 ```sh npm
-npm install github:wazootech/memsdk-letta
+npm install @wazootech/memsdk-letta
 ```
 
 ```sh pnpm
-pnpm add github:wazootech/memsdk-letta
+pnpm add @wazootech/memsdk-letta
 ```
 
 ```sh yarn
-yarn add github:wazootech/memsdk-letta
+yarn add @wazootech/memsdk-letta
 ```
 
 ```sh bun
-bun add github:wazootech/memsdk-letta
+bun add @wazootech/memsdk-letta
 ```
 
 </CodeGroup>
 
-For reproducible adapter installs, pin to a tag or commit:
-
-<CodeGroup>
-```sh npm
-npm install github:wazootech/memsdk-letta#<tag-or-commit>
-```
-
-```sh pnpm
-pnpm add github:wazootech/memsdk-letta#<tag-or-commit>
-```
-
-```sh yarn
-yarn add github:wazootech/memsdk-letta#<tag-or-commit>
-```
-
-```sh bun
-bun add github:wazootech/memsdk-letta#<tag-or-commit>
-```
-
-</CodeGroup>
-
-The npm package ships compiled ESM entrypoints and TypeScript declarations from
-`dist`. Adapters installed from GitHub build from source during installation via
-`prepare`.
+Both packages ship compiled ESM entrypoints and TypeScript declarations from
+`dist`.
 
 ### Runtime support
 
@@ -132,7 +110,7 @@ and edge app code should go through a bundler. For a browser without a build
 step, [esm.sh](https://esm.sh/@wazootech/memsdk) serves the npm package as an ES
 module.
 
-Adapters such as `memsdk-letta` depend on backend SDKs and should run
+Adapters such as `@wazootech/memsdk-letta` depend on backend SDKs and should run
 server-side unless browser bundling has been validated for your app.
 
 ## Usage
@@ -169,7 +147,7 @@ After: the same call through the MemSDK contract, with request validation and
 typed results:
 
 ```typescript
-import { LettaMemoryClient } from "memsdk-letta";
+import { LettaMemoryClient } from "@wazootech/memsdk-letta";
 
 const client = new LettaMemoryClient({
   baseUrl: "http://localhost:8283",
@@ -183,7 +161,7 @@ const results = await client.search({ q: "project notes" });
 ### Wire in an adapter
 
 ```typescript
-import { LettaMemoryClient } from "memsdk-letta";
+import { LettaMemoryClient } from "@wazootech/memsdk-letta";
 
 const client = new LettaMemoryClient({
   baseUrl: "http://localhost:8283",
