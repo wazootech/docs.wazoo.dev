@@ -27,19 +27,22 @@ MemSDK freezes a proven interface instead of inventing a new one. It provides:
 
 ## Repositories
 
-| Repository                                                  | Purpose                                          |
-| ----------------------------------------------------------- | ------------------------------------------------ |
-| [memsdk](https://github.com/wazootech/memsdk)               | Core interface and schemas                       |
-| [memsdk-letta](https://github.com/wazootech/memsdk-letta)   | Letta-backed implementation                      |
-| [memsdk-worlds](https://github.com/wazootech/memsdk-worlds) | [Worlds](/projects/worlds)-backed implementation |
-| [memsdk-e2e](https://github.com/wazootech/memsdk-e2e)       | Private conformance scenarios across backends    |
+| Location                                                                                | Purpose                                          |
+| --------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| [memsdk](https://github.com/wazootech/memsdk)                                           | Core interface and schemas                       |
+| [memsdk/packages/letta](https://github.com/wazootech/memsdk/tree/main/packages/letta)   | Letta-backed implementation                      |
+| [memsdk/packages/worlds](https://github.com/wazootech/memsdk/tree/main/packages/worlds) | [Worlds](/projects/worlds)-backed implementation |
+| [memsdk-e2e](https://github.com/wazootech/memsdk-e2e)                                   | Private conformance scenarios across backends    |
+
+The adapters used to live in their own `memsdk-letta` and `memsdk-worlds`
+repositories, which are now archived.
 
 ## Installation
 
 The core package is published to npm as
 [`@wazootech/memsdk`](https://www.npmjs.com/package/@wazootech/memsdk). The
-backend adapters are still distributed directly from GitHub and are not
-published to the npm registry.
+backend adapters are not on npm yet. They will be published as
+`@wazootech/memsdk-letta` and `@wazootech/memsdk-worlds`.
 
 Install the core package with any npm-compatible package manager:
 
@@ -62,7 +65,8 @@ bun add @wazootech/memsdk
 
 </CodeGroup>
 
-Install a backend adapter (e.g. Letta) from GitHub:
+Until then, install the last standalone Letta adapter from its archived
+repository:
 
 <CodeGroup>
 ```sh npm
