@@ -187,15 +187,15 @@ importers:
     devDependencies:
       mintlify:
         specifier: ^4.2.639
-        version: 4.3.165
+        version: 4.3.167
       prettier:
         specifier: ^3.8.1
         version: 3.10.2
 
 packages:
 
-  '@emnapi/runtime@1.11.2':
-    resolution: {integrity: sha512-kyOl3X0DuTiT1h2ft8r2fYO8JYtU9a9Xis/zBSiGArNaagCOWx90N1k2wxp18czFDH+OgcWGb5ZP/XMt3dcyPA==}
+  '@emnapi/runtime@1.11.3':
+    resolution: {integrity: sha512-Xz4Tpyki7XyrpbUK1jR1AhdAdaXyhhY4lZ3neLodmhpuWfy2PAQN5B46sAiU4liOXGLkHypn/qU+jvfWSCYYLA==}
 
   '@esbuild/aix-ppc64@0.25.12':
     resolution: {integrity: sha512-Hhmwd6CInZ3dwpuGTF8fJG6yoWmsToE+vYgD4nytZVxcu1ulHpUQRAB1UJ8+N1Am3Mz4+xOByoQoSZf4D+CpkA==}
@@ -470,13 +470,13 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@mintlify/cli@4.1.164':
-    resolution: {integrity: sha512-Urhdlam8mRbxA4X6CREehyZ+KzB3KotZcf/MlkX3iyAeQ8l2ib/OrdMzjLn17rEKx37DyDNhNEBU+/39WNRVQA==}
+  '@mintlify/cli@4.1.166':
+    resolution: {integrity: sha512-g1Lk6Qw1KX5h0i3muqn8x11REiA/8wNinJGxHMDIG5A/Afy13qp+7ZXucK62T1bJaQyfoo9zlSA3EZgwXhkX+g==}
     engines: {node: '>=18.0.0'}
     hasBin: true
 
-  '@mintlify/package-builder@0.0.255':
-    resolution: {integrity: sha512-Jn4q6JVDPEogwGn0NL4IDLvlsAioocjHz+qA71sXxjhNBEJMlP3onLkC/kSObydjbaJWI8D/21xY7Mw6Z62VwQ==}
+  '@mintlify/package-builder@0.0.257':
+    resolution: {integrity: sha512-7mxx6A5DBgXyel7RbOhvkN0yF7OQnEEq5TYibCY/2jXLS/kF+FauDy61+EQZ4q2fNDVNFxkpXzL6/U+ZgG8syQ==}
     engines: {node: '>=18.0.0'}
     hasBin: true
 
@@ -691,13 +691,13 @@ packages:
   minimist@1.2.8:
     resolution: {integrity: sha512-2yyAR8qBkN3YuheJanUpWC5U3bb5osDywNB8RzDVlDwDHbocAJveqqj1u8+SVD7jkWT4yvsHCpWqqWqAxb0zCA==}
 
-  mint@4.3.164:
-    resolution: {integrity: sha512-eHkHRvcec8KGl7QIIAR12sNqenfs1lxtMwY5bL48CvE/nYi4W6en6M7+ctV2bGlSLBrAx7CW/XISl38xXJqsPw==}
+  mint@4.3.166:
+    resolution: {integrity: sha512-MwUHCC2txUbc8M0MiQNe3ar05lvXqsRMUTw8HozxyK+DktCdaDI7SYQzQRJKpM1QZputIwpDe2mNEfpHunMzXQ==}
     engines: {node: '>=18.0.0'}
     hasBin: true
 
-  mintlify@4.3.165:
-    resolution: {integrity: sha512-7ZiBjpQ7Yn1b+lV2Tmpl0fhH8+fnmIkk9H1AmVXgM+pOZ4y3ppuRVfdBv/wFJfoHoPzKfdJvGinp3235ZOCzwA==}
+  mintlify@4.3.167:
+    resolution: {integrity: sha512-F8amH6pqjyyYXkxhQeW+NH1BqqH/0X5JXt17a9bt7eBMl3ZNAGg66slvkKwWuJQtlM5RIQxuDgv14t3Q8Qi6Cg==}
     engines: {node: '>=18.0.0'}
     hasBin: true
 
@@ -707,8 +707,8 @@ packages:
   napi-build-utils@2.0.0:
     resolution: {integrity: sha512-GEbrYkbfF7MoNaoh2iGG84Mnf/WZfB0GdGEsM8wz7Expx/LlWf5U8t9nvJKXSp3qr5IsEbK04cBGhol/KwOsWA==}
 
-  node-abi@3.94.0:
-    resolution: {integrity: sha512-W5ZNO5KRPB5TkYmGVD9F6YqhsglXJzE6etpbmT+f6EQElhiX/UTG551cnsRGvLG3fyZEg9HwaDmNmj5nwJ4z9g==}
+  node-abi@3.104.0:
+    resolution: {integrity: sha512-J2lVAHTQ8v1J7hl2k1eX70d/Fm+HE1EyUes2dOew59JgBlAW6NB7DABI8kdrgRPehhepJd18p1ivekA8BF7AOg==}
     engines: {node: '>=10'}
 
   node-addon-api@4.3.0:
@@ -754,6 +754,11 @@ packages:
     engines: {node: '>=10'}
     hasBin: true
 
+  semver@7.8.6:
+    resolution: {integrity: sha512-9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw==}
+    engines: {node: '>=10'}
+    hasBin: true
+
   sharp@0.33.5:
     resolution: {integrity: sha512-haPVm1EkS9pgvHrQ/F3Xy+hgcuMV0Wm9vfIBSiwZ05k+xgb0PkBQpGsAA/oWdDobNaZTH5ppvHtzCFbnSEwHVw==}
     engines: {node: ^18.17.0 || ^20.3.0 || >=21.0.0}
@@ -767,15 +772,15 @@ packages:
   simple-swizzle@0.2.4:
     resolution: {integrity: sha512-nAu1WFPQSMNr2Zn9PGSZK9AGn4t/y97lEm+MXTtUDwfP0ksAIX4nO+6ruD9Jwut4C49SB1Ws+fbXsm/yScWOHw==}
 
-  string_decoder@1.3.0:
-    resolution: {integrity: sha512-hkRX8U1WjJFd8LsDJ2yQ/wWWxaopEsABU1XfkM8A+j0+85JAGppt16cr1Whg6KIbb4okU6Mql6BOj+uup/wKeA==}
+  string_decoder@1.4.0:
+    resolution: {integrity: sha512-r8azg21Y67ckRmeG0hHol5CeDXMs4ZFkFT6eXMO39hX7khvJcopBcYTCeWZ0rQXkMoPh8lVdbjmsOMGL8krxRQ==}
 
   strip-json-comments@2.0.1:
     resolution: {integrity: sha512-4gB8na07fecVVkOI6Rs4e7T6NOTki5EmL7TUduTs6bu3EdnSycntVJ4re8kgZA+wx9IueI2Y11bfbgwtzuE0KQ==}
     engines: {node: '>=0.10.0'}
 
-  tar-fs@2.1.5:
-    resolution: {integrity: sha512-OboTd8mmMhZDNPV+UjQcK9yKAatXu2aJ+r1w4im1Otd4M4fl2hwvdoXUxIYHFTHWK/3y3FarBP70v3vwmGlOxw==}
+  tar-fs@2.1.6:
+    resolution: {integrity: sha512-vsdruOmnweDIXJXWpfc5aszWMVOj6qFI+dXxNuprh6Kt+WrGJh1MQL/2xYUEzI3EX86o9b2Rop8ziIF5Ol/UoQ==}
 
   tar-stream@2.2.0:
     resolution: {integrity: sha512-ujeqbceABgwMZxEJnk2HDY2DlnUZ+9oEcb1KzTVfYHio0UE6dG71n60d8D2I4qNvleWrrXpmjpt7vZeF1LnMZQ==}
@@ -785,8 +790,8 @@ packages:
     resolution: {integrity: sha512-65P7iz6X5yEr1cwcgvQxbbIw7Uk3gOy5dIdtZ4rDveLqhrdJP+Li/Hx6tyK0NEb+2GCyneCMJiGqrADCSNk8sQ==}
     engines: {node: '>=8.0'}
 
-  tslib@2.8.1:
-    resolution: {integrity: sha512-oJFu94HQb+KVduSUQL7wnpmqnfmLsOA/nAh6b6EH0wCEoK0/mPeXU6c3wKDV83MkOuHPRHtSXKKU99IBazS/2w==}
+  tslib@2.9.1:
+    resolution: {integrity: sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA==}
 
   tunnel-agent@0.6.0:
     resolution: {integrity: sha512-McnNiV1l8RYeY8tBgEpuodCC1mLUdbSN+CYBL7kJsJNInOP8UjDDEwdk6Mw60vdLLrr5NHKZhMAOSrR2NZuQ+w==}
@@ -799,9 +804,9 @@ packages:
 
 snapshots:
 
-  '@emnapi/runtime@1.11.2':
+  '@emnapi/runtime@1.11.3':
     dependencies:
-      tslib: 2.8.1
+      tslib: 2.9.1
     optional: true
 
   '@esbuild/aix-ppc64@0.25.12':
@@ -948,7 +953,7 @@ snapshots:
 
   '@img/sharp-wasm32@0.33.5':
     dependencies:
-      '@emnapi/runtime': 1.11.2
+      '@emnapi/runtime': 1.11.3
     optional: true
 
   '@img/sharp-win32-ia32@0.33.5':
@@ -957,16 +962,16 @@ snapshots:
   '@img/sharp-win32-x64@0.33.5':
     optional: true
 
-  '@mintlify/cli@4.1.164':
+  '@mintlify/cli@4.1.166':
     dependencies:
       sharp: 0.33.5
     optionalDependencies:
-      '@mintlify/package-builder': 0.0.255
+      '@mintlify/package-builder': 0.0.257
       '@parcel/watcher': 2.5.1
       fsevents: 2.3.3
       keytar: 7.9.0
 
-  '@mintlify/package-builder@0.0.255':
+  '@mintlify/package-builder@0.0.257':
     dependencies:
       entities: 7.0.1
       esbuild: 0.25.12
@@ -1191,13 +1196,13 @@ snapshots:
   minimist@1.2.8:
     optional: true
 
-  mint@4.3.164:
+  mint@4.3.166:
     dependencies:
-      '@mintlify/cli': 4.1.164
+      '@mintlify/cli': 4.1.166
 
-  mintlify@4.3.165:
+  mintlify@4.3.167:
     dependencies:
-      mint: 4.3.164
+      mint: 4.3.166
 
   mkdirp-classic@0.5.3:
     optional: true
@@ -1205,9 +1210,9 @@ snapshots:
   napi-build-utils@2.0.0:
     optional: true
 
-  node-abi@3.94.0:
+  node-abi@3.104.0:
     dependencies:
-      semver: 7.7.4
+      semver: 7.8.6
     optional: true
 
   node-addon-api@4.3.0:
@@ -1232,11 +1237,11 @@ snapshots:
       minimist: 1.2.8
       mkdirp-classic: 0.5.3
       napi-build-utils: 2.0.0
-      node-abi: 3.94.0
+      node-abi: 3.104.0
       pump: 3.0.4
       rc: 1.2.8
       simple-get: 4.0.1
-      tar-fs: 2.1.5
+      tar-fs: 2.1.6
       tunnel-agent: 0.6.0
     optional: true
 
@@ -1259,20 +1264,23 @@ snapshots:
   readable-stream@3.6.2:
     dependencies:
       inherits: 2.0.4
-      string_decoder: 1.3.0
+      string_decoder: 1.4.0
       util-deprecate: 1.0.2
     optional: true
 
   safe-buffer@5.2.1:
     optional: true
 
-  semver@7.7.4: {}
+  semver@7.7.4:
+    optional: true
+
+  semver@7.8.6: {}
 
   sharp@0.33.5:
     dependencies:
       color: 4.2.3
       detect-libc: 2.1.2
-      semver: 7.7.4
+      semver: 7.8.6
     optionalDependencies:
       '@img/sharp-darwin-arm64': 0.33.5
       '@img/sharp-darwin-x64': 0.33.5
@@ -1308,7 +1316,7 @@ snapshots:
     dependencies:
       is-arrayish: 0.3.4
 
-  string_decoder@1.3.0:
+  string_decoder@1.4.0:
     dependencies:
       safe-buffer: 5.2.1
     optional: true
@@ -1316,7 +1324,7 @@ snapshots:
   strip-json-comments@2.0.1:
     optional: true
 
-  tar-fs@2.1.5:
+  tar-fs@2.1.6:
     dependencies:
       chownr: 1.1.4
       mkdirp-classic: 0.5.3
@@ -1338,7 +1346,7 @@ snapshots:
       is-number: 7.0.0
     optional: true
 
-  tslib@2.8.1:
+  tslib@2.9.1:
     optional: true
 
   tunnel-agent@0.6.0:
