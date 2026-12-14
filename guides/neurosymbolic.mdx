@@ -282,34 +282,33 @@ Install the packages in a local Bun project. `fake-indexeddb` supplies IndexedDB
 for this command-line example.
 
 ```bash
-bun add @wazootech/worlds-sdk @wazootech/worlds-indexeddb fake-indexeddb
+bun add @wazootech/worlds-sdk @wazootech/worlds-indexeddb fake-indexeddb \
+  @langchain/textsplitters @tensorflow/tfjs @tensorflow/tfjs-backend-wasm
 ```
 
-Save this example as `local-embeddings.ts`. The text splitter keeps each short
-literal in one chunk. Set `vectorDimensions` to match the model output.
+Save this example as `local-embeddings.ts`. LangChain's
+`RecursiveCharacterTextSplitter` keeps each short literal in one chunk. Set
+`vectorDimensions` to match the model output.
 
 ```typescript
 import "fake-indexeddb/auto";
+import { RecursiveCharacterTextSplitter } from "@langchain/textsplitters";
 import { createIndexeddbWorldsSdk } from "@wazootech/worlds-indexeddb/sdk";
 import { UniversalSentenceEncoderEmbeddingService } from "@wazootech/worlds-sdk/tfjs-use";
 
-const modelBaseUrl = Bun.env.USE_MODEL_BASE_URL;
+const modelDir = Bun.env.USE_MODEL_DIR;
 const embeddingService = new UniversalSentenceEncoderEmbeddingService(
-  modelBaseUrl
+  modelDir
     ? {
-        modelUrl: `${modelBaseUrl}/model.json`,
-        vocabUrl: `${modelBaseUrl}/vocab.json`,
+        modelUrl: `${modelDir}/model.json`,
+        vocabUrl: `${modelDir}/vocab.json`,
       }
     : {},
 );
 
 const sdk = await createIndexeddbWorldsSdk({
   dbName: "local-embeddings",
-  textSplitter: {
-    async createDocuments(texts) {
-      return texts.map((pageContent) => ({ pageContent, metadata: {} }));
-    },
-  },
+  textSplitter: new RecursiveCharacterTextSplitter(),
   embeddingService,
   vectorDimensions: 512,
 });
@@ -339,26 +338,23 @@ bun local-embeddings.ts
 
 #### Run with downloaded model files
 
-From a [Worlds SDK checkout](https://github.com/wazootech/worlds-sdk-ts), run
-the download task while online. Keep `model.json`, `vocab.json`, and all seven
-weight shards together in the output directory printed by the task.
+While online, run these commands from your Bun project to download the USE lite
+model, its seven weight shards, and the vocabulary into `models/`. The `[1-7]`
+range tells `curl` to fetch each shard and `#1` puts its number in the filename.
 
 ```bash
-bun run download:tfjs-use
+mkdir -p models
+base=https://tfhub.dev/tensorflow/tfjs-model/universal-sentence-encoder-lite/1/default/1
+curl -fsSL "$base/model.json?tfjs-format=file" -o models/model.json
+curl -fsSL "$base/group1-shard[1-7]of7?tfjs-format=file" -o 'models/group1-shard#1of7'
+curl -fsSL https://storage.googleapis.com/tfjs-models/savedmodel/universal_sentence_encoder/vocab.json -o models/vocab.json
 ```
 
-From that output directory, serve the files on your machine.
+Point the example at the downloaded files. Bun reads them directly from disk, so
+you can run the example offline without a local web server.
 
 ```bash
-python3 -m http.server 8765 --bind 127.0.0.1
-```
-
-Back in the example project, point the embedding service at that server. With
-the packages and model files already installed, this run needs no internet
-connection.
-
-```bash
-USE_MODEL_BASE_URL=http://127.0.0.1:8765 bun local-embeddings.ts
+USE_MODEL_DIR=./models bun local-embeddings.ts
 ```
 
 #### Browser deployment and provider choice
