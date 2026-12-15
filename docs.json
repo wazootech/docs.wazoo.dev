@@ -156,7 +156,6 @@
           "integrations/n8n",
           "integrations/openclaw",
           "integrations/opencode",
-          "integrations/openbot",
           "integrations/openai",
           "integrations/zapier",
           "integrations/zo"
@@ -371,6 +370,10 @@
     ]
   },
   "redirects": [
+    {
+      "source": "/integrations/openbot",
+      "destination": "/integrations/grok-bot"
+    },
     {
       "source": "/integrations/cursor",
       "destination": "/integrations/grok-build"
