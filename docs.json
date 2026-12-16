@@ -75,7 +75,7 @@
         "group": "Platform",
         "pages": [
           "quickstart",
-          "platform/private-beta",
+          "platform/alpha",
           "platform/pricing",
           "platform",
           "platform/api",
@@ -325,8 +325,8 @@
             "href": "https://wazoo.dev/team"
           },
           {
-            "label": "Private Beta",
-            "href": "https://wazoo.dev/beta"
+            "label": "Alpha",
+            "href": "https://wazoo.dev/alpha"
           },
           {
             "label": "Brand",
@@ -370,6 +370,10 @@
     ]
   },
   "redirects": [
+    {
+      "source": "/platform/private-beta",
+      "destination": "/platform/alpha"
+    },
     {
       "source": "/integrations/openbot",
       "destination": "/integrations/grok-bot"
