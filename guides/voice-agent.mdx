@@ -25,8 +25,7 @@ the speech-to-text leg from an audio file, the same path a mic pipeline uses.
 
 ## Prerequisites
 
-- A Wazoo private beta account. Sign up at
-  [wazoo.dev/beta](https://wazoo.dev/beta).
+- A Wazoo alpha account. Sign up at [wazoo.dev/alpha](https://wazoo.dev/alpha).
 - A platform token (`wzp_`) and a world token (`wzw_`) with data-plane access.
   Generate them on the [Console tokens page](/console/tokens). The two tokens
   are not interchangeable; see [Your first query](/worlds/first-query) for what
@@ -194,7 +193,7 @@ turn when you send a terminate message, which the SDK's `close()` does.
     model.
 
     <Note>
-      The hosted beta runs keyword full-text search by default. To add vector
+      The hosted alpha runs keyword full-text search by default. To add vector
       ranking, [bring your own embedding key](/guides/byok-embeddings). SPARQL is the structured recall path either
       way, so prompt the agent to prefer it for questions about relations
       (who manages what, which entities have which property) and to use

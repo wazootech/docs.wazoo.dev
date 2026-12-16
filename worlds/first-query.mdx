@@ -20,7 +20,7 @@ export WAZOO_PLATFORM_TOKEN="wzp_YOUR_PLATFORM_TOKEN"
 ```
 
 <Note>
-  The hosted beta runs keyword full-text search by default. To add vector
+  The hosted alpha runs keyword full-text search by default. To add vector
   ranking, [bring your own embedding key](/guides/byok-embeddings).
 </Note>
 
@@ -140,7 +140,7 @@ Results come back best-first with the matched quad and a relevance score:
 }
 ```
 
-`mode` tells you which search path actually ran (`keyword` in the hosted beta,
+`mode` tells you which search path actually ran (`keyword` in the hosted alpha,
 `hybrid` when embeddings are configured). Search resolves the
 [entity](/glossary#world); SPARQL answers structured questions about it.
 
