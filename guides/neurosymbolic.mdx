@@ -278,11 +278,11 @@ device without an API key. The service downloads the USE lite model and
 vocabulary on first use and keeps the loaded model in memory for that service
 instance. Text you embed stays in your process.
 
-Install the packages in a local Bun project. `fake-indexeddb` supplies IndexedDB
-for this command-line example.
+Install the packages in a local Bun project. LibSQL stores the sample records
+and their embeddings in `local-embeddings.db` in the current directory.
 
 ```bash
-bun add @wazootech/worlds-sdk @wazootech/worlds-indexeddb fake-indexeddb \
+bun add @wazootech/worlds-sdk @wazootech/worlds-libsql @libsql/client \
   @langchain/textsplitters @tensorflow/tfjs @tensorflow/tfjs-backend-wasm
 ```
 
@@ -291,9 +291,9 @@ Save this example as `local-embeddings.ts`. LangChain's
 `vectorDimensions` to match the model output.
 
 ```typescript
-import "fake-indexeddb/auto";
 import { RecursiveCharacterTextSplitter } from "@langchain/textsplitters";
-import { createIndexeddbWorldsSdk } from "@wazootech/worlds-indexeddb/sdk";
+import { createClient } from "@libsql/client";
+import { createLibsqlWorldsSdk } from "@wazootech/worlds-libsql";
 import { UniversalSentenceEncoderEmbeddingService } from "@wazootech/worlds-sdk/tfjs-use";
 
 const modelDir = Bun.env.USE_MODEL_DIR;
@@ -306,31 +306,48 @@ const embeddingService = new UniversalSentenceEncoderEmbeddingService(
     : {},
 );
 
-const sdk = await createIndexeddbWorldsSdk({
-  dbName: "local-embeddings",
-  textSplitter: new RecursiveCharacterTextSplitter(),
-  embeddingService,
-  vectorDimensions: 512,
-});
+const client = createClient({ url: "file:local-embeddings.db" });
+try {
+  const sdk = await createLibsqlWorldsSdk({
+    client,
+    textSplitter: new RecursiveCharacterTextSplitter(),
+    embeddingService,
+    vectorDimensions: 512,
+    searchIndexOnImport: "incremental",
+  });
 
-await sdk.import({
-  source: {
-    kind: "serialized",
-    contentType: "text/turtle",
-    data: `
-      @prefix schema: <https://schema.org/> .
-      <urn:wazoo:ethan> schema:description "Ethan designs data storage systems." .
-      <urn:wazoo:sandra> schema:description "Sandra organizes team events." .
-    `,
-  },
-});
+  const stored = await sdk.sparql({
+    query: `ASK {
+      <urn:wazoo:ethan> <https://schema.org/description> ?ethan .
+      <urn:wazoo:sandra> <https://schema.org/description> ?sandra .
+    }`,
+  });
+  if (stored.kind === "ask" && !stored.data.boolean) {
+    await sdk.import({
+      source: {
+        kind: "serialized",
+        contentType: "text/turtle",
+        data: `
+          @prefix schema: <https://schema.org/> .
+          <urn:wazoo:ethan> schema:description "Ethan designs data storage systems." .
+          <urn:wazoo:sandra> schema:description "Sandra organizes team events." .
+        `,
+      },
+    });
+  }
 
-const result = await sdk.search({ query: "database architecture", topK: 1 });
-console.log(result.results?.[0]?.text);
+  const result = await sdk.search({ query: "database architecture", topK: 1 });
+  console.log(result.results?.[0]?.text);
+} finally {
+  client.close();
+}
 ```
 
-Run the example. The semantic query returns
-`Ethan designs data storage systems.`
+Run the example twice from the same directory. The first run imports and embeds
+the descriptions. On the next run, the SPARQL `ASK` query finds both records, so
+the script skips the import and embeds only the search query.
+
+Both runs return `Ethan designs data storage systems.`
 
 ```bash
 bun local-embeddings.ts
@@ -359,12 +376,9 @@ USE_MODEL_DIR=./models bun local-embeddings.ts
 
 #### Browser deployment and provider choice
 
-In a browser build, use native IndexedDB and omit the `fake-indexeddb/auto`
-import. The published embedding module imports Node compatibility modules, so
-configure your bundler to resolve them. Use HTTP URLs for model and vocabulary
-files and pass them as `modelUrl` and `vocabUrl`. For offline use, precache the
-app, the model, the vocabulary, the weight shards, and the TensorFlow.js WASM
-assets.
+This example runs in Bun. The published `@wazootech/worlds-sdk/tfjs-use` module
+imports `pathToFileURL` from `node:url`, which blocks browser builds with
+`bun build --target=browser`.
 
 USE lite uses a WASM backend on the device. Measure the first load and
 subsequent queries separately, and reuse the embedding service so repeated
