@@ -35,9 +35,9 @@ Worlds offers several search index implementations:
   sqlite-vec vector search. Supports Reciprocal Rank Fusion (RRF) to combine
   both signals. Requires `@wazootech/worlds-sqlite` and an `EmbeddingService`.
 
-- `IndexeddbSearchIndex` (browser storage): Hybrid search with TF-IDF keyword
-  scoring and cosine similarity. Pass a text splitter and an embedding service
-  to `createIndexeddbWorldsSdk`.
+- `LibsqlSearchIndex` (durable): Hybrid search with keyword and vector matching.
+  The local embeddings example uses `createLibsqlWorldsSdk` to store records and
+  embeddings in a local database file across runs.
 
 ## How rules are set
 
