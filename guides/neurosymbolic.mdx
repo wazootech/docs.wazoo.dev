@@ -378,7 +378,8 @@ USE_MODEL_DIR=./models bun local-embeddings.ts
 
 This example runs in Bun. The published `@wazootech/worlds-sdk/tfjs-use` module
 imports `pathToFileURL` from `node:url`, which blocks browser builds with
-`bun build --target=browser`.
+`bun build --target=browser`. Track the
+[browser build issue](https://github.com/wazootech/docs.wazoo.dev/issues/293).
 
 USE lite uses a WASM backend on the device. Measure the first load and
 subsequent queries separately, and reuse the embedding service so repeated
