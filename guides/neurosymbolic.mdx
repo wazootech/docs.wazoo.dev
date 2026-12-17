@@ -26,7 +26,7 @@ entity types. It does not resolve duplicates.
 
 ### Search implementations
 
-Worlds ships two search index implementations:
+Worlds offers several search index implementations:
 
 - `RdfjsSearchIndex` (in-memory): Keyword-only substring matching. Useful for
   testing and development. Does not support vector embeddings.
@@ -34,6 +34,10 @@ Worlds ships two search index implementations:
 - `SqliteSearchIndex` (durable): Full hybrid search with FTS5 keyword search and
   sqlite-vec vector search. Supports Reciprocal Rank Fusion (RRF) to combine
   both signals. Requires `@wazootech/worlds-sqlite` and an `EmbeddingService`.
+
+- `LibsqlSearchIndex` (durable): Hybrid search with keyword and vector matching.
+  The local embeddings example uses `createLibsqlWorldsSdk` to store records and
+  embeddings in a local database file across runs.
 
 ## How rules are set
 
@@ -264,10 +268,125 @@ retrieves the exact facts. No guessing.
 Note: The example above uses OpenAI's `text-embedding-3-small` through the AI
 SDK and needs an `OPENAI_API_KEY`. `AiSdkEmbeddingService` uses version 6 of the
 AI SDK, so install `@ai-sdk/openai@3`. Later provider versions fail with
-`Unsupported model version`. For fully local embeddings without an API key,
-import `UniversalSentenceEncoderEmbeddingService` from
-`@wazootech/worlds-sdk/tfjs-use` — it bundles the TF.js Universal Sentence
-Encoder lite model with a vendored tokenizer.
+`Unsupported model version`.
+
+### Local embeddings with TensorFlow.js
+
+Use `UniversalSentenceEncoderEmbeddingService` from
+`@wazootech/worlds-sdk/tfjs-use` to generate 512-dimensional embeddings on your
+device without an API key. The service downloads the USE lite model and
+vocabulary on first use and keeps the loaded model in memory for that service
+instance. Text you embed stays in your process.
+
+Install the packages in a local Bun project. LibSQL stores the sample records
+and their embeddings in `local-embeddings.db` in the current directory.
+
+```bash
+bun add @wazootech/worlds-sdk @wazootech/worlds-libsql @libsql/client \
+  @langchain/textsplitters @tensorflow/tfjs @tensorflow/tfjs-backend-wasm
+```
+
+Save this example as `local-embeddings.ts`. LangChain's
+`RecursiveCharacterTextSplitter` keeps each short literal in one chunk. Set
+`vectorDimensions` to match the model output.
+
+```typescript
+import { RecursiveCharacterTextSplitter } from "@langchain/textsplitters";
+import { createClient } from "@libsql/client";
+import { createLibsqlWorldsSdk } from "@wazootech/worlds-libsql";
+import { UniversalSentenceEncoderEmbeddingService } from "@wazootech/worlds-sdk/tfjs-use";
+
+const modelDir = Bun.env.USE_MODEL_DIR;
+const embeddingService = new UniversalSentenceEncoderEmbeddingService(
+  modelDir
+    ? {
+        modelUrl: `${modelDir}/model.json`,
+        vocabUrl: `${modelDir}/vocab.json`,
+      }
+    : {},
+);
+
+const client = createClient({ url: "file:local-embeddings.db" });
+try {
+  const sdk = await createLibsqlWorldsSdk({
+    client,
+    textSplitter: new RecursiveCharacterTextSplitter(),
+    embeddingService,
+    vectorDimensions: 512,
+    searchIndexOnImport: "incremental",
+  });
+
+  const stored = await sdk.sparql({
+    query: `ASK {
+      <urn:wazoo:ethan> <https://schema.org/description> ?ethan .
+      <urn:wazoo:sandra> <https://schema.org/description> ?sandra .
+    }`,
+  });
+  if (stored.kind === "ask" && !stored.data.boolean) {
+    await sdk.import({
+      source: {
+        kind: "serialized",
+        contentType: "text/turtle",
+        data: `
+          @prefix schema: <https://schema.org/> .
+          <urn:wazoo:ethan> schema:description "Ethan designs data storage systems." .
+          <urn:wazoo:sandra> schema:description "Sandra organizes team events." .
+        `,
+      },
+    });
+  }
+
+  const result = await sdk.search({ query: "database architecture", topK: 1 });
+  console.log(result.results?.[0]?.text);
+} finally {
+  client.close();
+}
+```
+
+Run the example twice from the same directory. The first run imports and embeds
+the descriptions. On the next run, the SPARQL `ASK` query finds both records, so
+the script skips the import and embeds only the search query.
+
+Both runs return `Ethan designs data storage systems.`
+
+```bash
+bun local-embeddings.ts
+```
+
+#### Run with downloaded model files
+
+While online, run these commands from your Bun project to download the USE lite
+model, its seven weight shards, and the vocabulary into `models/`. The `[1-7]`
+range tells `curl` to fetch each shard and `#1` puts its number in the filename.
+
+```bash
+mkdir -p models
+base=https://tfhub.dev/tensorflow/tfjs-model/universal-sentence-encoder-lite/1/default/1
+curl -fsSL "$base/model.json?tfjs-format=file" -o models/model.json
+curl -fsSL "$base/group1-shard[1-7]of7?tfjs-format=file" -o 'models/group1-shard#1of7'
+curl -fsSL https://storage.googleapis.com/tfjs-models/savedmodel/universal_sentence_encoder/vocab.json -o models/vocab.json
+```
+
+Point the example at the downloaded files. Bun reads them directly from disk, so
+you can run the example offline without a local web server.
+
+```bash
+USE_MODEL_DIR=./models bun local-embeddings.ts
+```
+
+#### Browser deployment and provider choice
+
+This example runs in Bun. The published `@wazootech/worlds-sdk/tfjs-use` module
+imports `pathToFileURL` from `node:url`, which blocks browser builds with
+`bun build --target=browser`. Track the
+[browser build issue](https://github.com/wazootech/worlds-sdk-ts/issues/396).
+
+USE lite uses a WASM backend on the device. Measure the first load and
+subsequent queries separately, and reuse the embedding service so repeated
+queries share the loaded model. A cloud provider such as Google via
+`AiSdkEmbeddingService` runs inference remotely and needs network access and
+credentials. If you change models, use the new model's vector dimensions and
+rebuild the search index so stored and query vectors come from the same model.
 
 ### AI agent tools: neural network using rules
 
