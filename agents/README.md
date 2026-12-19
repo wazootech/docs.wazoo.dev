@@ -75,7 +75,16 @@ peer doesn't publish and an invalid peer network.
 Live at https://agentic.wazoo.dev (Worker `wazoo-docs-agents`) and
 https://glossary.wazoo.dev (Worker `wazoo-agents-glossary`), each a Worker
 custom domain in the `wazoo.dev` zone. `docs.wazoo.dev/agents` redirects to the
-docs agent site. Deploys are manual:
+docs agent site.
+
+Each Worker deploys through Cloudflare Workers Builds when a change under
+`agents/` merges to `main`. Both builds use root directory `agents`, run
+`npm run build` with `DOCS_SITE_URL=https://agentic.wazoo.dev` and
+`PEER_SITE_URL=https://glossary.wazoo.dev`, then
+`npx wrangler deploy -c wrangler.docs.jsonc` or
+`npx wrangler deploy -c wrangler.peer.jsonc`. Previews are off.
+
+To deploy by hand instead, or to check the deployed sites:
 
 ```sh
 npm ci
