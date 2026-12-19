@@ -61,7 +61,9 @@ export function ensureNsdeploy(cacheDir: string): string {
   run("git", ["checkout", "--quiet", "--force", NSDEPLOY_COMMIT], checkout);
   patchChunking(join(checkout, "runtime-build", "vite.config.mjs"));
   if (!existsSync(python(checkout))) {
-    run("uv", ["venv", "--quiet", "--python", "3.11", ".venv"], checkout);
+    // A restored build cache can hold .venv without the Python it links to.
+    const venv = ["venv", "--quiet", "--clear", "--python", "3.11", ".venv"];
+    run("uv", venv, checkout);
     run(
       "uv",
       [
