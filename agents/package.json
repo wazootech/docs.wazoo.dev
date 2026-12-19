@@ -15,8 +15,8 @@
   "dependencies": {
     "@mlc-ai/web-llm": "0.2.89",
     "@wazootech/sparql-engine": "0.5.19",
-    "@wazootech/worlds-indexeddb": "0.16.0",
-    "@wazootech/worlds-sdk": "0.16.0"
+    "@wazootech/worlds-indexeddb": "0.16.1",
+    "@wazootech/worlds-sdk": "0.16.1"
   },
   "devDependencies": {
     "@rdfjs/types": "2.0.1",
