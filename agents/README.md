@@ -80,7 +80,8 @@ docs agent site.
 Each Worker deploys through Cloudflare Workers Builds when a change under
 `agents/` merges to `main`. Both builds use root directory `agents` and set
 `SKIP_DEPENDENCY_INSTALL=1`, because Builds otherwise installs with the
-repository root's pnpm. Each runs `npm ci`, then `npm run build` with `DOCS_SITE_URL=https://agentic.wazoo.dev` and
+repository root's pnpm. Each runs `npm ci`, then `npm run build` with
+`DOCS_SITE_URL=https://agentic.wazoo.dev` and
 `PEER_SITE_URL=https://glossary.wazoo.dev`, then
 `npx wrangler deploy -c wrangler.docs.jsonc` or
 `npx wrangler deploy -c wrangler.peer.jsonc`. Previews are off.
