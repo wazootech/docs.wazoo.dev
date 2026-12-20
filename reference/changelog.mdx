@@ -7,6 +7,20 @@ Notable user-facing changes to the Wazoo platform and packages, newest first.
 The Platform API and Worlds API deploy continuously, so their entries use the
 deployment date. Package entries use the version published to npm.
 
+## 2026-12-19
+
+### [Worlds SDK 0.16.4](https://github.com/wazootech/worlds-sdk-ts/blob/main/packages/sdk/CHANGELOG.md)
+
+#### Changed
+
+- The PostgreSQL, LibSQL and IndexedDB storage packages are
+  [parked](https://github.com/wazootech/worlds-sdk-ts/blob/main/ARCHITECTURE.md#parked-backends).
+  Version 0.16.3 is their last release. SQLite and Cloudflare D1 continue.
+
+#### Fixed
+
+- `@wazootech/worlds-sdk/tfjs-use` bundles for browsers.
+
 ## 2026-12-09
 
 ### [Worlds LibSQL 0.7.7](https://github.com/wazootech-archive/worlds-libsql/pull/96)

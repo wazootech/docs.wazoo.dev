@@ -13,7 +13,7 @@ hidden: true
 | Data model    | RDF triples in named graphs                      | Key-value / document memory notes & embeddings        |
 | Retrieval     | SPARQL graph queries, full-text, & vector fusion | Semantic vector search & key lookup                   |
 | Target domain | Multi-agent context, enterprise domain graphs    | Personal context, developer notes, & user preferences |
-| Deployment    | Edge-ready adapters (LibSQL, Postgres) or Cloud  | Self-hosted / local runtime                           |
+| Deployment    | Hosted, Cloudflare D1, or embedded SQLite        | Self-hosted / local runtime                           |
 
 ## Overlap and shared capabilities
 
@@ -36,8 +36,8 @@ enterprise-grade, verifiable graph context for multi-agent systems.
 
 - You need deterministic graph querying (SPARQL) to verify multi-hop
   relationships across domain facts.
-- You want open-standard RDF schemas that operate natively across edge adapters
-  (LibSQL, Postgres) and cloud databases.
+- You want open-standard RDF schemas that operate natively on local SQLite files
+  and Cloudflare D1.
 
 ## When GBrain fits
 

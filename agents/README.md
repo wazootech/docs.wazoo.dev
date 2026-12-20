@@ -28,9 +28,12 @@ page.
 The memory is a world in your browser's IndexedDB, built from
 `@wazootech/worlds-indexeddb`, `@wazootech/sparql-engine` and the `shacl` module
 of `@wazootech/worlds-sdk`. Each fact carries its source and a trust level.
-Every write is checked against SHACL shapes, and `act_on_fact` is refused when
-the fact's source is not verified. The runtime shows you each action and its
-arguments before it runs one.
+`worlds-indexeddb` is
+[parked](https://github.com/wazootech/worlds-sdk-ts/blob/main/ARCHITECTURE.md#parked-backends)
+at 0.16.3 and needs that exact SDK version, so keep both there. Every write is
+checked against SHACL shapes, and `act_on_fact` is refused when the fact's
+source is not verified. The runtime shows you each action and its arguments
+before it runs one.
 
 ## Build and run locally
 

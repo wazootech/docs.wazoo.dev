@@ -19,10 +19,10 @@ Worlds components you run:
   embedded Worlds SDK usage.
 - [`worlds-client`](https://github.com/wazootech/worlds-api/tree/main/clients/typescript):
   generated data-plane HTTP client for the hosted or local Worlds API.
-- [`worlds-libsql`](https://github.com/wazootech/worlds-sdk-ts/tree/main/packages/libsql):
-  durable SQLite-compatible storage through LibSQL/Turso-style backends.
-- [`worlds-postgres`](https://github.com/wazootech/worlds-sdk-ts/tree/main/packages/postgres):
-  durable PostgreSQL-backed storage.
+- [`worlds-sqlite`](https://github.com/wazootech/worlds-sdk-ts/tree/main/packages/sqlite):
+  durable storage in a local SQLite file.
+- [`worlds-cloudflare`](https://github.com/wazootech/worlds-sdk-ts/tree/main/packages/cloudflare):
+  durable storage in Cloudflare D1.
 
 Private networking patterns such as Tailscale or Cloudflare Tunnel depend on
 your deployment environment and should be configured alongside the
@@ -67,9 +67,8 @@ available locally, so search matches keywords only.
 
 ## Storage backends
 
-Worlds storage drivers ship as standalone npm packages. Pick the backend that
-matches your persistence needs. All five durable backends now ship full SDK
-factories with hybrid search and parity-green CI suites.
+Worlds storage drivers ship as standalone npm packages. Use SQLite for a local
+file and D1 on Cloudflare. Both pass the same shared test suites.
 
 Install the package for your backend. For SQLite:
 
@@ -97,42 +96,7 @@ bun add @wazootech/worlds-sqlite
 
 </CodeGroup>
 
-For another backend, use its package name from the sections below. LibSQL also
-needs `@libsql/client`, and PostgreSQL also needs `postgres`.
-
-### LibSQL / Turso
-
-[`@wazootech/worlds-libsql`](https://www.npmjs.com/package/@wazootech/worlds-libsql)
-provides durable LibSQL storage with hybrid full-text and vector search.
-`createLibsqlWorldsSdk` assembles a quad store, search index, and SPARQL engine
-over a LibSQL connection:
-
-```typescript
-import { createClient } from "@libsql/client";
-import { createLibsqlWorldsSdk } from "@wazootech/worlds-libsql";
-
-const databaseClient = createClient({ url: ":memory:" });
-const client = await createLibsqlWorldsSdk({ client: databaseClient });
-```
-
-Point the client at an embedded file or a remote Turso URL. The embedded `file:`
-backend stores worlds locally; the remote URL keeps them in a managed LibSQL
-database.
-
-### PostgreSQL
-
-[`@wazootech/worlds-postgres`](https://www.npmjs.com/package/@wazootech/worlds-postgres)
-provides durable PostgreSQL storage with hybrid tsvector + pgvector search.
-`createPostgresWorldsSdk` assembles a quad store, search index, and SPARQL
-engine over a PostgreSQL connection:
-
-```typescript
-import postgres from "postgres";
-import { createPostgresWorldsSdk } from "@wazootech/worlds-postgres";
-
-const sql = postgres("postgres://user:password@localhost/worlds");
-const client = await createPostgresWorldsSdk({ sql });
-```
+On Cloudflare, install `@wazootech/worlds-cloudflare` instead.
 
 ### SQLite (local file)
 
@@ -161,18 +125,12 @@ import { createCloudflareWorldsSdk } from "@wazootech/worlds-cloudflare";
 const client = await createCloudflareWorldsSdk({ database: env.DB });
 ```
 
-### IndexedDB (browser)
+### Parked backends
 
-[`@wazootech/worlds-indexeddb`](https://www.npmjs.com/package/@wazootech/worlds-indexeddb)
-provides durable browser-native storage via IndexedDB with JS-side hybrid
-TF-IDF + cosine search. `createIndexeddbWorldsSdk` assembles a quad store,
-search index, and SPARQL engine:
-
-```typescript
-import { createIndexeddbWorldsSdk } from "@wazootech/worlds-indexeddb";
-
-const client = await createIndexeddbWorldsSdk({ dbName: "wazoo" });
-```
+The PostgreSQL, LibSQL / Turso and browser IndexedDB packages are parked.
+Version 0.16.3 of each stays on npm and works with version 0.16.3 of the SDK,
+but gets no more releases.
+[Why, and what would bring one back](https://github.com/wazootech/worlds-sdk-ts/blob/main/ARCHITECTURE.md#parked-backends).
 
 ## Deployment responsibilities
 

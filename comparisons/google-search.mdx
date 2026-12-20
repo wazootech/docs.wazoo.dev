@@ -10,7 +10,7 @@ hidden: true
 
 |                  | Worlds                                                | [Google Search](https://developers.google.com/custom-search) & [Knowledge Graph](https://developers.google.com/knowledge-graph) |
 | :--------------- | :---------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------ |
-| Deployment       | Self-hostable, edge-embeddable (LibSQL), or Cloud     | Proprietary Google cloud infrastructure                                                                                         |
+| Deployment       | Self-hostable, embeddable (SQLite), or Cloud          | Proprietary Google cloud infrastructure                                                                                         |
 | Scope            | Private domain facts, agent memory, & codebase graphs | Public web pages & global web-scale entities                                                                                    |
 | Data model       | W3C RDF 1.1 quads, JSON-LD, & Linked Markdown         | Google Knowledge Graph (Schema.org / Wikidata)                                                                                  |
 | Primary consumer | Autonomous AI agents, LLM tool calls, & developers    | Human web searchers, Gemini Assistant, & Google APIs                                                                            |
@@ -34,8 +34,8 @@ The two differ in privacy, self-hostability, and domain scope:
 - Google Search indexes the public web for general human information retrieval
   on proprietary cloud infrastructure.
 - Worlds is self-hostable and open-source. It manages private enterprise facts,
-  local codebases, and agent context graphs on edge databases (LibSQL/SQLite),
-  local servers, or private clouds.
+  local codebases, and agent context graphs in SQLite files, Cloudflare D1, or
+  private clouds.
 
 ## When Worlds fits
 
@@ -45,8 +45,8 @@ The two differ in privacy, self-hostability, and domain scope:
   codebase structures, or local user state.
 - You require deterministic [graph queries](/worlds/query) (SPARQL) to verify
   multi-hop relationships between internal entities.
-- You want edge-embeddable context stores (`worlds-libsql`) running directly
-  inside your local application runtime.
+- You want embeddable context stores (`worlds-sqlite`) running directly inside
+  your local application runtime.
 
 ## When Google Search fits
 

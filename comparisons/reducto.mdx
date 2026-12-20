@@ -13,7 +13,7 @@ hidden: true
 | Data model    | RDF triples in named graphs                       | Extracted JSON schemas, markdown, & bounding boxes   |
 | Retrieval     | SPARQL graph queries, full-text, & vector fusion  | Document chunk search & structured JSON extraction   |
 | Core strength | Deterministic multi-hop SPARQL graph verification | Complex document parsing (PDFs, tables, forms, scan) |
-| Deployment    | Edge-ready adapters (LibSQL, Postgres) or Cloud   | Managed Cloud API                                    |
+| Deployment    | Hosted, Cloudflare D1, or embedded SQLite         | Managed Cloud API                                    |
 
 ## Overlap and shared capabilities
 
@@ -38,8 +38,8 @@ assertions that can be loaded directly into Worlds as verifiable facts.
 
 - You need deterministic graph querying (SPARQL) to verify multi-hop
   relationships across enterprise domain facts.
-- You want open-standard RDF schemas that operate natively across edge adapters
-  (LibSQL, Postgres) and cloud infrastructure.
+- You want open-standard RDF schemas that operate natively on local SQLite files
+  and Cloudflare D1.
 
 ## When Reducto fits
 

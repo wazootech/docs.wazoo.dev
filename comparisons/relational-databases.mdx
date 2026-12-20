@@ -13,14 +13,14 @@ hidden: true
 | Data model      | RDF triples/quads in named graphs                  | Normalised SQL tables, rows, and foreign keys                                                                                                  |
 | Schema rigidity | Flexible graph triples; SHACL checks before import | Fixed table schemas requiring DDL migrations                                                                                                   |
 | Retrieval       | SPARQL graph queries, full-text, & vector fusion   | SQL queries with JOINs, indexes, & aggregations                                                                                                |
-| Deployment      | Edge-ready adapters (LibSQL, Postgres) or Cloud    | Self-hosted or managed database instances                                                                                                      |
+| Deployment      | Hosted, Cloudflare D1, or embedded SQLite          | Self-hosted or managed database instances                                                                                                      |
 
 ## Overlap and shared capabilities
 
 Both Worlds and relational databases provide ACID-compliant data persistence and
 structured queries. In fact, Worlds can persist its RDF quads directly to
-relational backends like Postgres or LibSQL via adapters (`worlds-postgres`,
-`worlds-libsql`).
+relational backends like SQLite or Cloudflare D1 via adapters (`worlds-sqlite`,
+`worlds-cloudflare`).
 
 The structural difference:
 

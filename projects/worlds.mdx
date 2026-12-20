@@ -19,18 +19,20 @@ discard the rest, instead of keeping every message.
 - **SPARQL queries**: Declarative graph traversal and reasoning.
 - **API and CLI surfaces**: Programmatic and terminal workflows for creating,
   importing, exporting, searching, and querying worlds.
-- **Edge-ready adapters**: LibSQL/Turso backends for durable deployments.
+- **Storage adapters**: SQLite and Cloudflare D1 backends for durable
+  deployments.
 
 ## Repositories
 
-| Repository                                                                            | Purpose                              |
-| ------------------------------------------------------------------------------------- | ------------------------------------ |
-| [worlds-sdk-ts](https://github.com/wazootech/worlds-sdk-ts)                           | Core SDK and in-memory backend       |
-| [worlds-client](https://github.com/wazootech/worlds-api/tree/main/clients/typescript) | Generated data-plane HTTP client     |
-| [worlds-libsql](https://github.com/wazootech/worlds-sdk-ts/tree/main/packages/libsql) | LibSQL/Turso adapter                 |
-| [worlds-api](https://github.com/wazootech/worlds-api)                                 | Hosted Worlds Data API               |
-| [wazoobench](https://github.com/wazootech/wazoobench)                                 | Memory-lift benchmarks for agents    |
-| [sparql-engine](https://github.com/wazootech/sparql-engine)                           | Native SPARQL engine and SqliteStore |
+| Repository                                                                                    | Purpose                              |
+| --------------------------------------------------------------------------------------------- | ------------------------------------ |
+| [worlds-sdk-ts](https://github.com/wazootech/worlds-sdk-ts)                                   | Core SDK and in-memory backend       |
+| [worlds-client](https://github.com/wazootech/worlds-api/tree/main/clients/typescript)         | Generated data-plane HTTP client     |
+| [worlds-sqlite](https://github.com/wazootech/worlds-sdk-ts/tree/main/packages/sqlite)         | SQLite adapter                       |
+| [worlds-cloudflare](https://github.com/wazootech/worlds-sdk-ts/tree/main/packages/cloudflare) | Cloudflare D1 adapter                |
+| [worlds-api](https://github.com/wazootech/worlds-api)                                         | Hosted Worlds Data API               |
+| [wazoobench](https://github.com/wazootech/wazoobench)                                         | Memory-lift benchmarks for agents    |
+| [sparql-engine](https://github.com/wazootech/sparql-engine)                                   | Native SPARQL engine and SqliteStore |
 
 ## Quickstart
 
@@ -185,8 +187,8 @@ The `sparqlEngine` option accepts any implementation of `SparqlEngineInterface`.
 The native [WazooSparqlEngine](https://github.com/wazootech/sparql-engine)
 implements that interface and is the engine used here.
 
-Durable embedded backends are published as separate packages, including
-`@wazootech/worlds-libsql` (LibSQL/Turso) and `@wazootech/worlds-postgres`.
+Durable embedded backends are published as separate packages:
+`@wazootech/worlds-sqlite` and `@wazootech/worlds-cloudflare` (D1).
 
 ### Next steps
 
