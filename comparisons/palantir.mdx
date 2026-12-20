@@ -14,7 +14,7 @@ hidden: true
 | Primary surface | Developer-native API & agent tool calls             | Enterprise operational suits & analyst dashboards                          |
 | Query language  | Standard SPARQL + Hybrid (Vector, Full-Text, RDF)   | Proprietary Ontology APIs & Phonograph/Workshop                            |
 | Target audience | AI agents and developers building agentic workflows | Large enterprise operations and data integration teams                     |
-| Deployment      | Edge-ready adapters (LibSQL, Postgres) or Cloud     | Heavy enterprise SaaS / dedicated multi-cloud tenant                       |
+| Deployment      | Hosted, Cloudflare D1, or embedded SQLite           | Heavy enterprise SaaS / dedicated multi-cloud tenant                       |
 
 ## The philosophical difference
 
@@ -41,8 +41,8 @@ infrastructure that agents can query deterministically.
   via standard SPARQL and [hybrid search](/worlds/search).
 - You want open-standard RDF triplestore mechanics without vendor lock-in to an
   enterprise operational suite.
-- You need lightweight, edge-deployable memory adapters (e.g., SQLite/LibSQL,
-  Postgres) that fit directly inside your existing application architecture.
+- You need lightweight, edge-deployable memory adapters (SQLite or Cloudflare
+  D1) that fit directly inside your existing application architecture.
 - You want developer-first [SDKs](/projects/memsdk) (`memsdk`) rather than
   enterprise analyst UIs and complex data pipeline orchestrations.
 

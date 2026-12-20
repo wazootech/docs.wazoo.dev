@@ -34,10 +34,8 @@ Worlds offers several search index implementations:
 - `SqliteSearchIndex` (durable): Full hybrid search with FTS5 keyword search and
   sqlite-vec vector search. Supports Reciprocal Rank Fusion (RRF) to combine
   both signals. Requires `@wazootech/worlds-sqlite` and an `EmbeddingService`.
-
-- `LibsqlSearchIndex` (durable): Hybrid search with keyword and vector matching.
-  The local embeddings example uses `createLibsqlWorldsSdk` to store records and
-  embeddings in a local database file across runs.
+  The local embeddings example uses `createSqliteWorldsSdk` to keep records and
+  embeddings in a local file across runs.
 
 ## How rules are set
 
@@ -278,11 +276,11 @@ device without an API key. The service downloads the USE lite model and
 vocabulary on first use and keeps the loaded model in memory for that service
 instance. Text you embed stays in your process.
 
-Install the packages in a local Bun project. LibSQL stores the sample records
+Install the packages in a local Bun project. SQLite stores the sample records
 and their embeddings in `local-embeddings.db` in the current directory.
 
 ```bash
-bun add @wazootech/worlds-sdk @wazootech/worlds-libsql @libsql/client \
+bun add @wazootech/worlds-sdk @wazootech/worlds-sqlite \
   @langchain/textsplitters @tensorflow/tfjs @tensorflow/tfjs-backend-wasm
 ```
 
@@ -292,8 +290,7 @@ Save this example as `local-embeddings.ts`. LangChain's
 
 ```typescript
 import { RecursiveCharacterTextSplitter } from "@langchain/textsplitters";
-import { createClient } from "@libsql/client";
-import { createLibsqlWorldsSdk } from "@wazootech/worlds-libsql";
+import { createSqliteWorldsSdk } from "@wazootech/worlds-sqlite";
 import { UniversalSentenceEncoderEmbeddingService } from "@wazootech/worlds-sdk/tfjs-use";
 
 const modelDir = Bun.env.USE_MODEL_DIR;
@@ -306,16 +303,14 @@ const embeddingService = new UniversalSentenceEncoderEmbeddingService(
     : {},
 );
 
-const client = createClient({ url: "file:local-embeddings.db" });
+const sdk = await createSqliteWorldsSdk({
+  path: "local-embeddings.db",
+  textSplitter: new RecursiveCharacterTextSplitter(),
+  embeddingService,
+  vectorDimensions: 512,
+  searchIndexOnImport: "incremental",
+});
 try {
-  const sdk = await createLibsqlWorldsSdk({
-    client,
-    textSplitter: new RecursiveCharacterTextSplitter(),
-    embeddingService,
-    vectorDimensions: 512,
-    searchIndexOnImport: "incremental",
-  });
-
   const stored = await sdk.sparql({
     query: `ASK {
       <urn:wazoo:ethan> <https://schema.org/description> ?ethan .
@@ -339,7 +334,7 @@ try {
   const result = await sdk.search({ query: "database architecture", topK: 1 });
   console.log(result.results?.[0]?.text);
 } finally {
-  client.close();
+  sdk.close();
 }
 ```
 
@@ -376,10 +371,9 @@ USE_MODEL_DIR=./models bun local-embeddings.ts
 
 #### Browser deployment and provider choice
 
-This example runs in Bun. The published `@wazootech/worlds-sdk/tfjs-use` module
-imports `pathToFileURL` from `node:url`, which blocks browser builds with
-`bun build --target=browser`. Track the
-[browser build issue](https://github.com/wazootech/worlds-sdk-ts/issues/396).
+This example runs in Bun. Since version 0.16.4, `@wazootech/worlds-sdk/tfjs-use`
+also bundles for browsers, with `bun build --target=browser` or esbuild. There,
+pass `modelUrl` and `vocabUrl` as URLs, not file paths.
 
 USE lite uses a WASM backend on the device. Measure the first load and
 subsequent queries separately, and reuse the embedding service so repeated

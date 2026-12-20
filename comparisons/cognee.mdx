@@ -14,7 +14,7 @@ hidden: true
 | Data model   | W3C RDF triples in named graphs                  | Extracted entity-relation graph with embeddings (ECL)      |
 | Retrieval    | SPARQL graph queries, full-text, & vector fusion | Graph traversal combined with similarity search            |
 | Ingestion    | Curated imports and patches                      | Automated extract-cognify-load pipeline over many sources  |
-| Deployment   | Edge-ready adapters (LibSQL, Postgres) or Cloud  | Python SDK, Docker, or Cognee Cloud; pluggable backends    |
+| Deployment   | Hosted, Cloudflare D1, or embedded SQLite        | Python SDK, Docker, or Cognee Cloud; pluggable backends    |
 
 ## Overlap and shared capabilities
 
@@ -43,7 +43,7 @@ ingest time propagates into every downstream answer.
   before an agent acts on them.
 - You require provenance for every fact: where it came from and when it entered
   the world.
-- You need standards-based portability across LibSQL/Turso and Postgres backends
+- You need standards-based portability across SQLite and Cloudflare D1 backends
   with your own model and embedding providers.
 
 ## When Cognee fits

@@ -14,7 +14,7 @@ hidden: true
 | Data model    | RDF triples/quads in named graphs                 | Entity-attribute-value & schema-neutral graph payload |
 | Retrieval     | SPARQL graph queries, full-text, & vector fusion  | Schema parsing, serialization, & exchange format      |
 | Core strength | Deterministic multi-hop SPARQL graph verification | Standardized schema payload interchange & format      |
-| Deployment    | Edge-ready adapters (LibSQL, Postgres) or Cloud   | Specification / interchange format                    |
+| Deployment    | Hosted, Cloudflare D1, or embedded SQLite         | Specification / interchange format                    |
 
 ## Overlap and shared capabilities
 
@@ -38,7 +38,7 @@ whereas Worlds is a context storage engine and SPARQL query platform.
 - You need an active context engine and SPARQL query server to store, index, and
   query dynamic facts.
 - You require a quad store with named graphs and hybrid search.
-- You want edge-deployable database adapters (LibSQL, Turso, Postgres) for live
+- You want edge-deployable database adapters (Cloudflare D1, SQLite) for live
   agent fleets.
 
 ## When Google OKF fits

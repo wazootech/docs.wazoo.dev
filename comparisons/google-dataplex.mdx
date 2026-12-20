@@ -14,7 +14,7 @@ hidden: true
 | Data model    | RDF triples/quads in named graphs                 | Distributed data lakes, BigQuery tables, & asset catalog  |
 | Retrieval     | SPARQL graph queries, full-text, & vector fusion  | Data catalog search, SQL queries, & policy controls       |
 | Core strength | Deterministic multi-hop SPARQL graph verification | Cross-cloud data governance, quality, & lineage metadata  |
-| Deployment    | Edge-ready adapters (LibSQL, Postgres) or Cloud   | Google Cloud Platform (GCP)                               |
+| Deployment    | Hosted, Cloudflare D1, or embedded SQLite         | Google Cloud Platform (GCP)                               |
 
 ## Overlap and shared capabilities
 
@@ -38,8 +38,8 @@ software agents.
 
 - You need deterministic graph querying (SPARQL) to verify multi-hop
   relationships across domain facts.
-- You want open-standard RDF schemas that operate natively across edge adapters
-  (LibSQL, Postgres) and cloud infrastructure.
+- You want open-standard RDF schemas that operate natively on local SQLite files
+  and Cloudflare D1.
 
 ## When Google Dataplex fits
 

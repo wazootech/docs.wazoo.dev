@@ -14,7 +14,7 @@ hidden: true
 | Data model       | RDF triples in named graphs                      | Relational vector chunks (pgvector / PGlite)           |
 | Retrieval        | SPARQL graph queries, full-text, & vector fusion | Vector similarity & chunk retrieval                    |
 | Incremental flow | RDF patches (additions and deletions)            | Memoized pipeline functions (`@coco.fn(memo=True)`)    |
-| Deployment       | Edge-ready adapters (LibSQL, Postgres) or Cloud  | Python runtime + Postgres (Docker or PGlite)           |
+| Deployment       | Hosted, Cloudflare D1, or embedded SQLite        | Python runtime + Postgres (Docker or PGlite)           |
 
 ## Overlap and shared capabilities
 
@@ -38,8 +38,8 @@ provides the authoritative SPARQL-driven [knowledge graph](/worlds/index).
 
 - You need deterministic graph querying (SPARQL) to verify multi-hop
   relationships across enterprise domain facts.
-- You want open-standard RDF schemas that operate natively across edge adapters
-  (LibSQL) and cloud databases.
+- You want open-standard RDF schemas that operate natively on local SQLite files
+  and Cloudflare D1.
 
 ## When CocoIndex fits
 

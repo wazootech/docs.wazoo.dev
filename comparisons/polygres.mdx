@@ -14,7 +14,7 @@ hidden: true
 | Schema model | Opinionated W3C graph standards (RDF/SHACL)           | Your own custom relational database schema                  |
 | Retrieval    | Hybrid: vector, full-text, RDF filters via SPARQL     | Hybrid: SQL + `pgGraph` multi-hop & `pgContext` vectors     |
 | Ideal for    | Portable agent memory, RDF graphs, & interoperability | Custom Postgres schemas needing in-database graph traversal |
-| Deployment   | Edge-ready adapters (LibSQL, Postgres) or Cloud       | Managed Postgres platform / open-source extensions          |
+| Deployment   | Hosted, Cloudflare D1, or embedded SQLite             | Managed Postgres platform / open-source extensions          |
 
 ## The philosophical difference
 
@@ -45,7 +45,8 @@ The tradeoff is do-it-yourself schema design vs. ready-to-use graph context:
 - You prefer an opinionated fact graph out of the box rather than designing
   custom relational tables and graph indexes.
 - You are deploying to [edge environments](/contribute/self-host) (e.g.
-  SQLite/LibSQL via `worlds-libsql`) where full Postgres infra is unavailable.
+  Cloudflare D1 via `worlds-cloudflare`) where full Postgres infra is
+  unavailable.
 
 ## When Polygres fits
 

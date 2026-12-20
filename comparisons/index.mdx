@@ -19,7 +19,7 @@ To compare several memory products at once, see
 - SPARQL queries: declarative, deterministic graph traversal.
 - Verifiable provenance: every fact carries a traceable path to its source.
 - Provider-agnostic: you connect your own LLMs and embedding providers.
-- Edge-ready adapters: LibSQL/Turso and Postgres backends.
+- Embedded adapters: SQLite and Cloudflare D1 backends.
 
 ## What Worlds does not do
 
@@ -85,8 +85,7 @@ Worlds is deliberately narrow. It does not:
 | [Zep](/comparisons/zep)                                   | Temporal knowledge graph        | Semantic, full-text & graph search      | Source episodes per fact | Hosted or self-host    |
 
 Polygres adds graph-style retrieval over Postgres records rather than RDF
-triples. Turso is the substrate underneath Worlds' `worlds-libsql` adapter
-rather than a direct alternative.
+triples.
 
 The remaining alternatives cluster by model. Similarity layers such as LangMem,
 MemSearch, and MemSync recall by embedding. Graph-shaped stores such as
@@ -119,7 +118,7 @@ Real-world problems Worlds solves:
   fact came from.
 - **You are locked into one vector store or model provider.** Worlds is
   provider-agnostic: you bring your own LLMs and embedding providers, and
-  adapters persist to LibSQL/Turso or Postgres, so context stays portable.
+  adapters persist to SQLite or Cloudflare D1, so context stays portable.
 
 ## Next steps
 
