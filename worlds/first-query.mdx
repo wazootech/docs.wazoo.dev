@@ -31,9 +31,7 @@ curl -s -X POST "https://api.wazoo.dev/v1/worlds" \
   -H "Authorization: Bearer $WAZOO_PLATFORM_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
-    "world": {
-      "displayName": "Team memory"
-    }
+    "displayName": "Team memory"
   }'
 ```
 
@@ -102,13 +100,13 @@ curl -s -X POST "https://data.wazoo.dev/worlds/$WORLD_ID/import" \
 
 ```json
 {
-  "imported": { "quads": 2, "chunks": 2 }
+  "imported": { "quads": 2, "chunks": 0 }
 }
 ```
 
-The import response reports how many quads landed and how many search chunks
-they produced. If either count is 0, the payload did not parse — the format must
-match `contentType` exactly.
+The import response reports how many quads landed. `chunks` counts plain-text
+imports only, so an RDF import reports `0` there. If `quads` is also 0, the
+payload did not parse, and the format must match `contentType` exactly.
 
 ## 4. Run your first search
 
@@ -130,7 +128,7 @@ Results come back best-first with the matched quad and a relevance score:
     {
       "id": "...",
       "subject": "https://example.org/bob",
-      "predicate": "http://schema.org/name",
+      "predicate": "https://example.org/name",
       "content": "Bob",
       "score": 0.92,
       "scoreType": "rrf"
@@ -153,7 +151,7 @@ curl -s -X POST "https://data.wazoo.dev/worlds/$WORLD_ID/sparql" \
   -H "Authorization: Bearer $WORLDS_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
-    "query": "SELECT ?name WHERE { <https://example.org/bob> <http://schema.org/name> ?name }"
+    "query": "SELECT ?name WHERE { <https://example.org/bob> <https://example.org/name> ?name }"
   }'
 ```
 
