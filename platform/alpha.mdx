@@ -26,28 +26,28 @@ passcode (WorkOS).
 
 ## Alpha status
 
-The Platform API is public-facing and production-oriented. Some Console flows
-are still in development and may not be available to every user. Alpha access
-does not require payment.
+The Platform API is public-facing and production-oriented. Alpha access does not
+require payment.
 
 ## Known limitations
 
 These are active limitations during the alpha:
 
-- Data-plane API: the Worlds Data API is stable but may see breaking changes
-  before general availability.
-- Console flows: some Console features are still in development and may not be
-  available to every user.
-- No self-service signup: access is managed through a manual allowlist.
-- Free, with limits: alpha access is free and paid plans are not available yet.
-  A daily write limit and a limit of 10 active Worlds apply, and both may be
-  adjusted. See [Pricing](/platform/pricing#usage-limits).
+- Data-plane API: the Worlds Data API can still change in ways that break
+  existing code before general availability
+  ([worlds-sdk-ts#465](https://github.com/wazootech/worlds-sdk-ts/issues/465)).
+- No self-service signup: access is managed through a manual allowlist
+  ([wazoo-api#11](https://github.com/wazootech/wazoo-api/issues/11)).
+- Free, with limits: alpha access is free and paid plans are not available yet
+  ([wazoo-api#12](https://github.com/wazootech/wazoo-api/issues/12)). A daily
+  write limit and a limit of 10 active Worlds apply, and both may be adjusted.
+  See [Pricing](/platform/pricing#usage-limits).
 - Search: the hosted alpha uses full-text search by default. To add vector
   search to a world, [bring your own embedding key](/guides/byok-embeddings).
-  Successful imports rebuild the full-text projection, but the manual
-  [Reindex](/console/reindex) action currently reports completion without
-  rebuilding.
-- Mobile responsiveness: the console is optimized for desktop browsers.
+  Vector search has not yet run on production data
+  ([worlds-sdk-ts#422](https://github.com/wazootech/worlds-sdk-ts/issues/422)).
+- Mobile screens: the console is designed for desktop browsers
+  ([wazoo-console#203](https://github.com/wazootech/wazoo-console/issues/203)).
 
 ## Privacy
 
