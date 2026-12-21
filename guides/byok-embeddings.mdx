@@ -189,12 +189,9 @@ hybrid search returns. Vectors built before a revoke are never reused.
   embedded searches. Past it, or when the provider is slow or unavailable,
   search falls back to keyword results.
 
-After you delete text from a world, semantic and hybrid search can briefly still
-return it while the vector index catches up. Keyword search can also return
-deleted text if index cleanup is skipped or fails. See the
-[keyword cleanup bug](https://github.com/wazootech/worlds-api/issues/216) and
-the
-[planned check that search results still exist](https://github.com/wazootech/worlds-sdk-ts/issues/300).
+Search returns only facts that the world still stores. Text that you delete is
+not returned, even while its vector is still being removed from the vector
+index.
 
 ## Troubleshooting
 
