@@ -29,10 +29,8 @@ If you prefer calling the Wazoo Platform API directly using HTTP/cURL:
       -H "Authorization: Bearer wzp_YOUR_PLATFORM_TOKEN" \
       -H "Content-Type: application/json" \
       -d '{
-        "world": {
-          "displayName": "My Agent World",
-          "region": "auto"
-        }
+        "displayName": "My Agent World",
+        "region": "auto"
       }'
     ```
     The Worlds API mints an immutable `w_<ULID>` ID and returns it as
