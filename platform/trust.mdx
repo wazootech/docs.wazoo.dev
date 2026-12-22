@@ -33,9 +33,10 @@ see the [privacy policy](/privacy-policy).
   you can [revoke it](/console/tokens#revoke-a-token) at any time.
 - Wazoo stores a hash of each token, not the token itself, so a lost token
   cannot be recovered.
-- The Console saves the world tokens you create or add in your browser's local
-  storage, so that its query, search, and import pages can use them. Anyone who
-  can use that browser profile can read them.
+- The Console saves the world tokens you create or add in your browser's session
+  storage, so that its query, search, and import pages can use them. Each
+  browser tab keeps its own copy, and signing out clears them. Until then,
+  anyone who can use that tab can read them.
 - Hosted worlds share one database. The API limits each request to the world its
   token allows.
 - Wazoo operators can access stored data to run and support the service.
