@@ -29,8 +29,7 @@ The console parses the file and shows a preview before importing. After the
 import completes, the console reports the number of quads or text chunks added.
 In the hosted Cloudflare data plane, a successful import also rebuilds the
 full-text search projection. You do not normally need a separate reindex after
-an import. The manual [Reindex](/console/reindex) action is not currently a
-working repair path.
+an import. If search is stale, see [Reindex](/console/reindex).
 
 ## Merge behavior
 

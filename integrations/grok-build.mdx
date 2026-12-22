@@ -22,22 +22,12 @@ it connects to Wazoo through the [`wazoo` CLI](/reference/cli).
 
 ## Install the CLI
 
-The CLI is not published as a package. Build it from its repository, as
-described in the [CLI reference](/reference/cli#installation):
+Install it from npm, as described in the
+[CLI reference](/reference/cli#installation):
 
 ```bash
-git clone https://github.com/wazootech/wazoo-cli.git
-cd wazoo-cli
-pnpm install
-pnpm run build
-node bin/wazoo.js --help
-```
-
-The examples below write `wazoo` for `node bin/wazoo.js`. In Bash, run this in
-the `wazoo-cli` folder to make them work as written:
-
-```bash
-alias wazoo="node $PWD/bin/wazoo.js"
+npm install -g @wazootech/cli
+wazoo --help
 ```
 
 ## Set the tokens
