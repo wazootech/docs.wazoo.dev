@@ -77,6 +77,7 @@
           "quickstart",
           "platform/alpha",
           "platform/pricing",
+          "platform/trust",
           "platform",
           "platform/api",
           "platform/typescript-sdk",
@@ -331,6 +332,14 @@
           {
             "label": "Brand",
             "href": "https://wazoo.dev/brand"
+          },
+          {
+            "label": "Pricing",
+            "href": "/platform/pricing"
+          },
+          {
+            "label": "Trust and security",
+            "href": "/platform/trust"
           },
           {
             "label": "Privacy policy",

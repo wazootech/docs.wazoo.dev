@@ -1,0 +1,76 @@
+---
+title: "Trust and security"
+description:
+  "Where your data is stored, who can reach it, how deletion works, and what
+  Wazoo does not offer during the alpha."
+---
+
+This page describes how the hosted Wazoo Platform handles your data today. To
+manage tokens, see [Security](/contribute/security). For personal information,
+see the [privacy policy](/privacy-policy).
+
+## Where your data is stored
+
+- Cloudflare hosts the platform. World data and account records are stored in
+  Cloudflare D1 databases that run in western North America. You cannot choose
+  another region.
+- D1 encrypts data at rest and in transit. See
+  [Cloudflare's D1 data security page](https://developers.cloudflare.com/d1/reference/data-security/).
+- If you turn on vector search for a world, its vectors and the text they were
+  made from are also stored in Cloudflare Vectorize.
+- The [privacy policy](/privacy-policy#sharing) lists the other providers that
+  process data for Wazoo.
+
+## Who can reach your data
+
+- Platform tokens (`wzp_`) manage your account and worlds. World tokens (`wzw_`)
+  read or write the data of one world.
+- A world token expires after at most 30 days. You can limit it to reading, and
+  you can [revoke it](/console/tokens#revoke-a-token) at any time.
+- Wazoo stores a hash of each token, not the token itself, so a lost token
+  cannot be recovered.
+- Hosted worlds share one database. The API limits each request to the world its
+  token allows.
+- Wazoo operators can access stored data to run and support the service.
+
+## Embedding provider keys
+
+If you [bring your own embedding key](/guides/byok-embeddings), Wazoo encrypts
+it with AES-256-GCM and never returns it. The text of your world is sent to the
+provider you chose, to create embeddings.
+
+## Deletion and export
+
+- A deleted world stops serving data immediately. You can restore it for 30
+  days. After that, a daily job deletes its facts, text, vectors, and change
+  records. A large world can take more than one day to clear.
+- Cloudflare keeps database backups for up to 30 days, so deleted data can
+  remain in a backup for that long.
+- You can export your account data and delete your account from Settings in the
+  Console. Deleting your account also marks your worlds for deletion.
+- You can export a world's data at any time. See [Export](/console/export).
+
+## Change records
+
+A world can record when each fact was written or removed, and by which API key.
+This is a setting on each world, and changes made while it is off are not
+recorded.
+
+## What Wazoo does not offer
+
+During the alpha, Wazoo does not have:
+
+- SOC 2 or ISO 27001 certification, or a HIPAA agreement. Cloudflare's own
+  certifications do not cover Wazoo.
+- A choice of data region.
+- Single sign-on through your company's identity provider. Sign-in uses a
+  one-time passcode sent by email.
+- An audit log of account activity that you can read.
+- An uptime guarantee.
+
+Consider these limits before you store sensitive or regulated data.
+
+## Report a security problem
+
+Contact the team at [wazoo.dev/meet](https://wazoo.dev/meet). Do not include
+tokens or personal data in your message.
