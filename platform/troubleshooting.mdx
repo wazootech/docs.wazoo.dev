@@ -23,8 +23,9 @@ Your token is malformed or has been revoked. Generate a new token from the
 
 ### Token expired
 
-World tokens do not expire by default but can be revoked. Platform tokens may
-have a limited lifespan depending on how they were created.
+World tokens expire after at most 30 days. Generate a new one from the
+[tokens page](/console/tokens) in the console. Platform tokens may have a
+limited lifespan depending on how they were created.
 
 ### Unauthorized
 
@@ -99,10 +100,10 @@ available in the hosted alpha.
 
 ### Search results are stale
 
-A successful hosted import rebuilds the full-text search projection. The manual
-[Reindex](/console/reindex) action currently returns `completed` without
-rebuilding. If SPARQL finds the quads but search does not, contact the Wazoo
-team rather than retrying Reindex.
+A successful hosted import rebuilds the full-text search projection. If SPARQL
+finds the quads but search does not, run [Reindex](/console/reindex), which
+rebuilds the projection from the stored quads. If search is still stale, contact
+the Wazoo team.
 
 ## Verify a world is working
 
