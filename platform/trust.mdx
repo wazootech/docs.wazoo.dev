@@ -18,17 +18,24 @@ see the [privacy policy](/privacy-policy).
   [Cloudflare's D1 data security page](https://developers.cloudflare.com/d1/reference/data-security/).
 - If you turn on vector search for a world, its vectors and the text they were
   made from are also stored in Cloudflare Vectorize.
+- Cloudflare also stores logs from the platform's services.
 - The [privacy policy](/privacy-policy#sharing) lists the other providers that
   process data for Wazoo.
 
 ## Who can reach your data
 
-- Platform tokens (`wzp_`) manage your account and worlds. World tokens (`wzw_`)
-  read or write the data of one world.
+- A platform token (`wzp_`) works across your account. Depending on its scopes,
+  it can manage your worlds, read their data through the MCP server, and create
+  world tokens. Protect it as you would protect the data itself.
+- A world token (`wzw_`) works on one world. With the `data:write` scope, it can
+  change the world's data and settings, and delete the world.
 - A world token expires after at most 30 days. You can limit it to reading, and
   you can [revoke it](/console/tokens#revoke-a-token) at any time.
 - Wazoo stores a hash of each token, not the token itself, so a lost token
   cannot be recovered.
+- The Console saves the world tokens you create or add in your browser's local
+  storage, so that its query, search, and import pages can use them. Anyone who
+  can use that browser profile can read them.
 - Hosted worlds share one database. The API limits each request to the world its
   token allows.
 - Wazoo operators can access stored data to run and support the service.
@@ -37,18 +44,22 @@ see the [privacy policy](/privacy-policy).
 
 If you [bring your own embedding key](/guides/byok-embeddings), Wazoo encrypts
 it with AES-256-GCM and never returns it. The text of your world is sent to the
-provider you chose, to create embeddings.
+provider you chose, to create embeddings. Your search queries are sent there
+too.
 
 ## Deletion and export
 
 - A deleted world stops serving data immediately. You can restore it for 30
   days. After that, a daily job deletes its facts, text, vectors, and change
-  records. A large world can take more than one day to clear.
-- Cloudflare keeps database backups for up to 30 days, so deleted data can
-  remain in a backup for that long.
+  records. The job removes a limited number of records each day across all
+  worlds, so a large world can take weeks to clear.
+- A record of the world itself, such as its ID and dates, is kept.
+- Cloudflare keeps database backups for up to 30 days after data is removed. In
+  total, data can remain for 60 days or more after you delete a world.
 - You can export your account data and delete your account from Settings in the
   Console. Deleting your account also marks your worlds for deletion.
-- You can export a world's data at any time. See [Export](/console/export).
+- You can export a world's data while the world is active. Export it before you
+  delete the world. See [Export](/console/export).
 
 ## Change records
 
