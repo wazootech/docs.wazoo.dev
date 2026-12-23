@@ -1,0 +1,256 @@
+---
+title: "Connect your own Cloudflare account"
+description:
+  "Store your worlds in your own Cloudflare account, and keep using the Wazoo
+  Console and APIs."
+hidden: true
+---
+
+<Warning>
+  Draft. Don't publish this page before connecting is turned on. The boxes that
+  start with "To confirm in the trial" mark what nobody has checked on a real
+  free Cloudflare account yet. Replace each one with the result.
+</Warning>
+
+You can store new worlds in your own Cloudflare account. The Console, the APIs
+and your tokens work as before. Wazoo keeps no copy of the facts there.
+
+## Who needs it
+
+You don't need it to start: Wazoo stores one world for a new account. Connect
+Cloudflare if you want one of these:
+
+- More worlds. You can have up to 10 in total, wherever they are stored.
+- Your facts in your own account.
+
+Accounts created before December 24, 2026 (UTC) can already have 10 worlds
+stored by Wazoo.
+
+|                       | Stored by Wazoo                     | In your Cloudflare account                 |
+| :-------------------- | :---------------------------------- | :----------------------------------------- |
+| Worlds                | 1, or 10 for older accounts         | Up to 10, together with the others         |
+| Storage and daily use | [Wazoo's limits](/platform/pricing) | The limits of your Cloudflare plan         |
+| Who pays for them     | Free during the alpha               | You, if you go over Cloudflare's free plan |
+
+## What you allow
+
+Cloudflare asks you to give Wazoo access to these, in the account you choose:
+
+- Every Worker. Required.
+- Every D1 database. Required.
+- Vectorize indexes. Optional, for search by meaning.
+
+Each permission covers the whole account. Wazoo uses the access only for what it
+creates itself, and gives it up when the setup ends. If that can't be confirmed,
+the Console tells you and links to the page in Cloudflare where you can revoke
+it.
+
+After the setup, Wazoo keeps a key to its own Worker, the name and ID of your
+Cloudflare account, and the names of what it created. The key works for the
+Wazoo database and search index, and for nothing else in your account.
+
+If you use a separate Cloudflare account for Wazoo, the access covers only what
+is in that account.
+
+## What Wazoo creates
+
+| In your account   | What it is for                                        | Name                                   |
+| :---------------- | :---------------------------------------------------- | :------------------------------------- |
+| A D1 database     | The facts and the keyword search index of your worlds | `wazoo-` and random letters and digits |
+| A Worker          | Passes data between Wazoo and the database            | `wazoo-` and random letters and digits |
+| A Vectorize index | Search by meaning, if you allow it                    | The same as the database               |
+
+All worlds share the one database. Settings shows the exact names.
+
+Wazoo still stores your account, your tokens, and the names and settings of your
+worlds. Your facts pass through Wazoo when you use them.
+
+## Connect
+
+You need a Cloudflare account that has a `workers.dev` address. If you never
+used Workers, open Workers & Pages in the Cloudflare dashboard once. The free
+plan is enough to connect.
+
+<Steps>
+  <Step title="Start in the Console">
+    In the [Console](https://console.wazoo.dev), open Settings. In the
+    Cloudflare card, click **Connect Cloudflare**, then **Continue to
+    Cloudflare**.
+  </Step>
+  <Step title="Allow access">
+    Sign in to Cloudflare, choose the account, and allow the access. Do this
+    within 10 minutes. If you give access to several accounts, Wazoo asks which
+    one to use, and you sign in once more.
+  </Step>
+  <Step title="Wait for the setup">
+    It can take over a minute. If you close the page, Settings shows how far the
+    setup is. If it stops halfway, click **Continue the setup**. Nothing is
+    created twice.
+  </Step>
+  <Step title="Create a world">
+    When the card says Connected, every new world is stored in your account. The
+    form for a new world says so too. Worlds you already have stay where they
+    are.
+  </Step>
+</Steps>
+
+<Warning>
+  To confirm in the trial: that the free plan is enough to connect, what
+  Cloudflare's page looks like, how you choose an account there, and how long
+  the setup takes.
+</Warning>
+
+## Turn on search by meaning
+
+Keyword search works at once. Search by meaning needs two more things:
+
+- The Vectorize index. If you didn't allow it, click **Allow search by meaning**
+  in Settings.
+- Your own embedding key. See
+  [Set up bring-your-own-key embeddings](/guides/byok-embeddings).
+
+## Limits of Cloudflare's free plan
+
+Your Cloudflare plan counts what your worlds use, together with everything else
+in that account. Wazoo's own storage and daily write limits don't apply to these
+worlds. One import still takes up to 10,000 facts and 5 MB.
+
+| Cloudflare's free plan                                                           | Limit                                                |
+| :------------------------------------------------------------------------------- | :--------------------------------------------------- |
+| [Worker requests](https://developers.cloudflare.com/workers/platform/limits/)    | 100,000 a day                                        |
+| [Rows written in D1](https://developers.cloudflare.com/d1/platform/pricing/)     | 100,000 a day                                        |
+| [Rows read in D1](https://developers.cloudflare.com/d1/platform/pricing/)        | 5 million a day                                      |
+| [Size of one D1 database](https://developers.cloudflare.com/d1/platform/limits/) | 500 MB                                               |
+| [Stored vectors](https://developers.cloudflare.com/vectorize/platform/pricing/)  | 5 million dimensions, about 3,200 of Wazoo's vectors |
+| [Queried vectors](https://developers.cloudflare.com/vectorize/platform/pricing/) | 30 million dimensions a month                        |
+
+The daily limits start again at 00:00 UTC. A paid Cloudflare plan raises them.
+
+When the daily Worker requests are used up, your worlds can't be read or changed
+until then. Settings says that your plan's limit for today is used up. The API
+returns `503` with the code `SERVICE_UNAVAILABLE`. Your facts stay in the
+database.
+
+<Warning>
+
+To confirm in the trial:
+
+- How many facts you can import a day. Each fact writes several rows.
+- How many requests a search, a query and an import use.
+- Whether Wazoo's Worker stays within 10 ms of CPU time per request, the limit
+  of the free plan, also for large imports and exports.
+- That Settings and the API show the text above when the daily requests are used
+  up.
+- What Settings and the API show when the rows of the day, the 500 MB, or the
+  vectors are used up.
+
+</Warning>
+
+## If a write has no clear answer
+
+If your Cloudflare account doesn't answer in time, Wazoo asks it again for a few
+seconds. If it still can't tell whether a write was done, the API returns `503`
+and says to check the world first. Search for a fact from that write before you
+repeat it. Importing the same facts again adds only the ones that are missing.
+
+## Update
+
+Wazoo keeps no access to your account, so it can't update its Worker by itself.
+When there is a new version, Settings shows **Update**. Click it and sign in to
+Cloudflare again. Your worlds stay as they are.
+
+## Disconnect
+
+Click **Disconnect** in Settings. Wazoo deletes its key and nothing in your
+Cloudflare account.
+
+- Your worlds stay in your list and in your database, but can't be opened. They
+  still count toward the 10.
+- New worlds are stored by Wazoo again, within the limit for your account.
+- To use the worlds again, connect the same Cloudflare account.
+- To connect another account instead, delete the worlds of the first one in the
+  Console. To keep them, [move them](#move-an-existing-world) before you
+  disconnect.
+
+The Worker stays in your account. To end Wazoo's access from the Cloudflare
+side, delete it.
+
+## Remove everything
+
+1. [Export](/console/export) the worlds you want to keep.
+1. Delete the worlds in the Console.
+1. Disconnect. The dialog lists what is left in Cloudflare. Note the names.
+1. In the Cloudflare dashboard, delete the Worker, the D1 database and the
+   Vectorize index with those names.
+
+Until you delete them, they can still cost you money. Deleting your Wazoo
+account also leaves them there, and the last dialog lists them.
+
+If you delete a world but keep the connection, Wazoo erases its facts from your
+database after 30 days. Until then, you can restore the world.
+
+## If something happens to the database
+
+Only facts in the database are at risk. Your Wazoo account, tokens, world names
+and worlds stored by Wazoo are not affected.
+
+| What happened                                | What is lost                                          | What to do                                                                                             |
+| :------------------------------------------- | :---------------------------------------------------- | :----------------------------------------------------------------------------------------------------- |
+| You deleted the database                     | All facts in it. Wazoo has no copy.                   | Sign in to Cloudflare again from Settings. When the card says Database deleted, click **Start empty**. |
+| Its tables were removed                      | Nothing yet, if you restore it in time.               | Restore the database, then open Settings again. Or click **Start empty**.                              |
+| You restored it to an earlier moment         | Every change since then. Newer worlds are empty.      | Import what is missing. [Reindex](/console/reindex) worlds that use search by meaning.                 |
+| Something was added to it or changed         | Nothing. Wazoo stops using it, to protect your facts. | Remove what Settings lists, or restore the database. Then click **Check again**.                       |
+| Facts were changed or deleted in it directly | Those facts. Wazoo can't tell that they changed.      | Restore the database, or import the facts again.                                                       |
+| You deleted the Worker                       | Nothing.                                              | Sign in to Cloudflare again from Settings.                                                             |
+
+**Start empty** removes the lost worlds from your account for good and uses a
+new database. Wazoo never does this without asking you.
+
+D1 [Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/)
+restores a database to any moment of the last 7 days on Cloudflare's free plan,
+or 30 days on the paid plan. It replaces the whole database, so all your worlds
+go back together.
+
+```bash title="Restore the database"
+npx wrangler d1 time-travel restore <database_name> --timestamp=<unix_timestamp>
+```
+
+Don't count on Time Travel after deleting the database itself. Export worlds
+that you can't afford to lose.
+
+<Warning>
+
+To confirm in the trial:
+
+- What Settings shows right after you delete the database or the Worker, before
+  you sign in again.
+- That a database restored with Time Travel works again without a new sign-in.
+- Whether Cloudflare can bring back a deleted database.
+
+</Warning>
+
+## Move an existing world
+
+Connecting doesn't move worlds that you already have. To move one:
+
+1. Connect your Cloudflare account.
+1. Create a new world. It is stored in your account.
+1. Follow [Move a world](/guides/move-a-world), with the new world as the
+   target.
+1. Compare the two worlds, then delete the old one.
+
+To move a world back, export it to a file first. Then disconnect, create a new
+world, and import the file. Wazoo's [limits](/platform/pricing) apply to the new
+world.
+
+<Warning>
+  To confirm in the trial: how large a world you can move in one day on
+  Cloudflare's free plan, and that you can run the script again the next day to
+  continue.
+</Warning>
+
+## Next steps
+
+- [Set up bring-your-own-key embeddings](/guides/byok-embeddings)
+- [Move a world](/guides/move-a-world)
+- [Pricing](/platform/pricing)
