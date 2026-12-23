@@ -86,9 +86,13 @@ daily limit allows. Nothing from the refused request was written.
 
 ### World limit reached (429)
 
-Creating a World returns `429` with the code `RESOURCE_EXHAUSTED` when your
-account already holds 10 active Worlds. Delete a World you no longer need, or
-contact the Wazoo team.
+Creating or restoring a World returns `429` with the code `RESOURCE_EXHAUSTED`
+when your account already has as many active Worlds as it can: 1, or 10 if it
+was created before December 24, 2026 (UTC). `quota.limitQuantity` in the
+response is your limit.
+
+Delete a World to make room for another. You can restore it for 30 days, once
+you have room again. Export it first if you want to keep its data for longer.
 
 ## Search issues
 
