@@ -33,9 +33,8 @@ models are not accepted.
 
 ## Prerequisites
 
-- A Wazoo platform token (`wzp_`) with the `users.write` scope to store and
-  revoke keys. A token with `users.read` can list them. See
-  [Tokens](/console/tokens) for more information.
+- A Wazoo platform token (`wzp_`) with the `users.write` scope to store, list,
+  and revoke keys. See [Tokens](/console/tokens) for more information.
 - A world and a world token (`wzw_`) for it. Choosing a model for the world and
   reindexing it (rebuilding its search index with that model) require a token
   with the `data:write` scope. Searching requires `data:read`.
@@ -173,10 +172,12 @@ curl -s -X DELETE "https://api.wazoo.dev/v1/users/me/embedding-providers/openai"
   -H "Authorization: Bearer $WAZOO_PLATFORM_TOKEN"
 ```
 
-Revoking erases the stored key. Every world that uses that provider's models
-becomes `stale` and falls back to keyword search. Worlds on another provider's
-models are not affected. After you store a new key, reindex each world before
-hybrid search returns. Vectors built before a revoke are never reused.
+Revoking erases the stored key. For up to a minute, searches can still use a
+copy held in memory. To stop its use at once, also revoke the key at the
+provider. Every world that uses that provider's models becomes `stale` and falls
+back to keyword search. Worlds on another provider's models are not affected.
+After you store a new key, reindex each world before hybrid search returns.
+Vectors built before a revoke are never reused.
 
 ## Cost and limits
 
