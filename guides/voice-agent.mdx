@@ -13,15 +13,16 @@ manages Ethan" by querying a relation instead of hoping a chunk contains it.
 
 This guide builds a voice agent with three parts:
 
-1. Streaming speech-to-text (AssemblyAI) turns speech into question text.
+1. Streaming speech-to-text (Cartesia Ink 2) turns speech into question text.
 2. An LLM turn (Vercel AI SDK) answers using `@wazootech/tools` recall tools:
    `searchWorld` and `executeSparql` against a world.
-3. Streaming text-to-speech (AssemblyAI) speaks the reply over one WebSocket
-   session for the whole conversation.
+3. Streaming text-to-speech (Cartesia Sonic 3.6) speaks the reply over one
+   WebSocket connection for the whole conversation.
 
-The audio legs come from the AssemblyAI JavaScript SDK (text-to-speech is in the
-SDK from 4.42.0). Everything is runnable without a microphone: the guide drives
-the speech-to-text leg from an audio file, the same path a mic pipeline uses.
+The audio legs use the Cartesia JavaScript SDK. Everything is runnable without a
+microphone: the guide drives the speech-to-text leg from an audio file, the same
+path a mic pipeline uses. The complete agent is in
+[`wazoo-voice-agent`](https://github.com/wazootech/wazoo-voice-agent).
 
 ## Prerequisites
 
@@ -30,7 +31,7 @@ the speech-to-text leg from an audio file, the same path a mic pipeline uses.
   Generate them on the [Console tokens page](/console/tokens). The two tokens
   are not interchangeable; see [Your first query](/worlds/first-query) for what
   each grants.
-- An AssemblyAI API key.
+- A [Cartesia API key](https://play.cartesia.ai/keys).
 - Node.js 22 or later.
 
 ## Architecture
@@ -39,16 +40,16 @@ the speech-to-text leg from an audio file, the same path a mic pipeline uses.
 mic (or file) -> streaming STT (ws)
               -> LLM turn with @wazootech/tools recall tools
                    searchWorld + executeSparql against the world
-              -> reply text, split into sentences
-              -> streaming TTS session (one ws for the conversation)
+              -> reply text, sent on as the model writes it
+              -> streaming TTS (one ws for the conversation, one context per reply)
               -> speaker (24 kHz 16-bit mono PCM)
 ```
 
-Two details matter more than the rest of the design, and both come from the
-AssemblyAI APIs: the TTS side wants one session per conversation (each
-connection burns a per-account new-sessions-per-minute slot, so opening a
-connection per sentence hits the limit fast), and the STT side only finalizes a
-turn when you send a terminate message, which the SDK's `close()` does.
+Two details of the Cartesia APIs shape the rest of the design. The
+text-to-speech side groups text into contexts: send each piece of a reply on the
+same context, and the pieces are spoken as one continuous reply. The
+speech-to-text side detects turns for you, but it holds the last audio until you
+send a `close` message.
 
 ## Steps
 
@@ -56,8 +57,10 @@ turn when you send a terminate message, which the SDK's `close()` does.
   <Step title="Install the SDKs">
 
     ```bash
-    npm install assemblyai@4.42.0 ai @ai-sdk/deepseek @wazootech/tools @wazootech/worlds-sdk @wazootech/sparql-engine
+    npm install @cartesia/cartesia-js ws ai @ai-sdk/deepseek @wazootech/tools @wazootech/worlds-sdk @wazootech/sparql-engine
     ```
+
+    The Cartesia SDK needs `ws` for WebSockets in Node.js.
 
     Any AI SDK model provider works in place of DeepSeek; the agent turn is
     provider-agnostic.
@@ -65,59 +68,76 @@ turn when you send a terminate message, which the SDK's `close()` does.
   </Step>
   <Step title="Hear the TTS leg: one request, one WAV">
 
-    Before wiring anything, verify the voice leg with one HTTP request. The
-    Text-to-Speech API takes text and returns a complete WAV:
+    Before wiring anything, verify the voice leg with one HTTP request. It takes
+    text and returns a complete WAV:
 
     ```bash
-    curl -sS --fail-with-body https://tts.us.assemblyai.com/v1/speech \
-      -H "Authorization: $ASSEMBLYAI_API_KEY" \
+    curl -sS --fail-with-body https://api.cartesia.ai/tts/bytes \
+      -H "Authorization: Bearer $CARTESIA_API_KEY" \
+      -H "Cartesia-Version: 2026-08-14" \
       -H "Content-Type: application/json" \
-      -d '{"text": "Hi, thanks for calling. How can I help you today?",
-           "voice_id": "aai-jane", "container": "wav", "stream": false}' \
+      -d '{"model_id": "sonic-3.6",
+           "transcript": "Hi, thanks for calling. How can I help you today?",
+           "voice": "db6b0ed5-d5d3-463d-ae85-518a07d3c2b4",
+           "language": "en",
+           "output_format": {"container": "wav", "encoding": "pcm_s16le",
+                             "sample_rate": 24000}}' \
       -o hello.wav
     ```
 
-    The response headers tell you what you got: `x-tts-sample-rate: 24000`,
-    `x-tts-encoding: pcm_s16le`, `x-tts-billed-characters` for what you were
-    charged, and `x-tts-audio-duration-ms`. Read the sample rate from the
-    response rather than hardcoding it.
-
-    Synthesis is not deterministic: the same sentence can come back a few
-    hundred milliseconds longer or shorter. Billing counts characters, not
-    seconds.
+    The voice is Skylar, one of the voices Cartesia
+    [suggests for voice agents](https://docs.cartesia.ai/build-with-cartesia/tts-models/latest#voice-selection).
 
   </Step>
-  <Step title="Speak a whole reply over one session">
+  <Step title="Speak a whole reply over one connection">
 
-    A voice agent speaks many short texts, one per turn. The TTS WebSocket
-    API keeps one session open for the whole conversation, each sentence is a
-    request on it, and audio streams back while the sentence is still being
-    synthesized. In the JavaScript SDK:
+    A voice agent speaks many short texts, one per turn. Keep one WebSocket
+    connection open for the conversation and start a context for each reply.
+    Push text as the model writes it, and audio streams back while the reply is
+    still being written:
 
     ```ts
-    import { createWriteStream } from "node:fs";
-    import { AssemblyAI } from "assemblyai";
+    import Cartesia from "@cartesia/cartesia-js";
 
-    const client = new AssemblyAI({ apiKey: process.env.ASSEMBLYAI_API_KEY });
+    const cartesia = new Cartesia({ apiKey: process.env.CARTESIA_API_KEY });
+    const tts = await cartesia.tts.websocket();
+    tts.on("error", (error) => console.error(error.message));
 
-    const session = client.tts.session({
-      voiceId: "aai-jane",
-      language: "english",
-    });
-    await session.connect();
-
-    for (const sentence of sentences) {
-      for await (const chunk of session.speak(sentence)) {
-        out.write(chunk); // raw 24 kHz s16le mono PCM
+    async function speak(pieces: AsyncIterable<string>) {
+      const reply = tts.context({
+        model_id: "sonic-3.6",
+        voice: "db6b0ed5-d5d3-463d-ae85-518a07d3c2b4",
+        language: "en",
+        output_format: {
+          container: "raw",
+          encoding: "pcm_s16le",
+          sample_rate: 24000,
+        },
+        timeout: 15_000,
+      });
+      const played = (async () => {
+        for await (const event of reply.receive()) {
+          if (event.type === "chunk" && event.audio) out.write(event.audio);
+        }
+      })();
+      for await (const piece of pieces) {
+        if (piece) await reply.push({ transcript: piece });
       }
+      await reply.no_more_inputs();
+      await played;
     }
-    await session.close();
     ```
 
-    First audio arrives about 100 ms after each sentence is sent, so
-    splitting the reply into sentences and speaking them in order keeps
-    playback continuous. The chunks are headerless PCM; to audition a file
-    outside the agent:
+    Cartesia joins the pieces exactly as you send them, so keep the spaces
+    between words. By default it waits for enough text to sound natural before
+    it speaks, so you do not need to split the reply into sentences.
+
+    Set `timeout`. Without it, `receive()` waits forever if the connection drops
+    in the middle of a reply. The demo's
+    [`speech.mjs`](https://github.com/wazootech/wazoo-voice-agent/blob/main/speech.mjs)
+    also reconnects.
+
+    The chunks are headerless PCM. To listen to a file outside the agent:
 
     ```bash
     ffplay -f s16le -ar 24000 -ac 1 reply.pcm
@@ -126,49 +146,51 @@ turn when you send a terminate message, which the SDK's `close()` does.
   </Step>
   <Step title="Transcribe speech with streaming STT">
 
-    The streaming speech-to-text API transcribes a WebSocket audio stream and
-    emits turn events: `partial` transcripts while you speak, a `final` when
-    the turn ends. For a runnable version with no microphone, stream a WAV
-    file in real-time-sized frames. Any clip converts to the expected format
-    with `ffmpeg -i question.wav -ar 16000 -ac 1 question16.wav`:
+    Ink 2 transcribes a WebSocket audio stream and detects when each turn starts
+    and ends. You get `turn.update` with the transcript so far while you speak,
+    and `turn.end` when the turn is complete. For a runnable version with no
+    microphone, stream an audio file in real-time-sized chunks. Convert any clip
+    to raw 16 kHz PCM with
+    `ffmpeg -i question.wav -f s16le -ar 16000 -ac 1 question.pcm`:
 
     ```ts
     import { readFile } from "node:fs/promises";
-    import { AssemblyAI } from "assemblyai";
 
-    const finals: string[] = [];
-    const client = new AssemblyAI({ apiKey: process.env.ASSEMBLYAI_API_KEY });
-    const transcriber = client.streaming.transcriber({
-      speechModel: "universal-3-6-pro",
-      encoding: "pcm_s16le", // the wire name; raw 16-bit little-endian PCM
-      sampleRate: 16000,
-    });
-    transcriber.on("turn", (turn) => {
-      if (turn.end_of_turn && turn.transcript) finals.push(turn.transcript);
+    const stt = cartesia.stt.autoFinalize.websocket({
+      model: "ink-2",
+      encoding: "pcm_s16le",
+      sample_rate: 16000,
+      keyterm: ["Wazoo"],
     });
 
-    await transcriber.connect();
-    const pcm = await readFile("question16.wav");
-    const frame = 3200; // ~100 ms of 16 kHz s16le mono
-    for (let off = 0; off < pcm.length; off += frame) {
-      transcriber.sendAudio(pcm.subarray(off, off + frame));
-      await new Promise((r) => setTimeout(r, 100));
+    const turns: string[] = [];
+    const heard = (async () => {
+      for await (const event of stt.stream()) {
+        if (event.type === "error") console.error(event.error.message);
+        if (event.type === "message" && event.message.type === "turn.end") {
+          turns.push(event.message.transcript);
+        }
+      }
+    })();
+
+    const pcm = await readFile("question.pcm");
+    const chunk = 2560; // 80 ms of 16 kHz s16le mono
+    for (let off = 0; off < pcm.length; off += chunk) {
+      stt.sendRaw(pcm.subarray(off, off + chunk));
+      await new Promise((r) => setTimeout(r, 80));
     }
-    await transcriber.close(); // terminate: finalizes the open turn
+    stt.send({ type: "close" }); // transcribes the audio it still holds
+    await heard;
+    const question = turns.join(" ");
     ```
 
-    The terminate step is not optional polish. The turn stays open until you
-    terminate, so waiting for a final before closing deadlocks: send the
-    audio, let the trailing silence play out, then close. With a real mic
-    pipeline the same rule applies on every turn: finalize before the agent
-    starts answering.
+    Send `close` and keep reading until the server closes the connection.
+    Otherwise you lose the last second or so of speech. With a real mic, leave
+    the connection open and answer on each `turn.end`.
 
-    Valid encodings are `pcm_s16le`, `pcm_mulaw`, `opus`, `ogg_opus`, and
-    `aac`. For `opus`, `ogg_opus`, and `aac` the stream describes its own
-    sample rate; for the raw PCM encodings set `sampleRate` yourself.
-
-    Streaming STT bills on connection time, not audio volume. Close sessions
-    when the conversation ends.
+    `keyterm` lists names that the model should expect. Your world's entity
+    names are good candidates: a misspelled name finds nothing in a keyword
+    search.
 
   </Step>
   <Step title="Give the agent a world">
@@ -242,17 +264,16 @@ turn when you send a terminate message, which the SDK's `close()` does.
   </Step>
   <Step title="Run the loop">
 
-    The whole agent is one turn function and one event loop: the
-    transcriber's final turn triggers an LLM call with the recall tools, the
-    reply is split into sentences, and each sentence is spoken into the TTS
-    session:
+    The whole agent is one turn function: the finished question triggers an LLM
+    call with the recall tools, and the reply goes to `speak` as the model
+    writes it:
 
     ```ts
-    import { generateText, stepCountIs } from "ai";
+    import { stepCountIs, streamText } from "ai";
     import { deepseek } from "@ai-sdk/deepseek";
 
-    async function agentTurn(question: string) {
-      const { text } = await generateText({
+    function agentTurn(question: string) {
+      return streamText({
         model: deepseek("deepseek-chat"),
         system:
           "You are a voice agent answering spoken questions from a Wazoo " +
@@ -263,9 +284,10 @@ turn when you send a terminate message, which the SDK's `close()` does.
         tools: recall,
         stopWhen: stepCountIs(6),
         prompt: question,
-      });
-      return text;
+      }).textStream;
     }
+
+    await speak(agentTurn(question));
     ```
 
     Two prompt details earn their keep with spoken replies. "Never announce a
@@ -282,10 +304,10 @@ turn when you send a terminate message, which the SDK's `close()` does.
     the model may spend several rounds exploring before it speaks. Production
     voice agents flip the shape: retrieve first, speak second.
 
-    - Recall runs while the user is still talking. The streaming STT API
-      emits `partial` transcripts as words arrive; four words in, fire the
-      retrieval pre-pass, and reuse its result if the final transcript only
-      differs in spelling.
+    - Recall runs while the user is still talking. `turn.update` events carry
+      the transcript as words arrive; four words in, fire the retrieval
+      pre-pass, and reuse its result if the final transcript only differs in
+      punctuation or capitals.
     - Keyword-only search matches literal substrings, so query per meaningful
       token (stopwords stripped, two or three tokens) in parallel and merge
       the hit subjects. Filter results to `http(s)` subjects: search can
@@ -301,47 +323,43 @@ turn when you send a terminate message, which the SDK's `close()` does.
       ```
 
     - Answer with no tools at all: the facts go into the system prompt, the
-      model streams, and each completed sentence is spoken immediately. The
+      model streams, and the text goes straight to the voice. The
       tool loop remains as the fallback when retrieval comes up empty, plus
       a final no-tools pass that summarizes the tool results if the loop
       ran out of rounds without speaking.
 
-    Measured against a hosted world with keyword-only recall and
-    `deepseek-v4-flash`: first spoken word 10 to 20 seconds after the
-    question ends, dominated by backend search-call variance (0.7 to 8
-    seconds per call observed), and the first TTS audio arrives about 100
-    ms after each sentence is sent. Enabling hybrid recall (embeddings)
-    shortens the retrieval leg further.
+    Search is the slowest part. Against a hosted world with keyword-only recall,
+    a call took 0.7 to 8 seconds. Enabling hybrid recall (embeddings) shortens
+    it.
 
   </Step>
   <Step title="Deploy the browser side safely">
 
-    A browser cannot set an `Authorization` header on a WebSocket, and it
-    must never hold the API key. The TTS API accepts a short-lived token in
-    the `token` query parameter, minted server-side with `product=tts`, one
-    per connection:
+    A browser must never hold the API key. Mint a short-lived access token on
+    your server and give the browser that instead:
 
     ```ts
-    // server side, one per connection
-    const token = await client.tts.createTemporaryToken({
-      expires_in_seconds: 60,
+    // server side
+    const { token } = await cartesia.accessToken.create({
+      grants: { tts: true, stt: true },
+      expires_in: 60,
     });
+
     // browser side
-    const session = client.tts.session({ token, voiceId: "aai-jane" });
+    const cartesia = new Cartesia({ token });
     ```
 
-    The same pattern applies to the streaming STT WebSocket. Never put the
-    API key in a URL that runs on a user's device.
+    The SDK then adds the token to each WebSocket it opens.
 
   </Step>
 </Steps>
 
 ## Choosing the voice providers
 
-The guide builds on AssemblyAI's streaming APIs, but the audio legs are
-swappable: both sides are WebSockets in and out, and the agent turn is decoupled
-from either. When picking an STT or TTS provider for a voice agent, measure
-against your own use case instead of vendor benchmarks:
+The guide builds on Cartesia's streaming APIs, but the audio legs are swappable:
+both sides are WebSockets in and out, and the agent turn is decoupled from
+either. When picking an STT or TTS provider for a voice agent, measure against
+your own use case instead of vendor benchmarks:
 
 - [Voice Arena](https://voicearena.com) publishes human-eval leaderboards for
   both legs: streaming and offline STT ranked by semantic WER on public and
@@ -352,28 +370,25 @@ against your own use case instead of vendor benchmarks:
   it tops the general ranking.
 - For STT, check the streaming-specific rows: a provider's batch model can lead
   the general board while its realtime model trails (this ordering exists on the
-  current board too). The demo needs `end_of_turn` turn events and partial
-  transcripts, so confirm those are first-class in whichever API you pick.
-- For TTS, the number to compare is time to first audio, not Elo alone: the demo
-  speaks each sentence as the answer stream completes it, so TTFA dominates
-  perceived latency while the graph recall dominates the wait before speech
-  starts.
+  current board too). The demo needs end-of-turn events and partial transcripts,
+  so confirm those are first-class in whichever API you pick.
+- For TTS, the number to compare is time to first audio, not Elo alone: it is
+  the part of the wait that the voice adds, after recall and the model.
 - Both boards are human-eval based; run your own domain audio (your callers,
   your accent mix, your vocabulary) through the finalists before committing.
   Public test sets underrepresent domain terms, and the guide's whole point is
   that vocabulary (entity names, relation labels) is what your graph holds.
 
-The demo pins AssemblyAI for the hackathon's featured-stack constraint and
-because the streaming APIs expose the pieces this guide relies on (turn events,
-sentence-level sessions, temporary browser tokens). The recall layer does not
-change if you swap either audio provider.
+Cartesia supports Wazoo through its
+[startup grant program](https://www.cartesia.ai/startups). The recall layer does
+not change if you swap either audio provider.
 
 ## Where to take it
 
 - Swap the question source from file to mic capture; the transcriber loop is
   identical.
-- Add barge-in: stream partial transcripts during TTS playback and cancel the
-  session when the speaker starts talking.
+- Add barge-in: when `turn.start` arrives during playback, stop the audio and
+  call `cancel()` on the reply's context.
 - Give the agent write access with
   [the ingest tools](https://www.npmjs.com/package/@wazootech/tools) so the
   conversation itself updates the world.
