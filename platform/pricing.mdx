@@ -13,7 +13,12 @@ and paid plans are not available yet.
 - Daily write limit: each account has a limit on the database rows its Worlds
   write each day (UTC). Reading is never limited. See
   [Usage limits](#usage-limits).
-- World limit: an account can hold up to 10 active Worlds during the alpha.
+- World limit: accounts created from December 24, 2026 (UTC) can have 1 active
+  World during the alpha, and earlier ones 10. A deleted World does not count,
+  but restoring it needs a free place.
+- Storage limit: a World can store 30 MB, and all your Worlds together 60 MB, or
+  300 MB if your account was created before that date. A deleted World still
+  uses storage for 30 days. See [Storage](#storage).
 - Open sign-up: anyone can sign up, no approval needed, in the
   [Console](https://console.wazoo.dev). Wazoo is not available in every country
   yet. See [what you need](/platform/alpha#sign-up).
@@ -36,8 +41,21 @@ you have written today, and your limit. When you reach the limit, writes return
 working. See
 [Troubleshooting](/platform/troubleshooting#write-limit-reached-429).
 
-Wazoo does not yet record import bytes, query duration, or storage bytes per
-account.
+Wazoo does not yet record import bytes or query duration per account.
+
+### Storage
+
+Storage counts your facts and their search index. 30 MB is about 14,000 short
+facts.
+
+A deleted World still uses storage for 30 days, because you can restore it
+during that time. So you can delete a full World and fill another one, but a
+third one has to wait until the first is erased.
+
+When a write would pass a limit, nothing from it is stored, and it returns `413`
+with the reason `STORAGE_LIMIT_EXCEEDED`. Queries, search, export and deletes
+keep working. See
+[Troubleshooting](/platform/troubleshooting#storage-limit-reached-413).
 
 ## Billing architecture
 

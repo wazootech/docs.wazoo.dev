@@ -249,7 +249,6 @@
           "GET /worlds/{worldId}",
           "PATCH /worlds/{worldId}",
           "DELETE /worlds/{worldId}",
-          "POST /worlds/{worldId}/undelete",
           "GET /worlds/{worldId}/export",
           "POST /worlds/{worldId}/import",
           "POST /worlds/{worldId}/search",
