@@ -48,9 +48,9 @@ Wazoo does not yet record import bytes or query duration per account.
 Storage counts your facts and their search index. 30 MB is about 14,000 short
 facts.
 
-A deleted World still uses storage for 30 days, because you can restore it during
-that time. So you can delete a full World and fill another one, but a third one
-has to wait until the first is erased.
+A deleted World still uses storage for 30 days, because you can restore it
+during that time. So you can delete a full World and fill another one, but a
+third one has to wait until the first is erased.
 
 When a write would pass a limit, nothing from it is stored, and it returns `413`
 with the reason `STORAGE_LIMIT_EXCEEDED`. Queries, search, export and deletes
