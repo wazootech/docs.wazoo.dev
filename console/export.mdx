@@ -3,8 +3,10 @@ title: "Export"
 description: "Download graph data in standard RDF formats from the Console."
 ---
 
-The export page lets you download all triples from a world in your choice of
-[RDF serialization format](/worlds/index#serialization).
+The export page lets you download the stated facts of a world in your choice of
+[RDF serialization format](/worlds/index#serialization). Stated facts are the
+ones that you or your apps wrote. Facts that Wazoo inferred from them are left
+out.
 
 ## Supported formats
 
@@ -24,7 +26,11 @@ The export page lets you download all triples from a world in your choice of
 4. Select the export format.
 5. Click **Download**.
 
-The console downloads the full graph as a file.
+The console downloads the stated facts as a file. Plain text holds only imported
+text.
+
+If you import the file into a world with inference on, Wazoo infers the left-out
+facts again. To copy a whole world, see [Move a world](/guides/move-a-world).
 
 ## Use the API
 
@@ -46,3 +52,13 @@ Change the `format` query parameter for other formats:
 | Trig       | `application/trig`      |
 | JSON-LD    | `application/ld+json`   |
 | Plain text | `text/plain`            |
+
+To get the inferred facts too, add `includeInferred=true`:
+
+```bash
+curl -X GET "https://data.wazoo.dev/worlds/{worldId}/export?format=text%2Fturtle&includeInferred=true" \
+  -H "Authorization: Bearer $WORLDS_TOKEN"
+```
+
+The file doesn't mark which facts were inferred. An import stores all of them as
+stated facts, so don't use this option to move or back up a world.

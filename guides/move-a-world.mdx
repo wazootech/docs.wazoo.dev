@@ -82,10 +82,10 @@ async function call(world, token, path, method = "GET", body = undefined) {
 
 // Each item is a fact, followed by its vectors if the file has them.
 async function exportFacts(world, token, query = "") {
-  const format = "format=application%2Fn-quads&includeInferred=false";
+  const format = "format=application%2Fn-quads";
   const file = await call(world, token, `/export?${format}${query}`);
   if (file.includes("\n!export incomplete")) throw new Error("Export again.");
-  return file.split(/^(?=[<_])/m).filter((fact) => fact.trim());
+  return file.split(/(?<=\n)(?=[<_])/).filter((fact) => fact.trim());
 }
 
 const old = JSON.parse(await call(OLD_WORLD, OLD_TOKEN, ""));
@@ -166,11 +166,13 @@ console.log(`Old world: ${facts.length} facts. New world: ${moved.length}.`);
 
 ## Do it by hand
 
-The script relies on four options:
+An export leaves out inferred facts, which is what you want for a move. Don't
+add `includeInferred=true`: an import stores every fact in the file as one that
+you stated, so inferred facts would stay in the new world even when they stop
+being true.
 
-- `includeInferred=false` on the export leaves out inferred facts. An import
-  stores every fact in the file as one that you stated, so they would stay in
-  the new world even when they stop being true.
+The script relies on three options:
+
 - `document` on the import names the file that a request is a part of. A blank
   node that appears in two parts stays one node if both parts name the same
   document.
