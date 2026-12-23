@@ -9,7 +9,8 @@ A single wiki suits one team or one domain. When teams move independently,
 separate wikis keep their history and release cadence separate. The trade-off is
 that isolated wikis stop answering queries as one corpus. This guide shows how
 to compose an umbrella wiki from independent sub-wiki repositories, and how to
-manage those repositories as one multi-repo workspace with `wspace`.
+manage those repositories as one multi-repo workspace with
+[`wspace`](https://github.com/wazootech/workspace-cli).
 
 The umbrella wiki lists each sub-wiki under `sources:` in its `wiki.yml`, pins
 exact commits in `wiki.lock`, and keeps each sub-wiki as a named RDF graph. You
