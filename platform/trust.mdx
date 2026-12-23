@@ -14,6 +14,10 @@ see the [privacy policy](/privacy-policy).
 - Cloudflare hosts the platform. World data and account records are stored in
   Cloudflare D1 databases that run in western North America. You cannot choose
   another region.
+- If you connect
+  [your own Cloudflare account](/privacy-policy#your-own-cloudflare-account),
+  the data of worlds you create while it is connected is stored there instead.
+  Cloudflare chooses the location.
 - D1 encrypts data at rest and in transit. See
   [Cloudflare's D1 data security page](https://developers.cloudflare.com/d1/reference/data-security/).
 - If you turn on vector search for a world, its vectors and the text they were
@@ -37,9 +41,12 @@ see the [privacy policy](/privacy-policy).
   storage, so that its query, search, and import pages can use them. Each
   browser tab keeps its own copy, and signing out clears them. Until then,
   anyone who can use that tab can read them.
-- Hosted worlds share one database. The API limits each request to the world its
+- Worlds stored with us share one database, and worlds in your own Cloudflare
+  account share the one there. The API limits each request to the world its
   token allows.
-- Wazoo operators can access stored data to run and support the service.
+- Wazoo operators can access stored data to run and support the service. While
+  your own Cloudflare account is connected, this includes the database and the
+  search index that we created there.
 
 ## Embedding provider keys
 
@@ -54,7 +61,12 @@ too.
   days. After that, a daily job deletes its facts, text, vectors, and change
   records. The job removes a limited number of records each day across all
   worlds, so a large world can take weeks to clear.
-- A record of the world itself, such as its ID and dates, is kept.
+- A record of the world itself, such as its ID and dates, is kept. The world's
+  name is erased. Records of worlds whose data was deleted before January 2027
+  can still have the name.
+- In your own Cloudflare account, the job deletes a world's data only while the
+  account is connected and we can reach the database. After you disconnect it or
+  delete your Wazoo account, the data there stays until you delete it.
 - Cloudflare keeps database backups for up to 30 days after data is removed. In
   total, data can remain for 60 days or more after you delete a world.
 - You can export your account data and delete your account from Settings in the
