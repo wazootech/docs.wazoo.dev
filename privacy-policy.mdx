@@ -30,6 +30,9 @@ a child under 13 without verifiable parental consent, we will delete it.
 - Billing data if you subscribe to a paid plan. Stripe collects your payment
   details. We keep your Stripe customer and subscription identifiers and your
   plan, and we do not receive or store your card number.
+- If you connect your own Cloudflare account, its ID and name, the names and IDs
+  of what we create there, the address of our Worker, the connection's status,
+  and when it changed. An account name can contain your email address.
 - Standard web analytics data. The wazoo.dev website uses Google Analytics.
 
 ## How we use information
@@ -65,6 +68,46 @@ Wazoo is based in the United States. Account data and worlds are stored on
 Cloudflare databases in western North America. If you use Wazoo from another
 country, your information is transferred to and processed in the United States.
 See [Trust and security](/platform/trust) for more about how data is stored.
+Worlds in [your own Cloudflare account](#your-own-cloudflare-account) are stored
+there instead.
+
+## Your own Cloudflare account
+
+You can connect your own Cloudflare account. The facts, search text, vectors,
+and change records of worlds you create while it is connected are then stored in
+that account, under your agreement with Cloudflare, and Cloudflare chooses the
+location. We do not keep a copy in our databases. We still store the names,
+settings, access tokens, and usage counts of those worlds.
+
+Our servers still process this data. They read and write it in your account each
+time someone uses one of those worlds, and to delete a world's data 30 days
+after you delete the world.
+
+To connect, update, or repair the connection, you sign in to Cloudflare. You
+give us access to every Worker and every D1 database in the account you choose,
+and to its Vectorize indexes if you allow it. We use this access to find your
+account, to create our own database and search index, and to install, update, or
+remove our own Worker. We do not store the access token in our databases. We
+stop using it within 20 seconds and then ask Cloudflare to end it. If Cloudflare
+does not confirm that, the Console tells you where to end it. You can also end
+it yourself at any time in your Cloudflare profile.
+
+After the setup, our Worker in your account accepts requests signed with a key
+that we store encrypted. With this key, our servers can read and change
+everything in the connected database and search index. We erase the key from our
+database when a new one replaces it, and when you disconnect or delete your
+Wazoo account. Database backups can keep the encrypted key for up to 30 more
+days.
+
+We keep the other details of the connection after you disconnect, so that we
+recognize our database if you connect again. When you delete your Wazoo account,
+we delete them, except internal IDs, the connection's status, dates, and log
+entries about changes to the connection.
+
+Disconnecting or deleting your Wazoo account deletes nothing in your Cloudflare
+account. The database, the search index, and our Worker stay there with your
+data until you delete them in the Cloudflare dashboard. We can no longer reach
+them.
 
 ## Do Not Sell or Share
 
@@ -76,13 +119,16 @@ the future, we will update this policy and honor Global Privacy Control signals.
 ## Your choices
 
 You can export your account data and delete your account from Settings in the
-Console. Deleting your account removes your account information, cancels any
+Console. If you connected a Cloudflare account, the export includes its ID and
+name, the names of what we created there, and the connection's status and dates.
+Deleting your account removes your account information, cancels any
 subscription, and marks your worlds for deletion. After a 30-day grace period,
 we begin deleting the data in those worlds. Large worlds and backups take
-longer, so data can remain for 60 days or more. See
-[Trust and security](/platform/trust#deletion-and-export). Stripe keeps billing
-records, such as invoices and the customer record, as it is required to for tax
-and accounting purposes.
+longer, so data can remain for 60 days or more. The data of worlds in
+[your own Cloudflare account](#your-own-cloudflare-account) stays there until
+you delete it. See [Trust and security](/platform/trust#deletion-and-export).
+Stripe keeps billing records, such as invoices and the customer record, as it is
+required to for tax and accounting purposes.
 
 If you cannot use the Console, contact the team at
 [wazoo.dev/meet](https://wazoo.dev/meet). See the
