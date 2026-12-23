@@ -157,6 +157,9 @@ and its message names the limit. Settings names it too:
 Then click **Check again** in Settings. You don't need to sign in to Cloudflare
 again.
 
+When the vectors are used up, Wazoo can't name that limit. Look at Vectorize in
+the Cloudflare dashboard.
+
 <Warning>
 
 To confirm in the trial:
@@ -166,11 +169,31 @@ To confirm in the trial:
 - How much search by meaning you can use. It isn't in the table.
 - Whether Wazoo's Worker stays within 10 ms of CPU time per request, the limit
   of the free plan, also for large imports and exports.
-- That Settings and the API name each limit as described above, and whether you
-  can still read your worlds when only the rows written are used up.
-- What happens when the vectors are used up. Wazoo doesn't name that limit.
 
 </Warning>
+
+## How much one query can read
+
+One query of a world in your Cloudflare account can read about 40,000 short
+facts, or about 15,000 facts with 1 KB of text each. These are estimates from
+local measurements. This limit doesn't apply to worlds stored by Wazoo.
+
+Above it, the API returns `503` with the code `SERVICE_UNAVAILABLE` and says to
+ask for less. Repeating the same query doesn't help. Every fact that the query
+reads counts, not only the results, so `LIMIT`, `FILTER` and `COUNT` don't make
+it smaller. Do this instead:
+
+1. [Search](/worlds/search) for the thing you want to know about.
+1. Query with its ID as the subject or object. Wazoo then reads only the facts
+   about it.
+
+For example, this reads the facts about one thing:
+
+```sparql title="Read the facts about one thing"
+SELECT ?p ?o WHERE { <https://example.com/ethan> ?p ?o }
+```
+
+To read a whole world, [export](/console/export) it.
 
 ## If a write has no clear answer
 
@@ -229,17 +252,21 @@ and worlds stored by Wazoo are not affected.
 | Facts were changed or deleted in it directly | Those facts. Wazoo can't tell that they changed.                 | Restore the database, or import the facts again.                                       |
 | You deleted the Worker                       | Nothing.                                                         | Sign in to Cloudflare again from Settings.                                             |
 
-If you can't restore the database, click **Start empty** in Settings. If Wazoo
-asks you to connect Cloudflare again first, do that, then start empty within 15
-minutes. Starting empty gives up the lost worlds for good and uses a new
-database. Wazoo can't use the old database after that, even if you restore it.
-Wazoo never does this without asking you.
+If you can't restore the database, click **Start empty** in Settings. Starting
+empty gives up the lost worlds for good and uses an empty database. Wazoo can't
+use the old database after that, even if you restore it. Wazoo never does this
+without asking you.
+
+Wazoo may ask you to connect Cloudflare again first, to look for the old
+database once more. If the database was deleted, start empty within 15 minutes
+after that.
 
 Export worlds that you can't afford to lose.
 
 Settings says "Database lost" both when the database was deleted and when it was
 emptied. To tell which, look for the database ID from Settings in the Cloudflare
-dashboard. If it is still there, the database was emptied.
+dashboard. If it is still there, and you didn't just restore it, the database
+was emptied.
 
 ### Restore a deleted database
 
@@ -256,12 +283,29 @@ Cloudflare can restore a deleted database for 7 days after it was deleted.
 1. In Settings, click **Connect Cloudflare again** and choose that account. If
    you haven't done this since the deletion, **Check again** is enough.
 
-Wazoo finds the database by an ID inside it and uses it again, with its worlds.
-If Wazoo made a new, empty database in the meantime, Settings names it as
-unused. You can delete that one in Cloudflare.
+Wazoo then uses the database again, with its worlds. If Wazoo made a new, empty
+database in the meantime, Settings names it as unused once the connection works.
+You can delete that one in Cloudflare.
+
+If Settings says that the Worker doesn't answer, it shows the command too. Use
+it only if you deleted the database.
 
 This also works after you disconnect: restore the database with the ID from
 Settings, then click **Connect again** and choose the same account.
+
+### If only a copy is left
+
+Wazoo never uses a copy of its database, because a copy can be older. If the
+original is gone or empty and your account has a copy, connecting stops, changes
+nothing and names the copy.
+
+Restore the original, then connect Cloudflare again. If you can't, contact the
+team at [wazoo.dev/meet](https://wazoo.dev/meet) before you delete the copy. It
+may hold the only facts that are left.
+
+Connecting also stops if more than 10 other databases have names like the Wazoo
+database. Delete those that you don't need, but none that may hold your worlds.
+Then connect again.
 
 ### Go back to an earlier moment
 
@@ -305,8 +349,8 @@ world.
 
 <Warning>
   To confirm in the trial: how large a world you can move in one day on
-  Cloudflare's free plan, and that you can run the script again the next day to
-  continue.
+  Cloudflare's free plan, estimated from a small one, and that the script
+  continues when you run it again after a stop.
 </Warning>
 
 ## Next steps
