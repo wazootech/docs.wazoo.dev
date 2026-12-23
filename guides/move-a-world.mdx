@@ -1,0 +1,212 @@
+---
+title: "Move a world"
+description:
+  "Copy a world's facts, graphs, shapes, and vectors into a new world with an
+  export and an import."
+---
+
+To move a world, you export it and import the file into a new, empty world. The
+old world stays as it is until you delete it, so you can compare the two first.
+
+## What moves
+
+| Part                                                       | How it moves                                           |
+| :--------------------------------------------------------- | :----------------------------------------------------- |
+| Facts, with their datatypes, languages, and blank nodes    | In the file                                            |
+| Named graphs                                               | In the file                                            |
+| SHACL shapes                                               | In the file, as facts in the shapes graph              |
+| Vectors for semantic search                                | In the file, if you ask for them                       |
+| Inferred facts                                             | The new world infers them again                        |
+| Name, embedding model, search defaults, and other settings | You set them on the new world. The script does it.     |
+| Embedding provider keys                                    | They belong to the namespace. A new one needs its own. |
+| Tokens                                                     | Not moved. Create new ones.                            |
+| The world's ID                                             | Not moved. Update the clients that use the old one.    |
+| Provenance records and the history of changes              | Not moved. The new world records the import instead.   |
+| Usage counts                                               | Not moved. The new world starts at zero.               |
+
+Blank nodes keep their links but get new labels.
+
+Use N-Quads (`application/n-quads`) for the file. The JSON format drops
+datatypes, languages, and the difference between text and an address. JSON-LD
+can't be imported.
+
+## Decide whether to move vectors
+
+Semantic search needs a vector for each piece of text. You have two options:
+
+- Leave them out, which is the default, and reindex the new world. This calls
+  your embedding provider and costs what the first index cost.
+- Move them with `vectors=true`. The import makes no calls to the provider. The
+  new world must use the same embedding model, and its namespace needs an active
+  key for that model, because searches still embed the query.
+
+A vector takes about 8 KB in the file. In a test, a world at the 30 MB limit
+held 3,500 short facts with vectors. Its file was 29 MB and took 6 imports.
+Without the vectors, the same facts were a 0.3 MB file.
+
+## Prerequisites
+
+- A world token (`wzw_`) for the old world with `data:read`.
+- A new, empty world, and a world token for it with `data:read` and
+  `data:write`. See [Tokens](/console/tokens).
+- To move vectors, an old world whose `embeddingStatus` is `ready`, and an
+  embedding key in the new world's namespace. See
+  [Set up bring-your-own-key embeddings](/guides/byok-embeddings).
+- Node.js 24 or later.
+
+Stop writing to the old world while you move it. A fact written during the
+export can be missing from the file.
+
+## Move it with a script
+
+One import takes up to 10,000 facts and 5 MB, so a large world needs several.
+This script splits the file and copies the settings.
+
+```javascript title="move-world.mjs"
+const { OLD_WORLD, OLD_TOKEN, NEW_WORLD, NEW_TOKEN } = process.env;
+const vectors = process.argv.includes("--vectors");
+
+async function call(world, token, path, method = "GET", body = undefined) {
+  const res = await fetch(`https://data.wazoo.dev/worlds/${world}${path}`, {
+    method,
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: body && JSON.stringify(body),
+  });
+  const text = await res.text();
+  if (!res.ok) throw new Error(`${method} ${path}: ${res.status} ${text}`);
+  return text;
+}
+
+// Each item is a fact, followed by its vectors if the file has them.
+async function exportFacts(world, token, query = "") {
+  const format = "format=application%2Fn-quads&includeInferred=false";
+  const file = await call(world, token, `/export?${format}${query}`);
+  if (file.includes("\n!export incomplete")) throw new Error("Export again.");
+  return file.split(/^(?=[<_])/m).filter((fact) => fact.trim());
+}
+
+const old = JSON.parse(await call(OLD_WORLD, OLD_TOKEN, ""));
+const { displayName, embeddingModel, chunkSize, topK, minScore } = old;
+const settings = { displayName, chunkSize, topK, minScore };
+if (vectors) Object.assign(settings, { embeddingModel });
+// Shapes and inference wait until every fact is there.
+await call(NEW_WORLD, NEW_TOKEN, "", "PATCH", {
+  ...settings,
+  provenance: old.provenance,
+  inference: { enabled: false },
+  shacl: false,
+});
+
+const query = vectors ? "&vectors=true" : "";
+const facts = await exportFacts(OLD_WORLD, OLD_TOKEN, query);
+let part = [];
+let size = 0;
+async function send() {
+  await call(NEW_WORLD, NEW_TOKEN, "/import", "POST", {
+    contentType: "application/n-quads",
+    document: `move of ${OLD_WORLD}`,
+    data: part.join(""),
+    vectors,
+  });
+  console.log(`Imported ${part.length} facts`);
+  part = [];
+  size = 0;
+}
+for (const fact of facts) {
+  const bytes = Buffer.byteLength(JSON.stringify(fact));
+  if (part.length === 5_000 || (part.length && size + bytes > 5_000_000)) {
+    await send();
+  }
+  part.push(fact);
+  size += bytes;
+}
+if (part.length) await send();
+
+await call(NEW_WORLD, NEW_TOKEN, "", "PATCH", {
+  shacl: old.shacl,
+  ...(old.inference && { inference: old.inference }),
+});
+if (old.inference?.enabled) await call(NEW_WORLD, NEW_TOKEN, "/infer", "POST");
+
+const moved = await exportFacts(NEW_WORLD, NEW_TOKEN);
+console.log(`Old world: ${facts.length} facts. New world: ${moved.length}.`);
+```
+
+<Steps>
+  <Step title="Run the script">
+    Add `--vectors` to move the vectors too.
+
+    ```bash title="Move a world"
+    export OLD_WORLD="<old_world_id>" OLD_TOKEN="wzw_YOUR_OLD_TOKEN"
+    export NEW_WORLD="<new_world_id>" NEW_TOKEN="wzw_YOUR_NEW_TOKEN"
+    node move-world.mjs
+    ```
+
+    You can run it again after a failure. Facts that are already there are not
+    added twice.
+
+  </Step>
+  <Step title="Compare the worlds">
+    The last line shows how many facts each world has, without inferred ones.
+    The numbers are the same after a complete move.
+  </Step>
+  <Step title="Turn on semantic search">
+    Skip this step if you moved the vectors, or if the old world had no
+    embedding model. Otherwise, choose the model and reindex the new world, as in
+    [Set up bring-your-own-key embeddings](/guides/byok-embeddings).
+  </Step>
+  <Step title="Switch your clients">
+    Create tokens for the new world, and change the world ID in your clients.
+    Delete the old world when nothing uses it.
+  </Step>
+</Steps>
+
+## Do it by hand
+
+The script relies on four options:
+
+- `includeInferred=false` on the export leaves out inferred facts. An import
+  stores every fact in the file as one that you stated, so they would stay in
+  the new world even when they stop being true.
+- `document` on the import names the file that a request is a part of. A blank
+  node that appears in two parts stays one node if both parts name the same
+  document.
+- `vectors=true` on the export and `"vectors": true` on the import move the
+  vectors. If you split the file, keep each fact with the comment lines after
+  it.
+- `"shacl": false` on the new world stores facts without checking them. A part
+  can break a shape until the next part arrives. The new world doesn't check
+  what is already there when you turn it on again.
+
+## The vectors in the file
+
+The file is N-Quads, with the vectors in comment lines after the fact they
+belong to. Other RDF software reads the facts and skips the comments.
+
+```text title="A fact and its vector"
+<urn:gregory> <urn:bio> "Gregory leads support." .
+#wazoo-vector-1 openai/text-embedding-3-small 1536 <SHA-256 of the text> <vector>
+```
+
+The vector is base64 of 1536 little-endian 32-bit floating-point numbers. A long
+text is indexed in several chunks and has one line for each.
+
+## Troubleshooting
+
+| Symptom                                              | Cause and fix                                                                                                                                                       |
+| :--------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `400` with `reason` `VECTORS_UNUSABLE` on the export | Some text in the old world has no current vector. Reindex the old world, or export without vectors.                                                                 |
+| `400` with `reason` `VECTORS_UNUSABLE` on the import | The vectors are from another model or are damaged, or the new world already has text without vectors. Move the facts without vectors to an empty world and reindex. |
+| `409` with `EMBEDDING_CREDENTIAL_REQUIRED`           | The new world's namespace has no active key for the embedding model. Store one.                                                                                     |
+| `413` with `reason` `STORAGE_LIMIT_EXCEEDED`         | The new world, or your worlds together, would pass the storage limit. Vectors count toward it, so a world that is almost full without them can't take them.         |
+| `429` with `WRITE_BUDGET_EXCEEDED`                   | You used up your daily write budget. Run the script again after 00:00 UTC.                                                                                          |
+| The file ends with `!export incomplete`              | The export stopped early. Export again.                                                                                                                             |
+
+## Next steps
+
+- [Export](/console/export)
+- [Reindex](/console/reindex)
+- [Tokens](/console/tokens)
