@@ -137,13 +137,27 @@ console.log(`Old world: ${facts.length} facts. New world: ${moved.length}.`);
 
 <Steps>
   <Step title="Run the script">
-    Add `--vectors` to move the vectors too.
+    Use bash or zsh. On Windows, use Git Bash.
+
+    Enter the two tokens first. They are not shown, and they stay out of your
+    shell history.
+
+    ```bash title="Enter the tokens"
+    {
+      printf "Old world token: "; read -rs OLD_TOKEN; echo
+      printf "New world token: "; read -rs NEW_TOKEN; echo
+      export OLD_TOKEN NEW_TOKEN
+    }
+    ```
+
+    Then run the script. Add `--vectors` to move the vectors too.
 
     ```bash title="Move a world"
-    export OLD_WORLD="<old_world_id>" OLD_TOKEN="wzw_YOUR_OLD_TOKEN"
-    export NEW_WORLD="<new_world_id>" NEW_TOKEN="wzw_YOUR_NEW_TOKEN"
+    export OLD_WORLD="<old_world_id>" NEW_WORLD="<new_world_id>"
     node move-world.mjs
     ```
+
+    When you are done, run `unset OLD_TOKEN NEW_TOKEN`.
 
     You can run it again after a failure. Facts that are already there are not
     added twice.
