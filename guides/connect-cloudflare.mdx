@@ -126,6 +126,22 @@ worlds. One import still takes up to 10,000 facts and 5 MB.
 
 The daily limits start again at 00:00 UTC. A paid Cloudflare plan raises them.
 
+How much you write matters more than how often you ask. These are estimates of
+what a free account can do in a day if it does only that:
+
+| Use                                       | About           | What runs out |
+| :---------------------------------------- | :-------------- | :------------ |
+| Import texts, 100 or more at a time       | 8,000 facts     | Rows written  |
+| Add facts one by one                      | 6,500 facts     | Rows written  |
+| Import links between things               | 11,000 facts    | Rows written  |
+| Queries about one thing                   | 100,000         | Requests      |
+| Queries over a whole world of 1,200 facts | 1,300           | Rows read     |
+| Keyword searches                          | 2,000 to 29,000 | Rows read     |
+| Exports of 1,200 facts                    | 500             | Rows read     |
+
+A keyword search reads more rows when many texts match, also in your other
+worlds in the same database.
+
 When the daily Worker requests are used up, your worlds can't be read or changed
 until then. Settings says that your plan's limit for today is used up. The API
 returns `503` with the code `SERVICE_UNAVAILABLE`. Your facts stay in the
@@ -135,8 +151,9 @@ database.
 
 To confirm in the trial:
 
-- How many facts you can import a day. Each fact writes several rows.
-- How many requests a search, a query and an import use.
+- The estimates in the table. They were counted on a local copy, not on a real
+  account.
+- How much search by meaning you can use. It isn't in the table.
 - Whether Wazoo's Worker stays within 10 ms of CPU time per request, the limit
   of the free plan, also for large imports and exports.
 - That Settings and the API show the text above when the daily requests are used
