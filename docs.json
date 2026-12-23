@@ -69,7 +69,7 @@
     "groups": [
       {
         "group": "Welcome",
-        "pages": ["introduction", "projects", "manifesto", "glossary"]
+        "pages": ["introduction", "projects", "glossary"]
       },
       {
         "group": "Platform",
@@ -91,7 +91,6 @@
           "projects/wiki",
           "projects/linked-markdown",
           "projects/memsdk",
-          "projects/workspace",
           "projects/wazoobench"
         ]
       },
@@ -286,10 +285,6 @@
           {
             "label": "MemSDK",
             "href": "/projects/memsdk"
-          },
-          {
-            "label": "Workspace",
-            "href": "/projects/workspace"
           }
         ]
       },
@@ -406,8 +401,16 @@
       "destination": "/introduction"
     },
     {
+      "source": "/manifesto",
+      "destination": "/introduction"
+    },
+    {
+      "source": "/projects/workspace",
+      "destination": "/projects"
+    },
+    {
       "source": "/workspace",
-      "destination": "/projects/workspace"
+      "destination": "/projects"
     },
     {
       "source": "/wiki/:slug*",
@@ -435,7 +438,7 @@
     },
     {
       "source": "/skills/wspace",
-      "destination": "/projects/workspace"
+      "destination": "/projects"
     },
     {
       "source": "/projects/wiki/templates",

@@ -22,7 +22,7 @@ worktree workflows.
 - The `wiki` CLI, installed per the
   [Wiki install guide](/projects/wiki#install).
 - The `wspace` CLI, installed per the
-  [Workspace install guide](/projects/workspace#installation).
+  [wspace install guide](https://github.com/wazootech/workspace-cli#install).
 - A repository for each sub-wiki, and one repository for the umbrella wiki.
 
 ## Reasons to split
@@ -61,7 +61,7 @@ workspace-root/
   <Step title="Declare the repositories in the manifest">
 
     List the umbrella and each sub-wiki repository in `workspace.json`,
-    following the [manifest schema](/projects/workspace#manifest-schema):
+    following the [manifest schema](https://github.com/wazootech/workspace-cli/blob/main/schema/manifest.schema.json):
 
     ```json
     {
@@ -100,7 +100,8 @@ workspace-root/
     wspace update
     ```
 
-    See [Workspace](/projects/workspace) for the full command reference.
+    See [Commands](https://github.com/wazootech/workspace-cli#commands)
+    for the full command reference.
 
   </Step>
   <Step title="Compose the sub-wikis in wiki.yml">
@@ -301,8 +302,8 @@ wiki graph list
 ## Next steps
 
 - [Wiki](/projects/wiki): validate, query, and publish semantic Markdown wikis
-- [Workspace](/projects/workspace): manage multi-repository workspaces with
-  `wspace`
+- [wspace](https://github.com/wazootech/workspace-cli): manage multi-repository
+  workspaces
 - [External data sources (`sources:`)](https://wiki.wazoo.dev/Wiki_Configuration/#external-data-sources-sources):
   the composition reference
 - [Recursive Semantic Datasets](https://wiki.wazoo.dev/Recursive_Semantic_Datasets/):
