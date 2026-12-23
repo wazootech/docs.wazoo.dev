@@ -58,9 +58,10 @@ is in that account.
 | :---------------- | :---------------------------------------------------- | :------------------------------------- |
 | A D1 database     | The facts and the keyword search index of your worlds | `wazoo-` and random letters and digits |
 | A Worker          | Passes data between Wazoo and the database            | `wazoo-` and random letters and digits |
-| A Vectorize index | Search by meaning, if you allow it                    | The same as the database               |
+| A Vectorize index | Search by meaning, if you allow it                    | `wazoo-` and random letters and digits |
 
-All worlds share the one database. Settings shows the exact names.
+All worlds share the one database. Settings shows the exact names and the ID of
+the database.
 
 Wazoo still stores your account, your tokens, and the names and settings of your
 worlds. Your facts pass through Wazoo when you use them.
@@ -142,10 +143,19 @@ what a free account can do in a day if it does only that:
 A keyword search reads more rows when many texts match, also in your other
 worlds in the same database.
 
-When the daily Worker requests are used up, your worlds can't be read or changed
-until then. Settings says that your plan's limit for today is used up. The API
-returns `503` with the code `SERVICE_UNAVAILABLE`. Your facts stay in the
-database.
+When a limit is reached, your facts stay in the database, but requests to your
+worlds can fail. The API then returns `503` with the code `SERVICE_UNAVAILABLE`,
+and its message names the limit. Settings names it too:
+
+| What is used up            | What to do                                                                                                 |
+| :------------------------- | :--------------------------------------------------------------------------------------------------------- |
+| Requests of the day        | Wait until 00:00 UTC, or move to a paid Cloudflare plan.                                                   |
+| Rows read or written today | Wait until 00:00 UTC, or move to a paid Cloudflare plan.                                                   |
+| Size of the Wazoo database | Delete facts, or move to a paid plan. A deleted world frees its space only after 30 days.                  |
+| D1 storage of the account  | Delete other databases that you don't need, or move to a paid plan. Don't delete the one with your worlds. |
+
+Then click **Check again** in Settings. You don't need to sign in to Cloudflare
+again.
 
 <Warning>
 
@@ -156,10 +166,9 @@ To confirm in the trial:
 - How much search by meaning you can use. It isn't in the table.
 - Whether Wazoo's Worker stays within 10 ms of CPU time per request, the limit
   of the free plan, also for large imports and exports.
-- That Settings and the API show the text above when the daily requests are used
-  up.
-- What Settings and the API show when the rows of the day, the 500 MB, or the
-  vectors are used up.
+- That Settings and the API name each limit as described above, and whether you
+  can still read your worlds when only the rows written are used up.
+- What happens when the vectors are used up. Wazoo doesn't name that limit.
 
 </Warning>
 
@@ -197,8 +206,8 @@ side, delete it.
 1. [Export](/console/export) the worlds you want to keep.
 1. Delete the worlds in the Console.
 1. Disconnect. The dialog lists what is left in Cloudflare. Note the names.
-1. In the Cloudflare dashboard, delete the Worker, the D1 database and the
-   Vectorize index with those names.
+1. In the Cloudflare dashboard, delete everything with those names: Workers, D1
+   databases and the Vectorize index.
 
 Until you delete them, they can still cost you money. Deleting your Wazoo
 account also leaves them there, and the last dialog lists them.
@@ -220,56 +229,60 @@ and worlds stored by Wazoo are not affected.
 | Facts were changed or deleted in it directly | Those facts. Wazoo can't tell that they changed.                 | Restore the database, or import the facts again.                                       |
 | You deleted the Worker                       | Nothing.                                                         | Sign in to Cloudflare again from Settings.                                             |
 
-If you can't restore the facts, click **Start empty** in Settings. It gives up
-the lost worlds for good and uses a new database. Wazoo can't use the old
-database after that, even if you restore it. Wazoo never does this without
-asking you.
+If you can't restore the database, click **Start empty** in Settings. If Wazoo
+asks you to connect Cloudflare again first, do that, then start empty within 15
+minutes. Starting empty gives up the lost worlds for good and uses a new
+database. Wazoo can't use the old database after that, even if you restore it.
+Wazoo never does this without asking you.
 
 Export worlds that you can't afford to lose.
 
+Settings says "Database lost" both when the database was deleted and when it was
+emptied. To tell which, look for the database ID from Settings in the Cloudflare
+dashboard. If it is still there, the database was emptied.
+
 ### Restore a deleted database
 
-Cloudflare can restore a deleted database for 7 days after it was deleted. You
-need the database's ID, so note it in the Cloudflare dashboard when you connect.
+Cloudflare can restore a deleted database for 7 days after it was deleted.
 
-1. Restore the database, with the newest version of Cloudflare's `cf` command:
+1. In Settings, copy the command under "To restore a deleted database". It has
+   the ID of your database in it:
 
    ```bash title="Restore a deleted database"
    npx cf@latest d1 undelete <database_id>
    ```
 
-1. If you haven't signed in to Cloudflare through Wazoo since the deletion, open
-   Settings and click **Check again**.
-1. If you have, connect Cloudflare again.
+1. Run it in your terminal, signed in to the same Cloudflare account.
+1. In Settings, click **Connect Cloudflare again** and choose that account. If
+   you haven't done this since the deletion, **Check again** is enough.
 
-If Cloudflare refuses because the name is already used, you signed in after the
-deletion and Wazoo made a new, empty database with that name. Check that its ID
-is not the one you want to restore. Then delete the new one, restore the old
-one, and connect Cloudflare again.
+Wazoo finds the database by an ID inside it and uses it again, with its worlds.
+If Wazoo made a new, empty database in the meantime, Settings names it as
+unused. You can delete that one in Cloudflare.
 
-Never delete the database if it was only emptied. Then there is just one, and
-you need it to go back in time.
+This also works after you disconnect: restore the database with the ID from
+Settings, then click **Connect again** and choose the same account.
 
 ### Go back to an earlier moment
 
 D1 [Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/)
-takes a database back to any moment of the last 7 days on Cloudflare's free
-plan, or 30 days on the paid plan. It replaces the whole database, so all your
-worlds go back together.
+takes a database that still exists back to any moment of the last 7 days on
+Cloudflare's free plan, or 30 days on the paid plan. It replaces the whole
+database, so all your worlds go back together.
 
 ```bash title="Go back to an earlier moment"
 npx wrangler d1 time-travel restore <database_name> --timestamp=<unix_timestamp>
 ```
 
-Then open Settings again. After you restore a deleted database, Time Travel
-can't go back to a moment before that.
+Then click **Check again** in Settings. Don't delete an emptied database: after
+you restore a deleted one, Time Travel can't go back to a moment before that.
 
 <Warning>
 
 To confirm in the trial:
 
-- That a deleted database can be restored, in each case above, and where to find
-  its ID after the deletion.
+- That a deleted database can be restored in each case above, and that it keeps
+  its ID.
 - What Settings shows right after you delete the database or the Worker, before
   you sign in again.
 - That a database that went back in time works again without a new sign-in.
