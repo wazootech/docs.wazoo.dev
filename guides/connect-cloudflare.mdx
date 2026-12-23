@@ -211,38 +211,68 @@ database after 30 days. Until then, you can restore the world.
 Only facts in the database are at risk. Your Wazoo account, tokens, world names
 and worlds stored by Wazoo are not affected.
 
-| What happened                                | What is lost                                          | What to do                                                                                             |
-| :------------------------------------------- | :---------------------------------------------------- | :----------------------------------------------------------------------------------------------------- |
-| You deleted the database                     | All facts in it. Wazoo has no copy.                   | Sign in to Cloudflare again from Settings. When the card says Database deleted, click **Start empty**. |
-| Its tables were removed                      | Nothing yet, if you restore it in time.               | Restore the database, then open Settings again. Or click **Start empty**.                              |
-| You restored it to an earlier moment         | Every change since then. Newer worlds are empty.      | Import what is missing. [Reindex](/console/reindex) worlds that use search by meaning.                 |
-| Something was added to it or changed         | Nothing. Wazoo stops using it, to protect your facts. | Remove what Settings lists, or restore the database. Then click **Check again**.                       |
-| Facts were changed or deleted in it directly | Those facts. Wazoo can't tell that they changed.      | Restore the database, or import the facts again.                                                       |
-| You deleted the Worker                       | Nothing.                                              | Sign in to Cloudflare again from Settings.                                                             |
+| What happened                                | What is lost                                                     | What to do                                                                             |
+| :------------------------------------------- | :--------------------------------------------------------------- | :------------------------------------------------------------------------------------- |
+| You deleted the database                     | Nothing yet, if you restore it within 7 days. Wazoo has no copy. | [Restore the deleted database](#restore-a-deleted-database).                           |
+| It was emptied, not deleted                  | Nothing yet, if you go back in time.                             | [Go back to an earlier moment](#go-back-to-an-earlier-moment).                         |
+| You restored it to an earlier moment         | Every change since then. Newer worlds are empty.                 | Import what is missing. [Reindex](/console/reindex) worlds that use search by meaning. |
+| Something was added to it or changed         | Nothing. Wazoo stops using it, to protect your facts.            | Remove what Settings lists, or restore the database. Then click **Check again**.       |
+| Facts were changed or deleted in it directly | Those facts. Wazoo can't tell that they changed.                 | Restore the database, or import the facts again.                                       |
+| You deleted the Worker                       | Nothing.                                                         | Sign in to Cloudflare again from Settings.                                             |
 
-**Start empty** removes the lost worlds from your account for good and uses a
-new database. Wazoo never does this without asking you.
+If you can't restore the facts, click **Start empty** in Settings. It gives up
+the lost worlds for good and uses a new database. Wazoo can't use the old
+database after that, even if you restore it. Wazoo never does this without
+asking you.
+
+Export worlds that you can't afford to lose.
+
+### Restore a deleted database
+
+Cloudflare can restore a deleted database for 7 days after it was deleted. You
+need the database's ID, so note it in the Cloudflare dashboard when you connect.
+
+1. Restore the database, with the newest version of Cloudflare's `cf` command:
+
+   ```bash title="Restore a deleted database"
+   npx cf@latest d1 undelete <database_id>
+   ```
+
+1. If you haven't signed in to Cloudflare through Wazoo since the deletion, open
+   Settings and click **Check again**.
+1. If you have, connect Cloudflare again.
+
+If Cloudflare refuses because the name is already used, you signed in after the
+deletion and Wazoo made a new, empty database with that name. Check that its ID
+is not the one you want to restore. Then delete the new one, restore the old
+one, and connect Cloudflare again.
+
+Never delete the database if it was only emptied. Then there is just one, and
+you need it to go back in time.
+
+### Go back to an earlier moment
 
 D1 [Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/)
-restores a database to any moment of the last 7 days on Cloudflare's free plan,
-or 30 days on the paid plan. It replaces the whole database, so all your worlds
-go back together.
+takes a database back to any moment of the last 7 days on Cloudflare's free
+plan, or 30 days on the paid plan. It replaces the whole database, so all your
+worlds go back together.
 
-```bash title="Restore the database"
+```bash title="Go back to an earlier moment"
 npx wrangler d1 time-travel restore <database_name> --timestamp=<unix_timestamp>
 ```
 
-Don't count on Time Travel after deleting the database itself. Export worlds
-that you can't afford to lose.
+Then open Settings again. After you restore a deleted database, Time Travel
+can't go back to a moment before that.
 
 <Warning>
 
 To confirm in the trial:
 
+- That a deleted database can be restored, in each case above, and where to find
+  its ID after the deletion.
 - What Settings shows right after you delete the database or the Worker, before
   you sign in again.
-- That a database restored with Time Travel works again without a new sign-in.
-- Whether Cloudflare can bring back a deleted database.
+- That a database that went back in time works again without a new sign-in.
 
 </Warning>
 
