@@ -28,7 +28,7 @@ and paid plans are not available yet.
 Your Worlds share one daily write limit. It counts the database rows that writes
 produce, including index rows, so it measures stored data and not requests:
 
-- Each stored quad uses about 9 rows.
+- Each stored quad uses about 13 rows.
 - A world with inference enabled stores the inferred quads too, so one asserted
   quad can use many more rows.
 - SPARQL updates, imports, and the inference back-fill are refused once you
@@ -45,7 +45,7 @@ Wazoo does not yet record import bytes or query duration per account.
 
 ### Storage
 
-Storage counts your facts and their search index. 30 MB is about 14,000 short
+Storage counts your facts and their search index. 30 MB is about 11,600 short
 facts.
 
 A deleted World still uses storage for 30 days, because you can restore it
