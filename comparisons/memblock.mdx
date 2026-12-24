@@ -1,36 +1,33 @@
 ---
 title: "Memblock"
 description:
-  "Worlds vs Memblock: deterministic RDF graph context vs block-based agent
-  memory."
+  "Worlds vs Memblock: deterministic RDF graph context vs typed memory blocks in
+  a local library."
 hidden: true
 ---
 
 ## At a glance
 
-|              | Worlds                                                 | [Memblock](https://www.memblock.xyz/)             |
-| :----------- | :----------------------------------------------------- | :------------------------------------------------ |
-| Data model   | RDF triples in named graphs                            | Block-based memory structures & key-value records |
-| Memory model | Curated graph facts with explicit relations            | Managed memory blocks for LLM agent state         |
-| Retrieval    | Hybrid: vector, full-text, RDF filters                 | Block lookup & similarity search                  |
-| Provenance   | Recorded as data in named graphs, queryable via SPARQL | Session/block-level tracking                      |
-| Deployment   | Edge-ready adapters or hosted cloud                    | Managed API / SDK                                 |
+|              | Worlds                                                 | [Memblock](https://www.memblock.xyz/)     |
+| :----------- | :----------------------------------------------------- | :---------------------------------------- |
+| Data model   | RDF triples in named graphs                            | Typed memory blocks & a knowledge graph   |
+| Memory model | Curated graph facts with explicit relations            | Blocks extracted and scored, with decay   |
+| Retrieval    | SPARQL, full-text; vectors with your key               | Full-text, vector, & multi-hop graph walk |
+| Provenance   | Recorded as data in named graphs, queryable via SPARQL | Audit trail, per its site                 |
+| Deployment   | Edge-ready adapters or hosted cloud                    | Python library on SQLite or PostgreSQL    |
 
 ## The philosophical difference
 
-[Memblock](https://www.memblock.xyz/) provides block-structured memory
-management for LLM applications and agents. It organizes short-term and
-long-term agent state into modular memory blocks and helps agents retain
-conversation context and structured user variables across sessions.
+[Memblock](https://www.memblock.xyz/) is an open source, local-first Python
+library for agent memory. It extracts typed blocks, such as preferences, facts,
+and events, from conversations, and connects them in a built-in knowledge graph.
 
-Worlds treats agent memory as a curated, verifiable knowledge graph. Rather than
-storing memory as semi-structured blocks or key-value snippets, Worlds enforces
-RDF triples where every fact has explicit subjects, predicates, objects, and
-provenance.
+Worlds treats agent memory as a curated, verifiable knowledge graph. You write
+RDF triples with explicit subjects, predicates, and objects, and record their
+sources as data.
 
-Where Memblock optimizes for flexible agent scratchpads and block-level memory
-state, Worlds optimizes for strict fact precision, deterministic graph querying
-(SPARQL), and auditability.
+Memblock decides what to keep from a conversation and lets weak memories decay.
+Worlds keeps what you assert until you remove it.
 
 ## When Worlds fits
 
@@ -38,15 +35,13 @@ state, Worlds optimizes for strict fact precision, deterministic graph querying
   [graph queries](/worlds/query) (SPARQL).
 - Your memory demands strict fact verification and conflict resolution at the
   data layer.
-- You are building edge-native or self-hosted applications that require zero
-  cloud API dependencies.
+- You are building on Cloudflare D1, or want a hosted service.
 
 ## When Worlds does not fit
 
-- You want simple key-value or block-based state storage for agent conversations
-  without defining graph schemas or RDF relationships.
-- You are looking for a quick managed memory API for agent session state without
-  requiring graph filters or multi-hop relationship traversal.
+- You want memory extracted from conversations without choosing an RDF
+  vocabulary.
+- You want a Python library that runs on your machine with no service.
 
 ## Coexistence
 

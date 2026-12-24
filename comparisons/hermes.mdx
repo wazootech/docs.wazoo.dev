@@ -12,9 +12,9 @@ hidden: true
 | :----------- | :----------------------------------------------------- | :--------------------------------------------------------------------------------------- |
 | Data model   | RDF triples in named graphs                            | Four-tier memory (Markdown files, SQLite FTS5, Procedural Skills)                        |
 | Memory tiers | Curated RDF knowledge graph                            | Prompt memory (`MEMORY.md`), Session archive (`state.db`), Procedural skills (`skills/`) |
-| Retrieval    | Hybrid: vector, full-text, RDF filters                 | FTS5 full-text search (`session_search`) & system prompt injection                       |
+| Retrieval    | SPARQL, full-text; vectors with your key               | FTS5 full-text search (`session_search`) & system prompt injection                       |
 | Provenance   | Recorded as data in named graphs, queryable via SPARQL | Session/file-level tracking                                                              |
-| Deployment   | Hosted, Cloudflare D1, or embedded SQLite              | Local CLI framework / agent runtime                                                      |
+| Deployment   | Hosted, Cloudflare D1, or embedded SQLite              | Agent runtime: CLI, desktop, mobile, or server                                           |
 
 ## The philosophical difference
 
@@ -31,13 +31,13 @@ stack:
 4. Pluggable Memory Providers: hooks to external memory stores (e.g. Mem0,
    Supermemory).
 
-Hermes optimizes for agent self-curation and episodic session history within a
-local agent CLI runtime.
+Hermes optimizes for agent self-curation and episodic session history within an
+agent runtime that you run.
 
 Worlds approaches context from an open-standard, graph-first stance. Rather than
 relying on flat markdown files or SQLite FTS search alone, Worlds enforces RDF
-triples where every fact has explicit relationships, temporal validity, and
-deterministic SPARQL queryability.
+triples where every fact has explicit relationships and can be queried with
+SPARQL.
 
 Where Hermes is an agent runtime managing its own prompt files and SQLite
 session database, Worlds is a dedicated context engine that Hermes agents (or
@@ -54,14 +54,15 @@ any other agent runtime) can query as a verifiable memory provider.
 
 ## When Worlds does not fit
 
-- You want an all-in-one local agent CLI framework that manages prompt context
-  files (`MEMORY.md`) and session history out of the box.
+- You want an all-in-one agent framework that manages prompt context files
+  (`MEMORY.md`) and session history out of the box.
 - You prefer simple FTS5 text search over episodic agent conversations without
   establishing a formal knowledge graph vocabulary.
 
 ## Coexistence
 
 Hermes agents support pluggable memory provider plugins. Hermes can use its
-internal `MEMORY.md` for local prompt conventions while connecting Worlds as an
-external memory provider tool to query authoritative RDF facts via SPARQL during
-complex multi-step reasoning.
+internal `MEMORY.md` for local prompt conventions while connecting Worlds
+through the
+[Wazoo memory provider plugin](https://github.com/wazootech/wazoo-hermes) to
+query authoritative RDF facts via SPARQL during complex multi-step reasoning.

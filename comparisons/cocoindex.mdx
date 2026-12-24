@@ -1,8 +1,7 @@
 ---
 title: "CocoIndex"
 description:
-  "Worlds vs CocoIndex: RDF knowledge graph vs incremental vector sidecar
-  indexing."
+  "Worlds vs CocoIndex: RDF knowledge graph vs incremental data pipelines."
 hidden: true
 ---
 
@@ -10,23 +9,23 @@ hidden: true
 
 |                  | Worlds                                           | [CocoIndex](https://github.com/cocoindex-io/cocoindex) |
 | :--------------- | :----------------------------------------------- | :----------------------------------------------------- |
-| Primary role     | RDF knowledge graph & SPARQL context engine      | Incremental ETL indexer & vector memory sidecar        |
-| Data model       | RDF triples in named graphs                      | Relational vector chunks (pgvector / PGlite)           |
-| Retrieval        | SPARQL graph queries, full-text, & vector fusion | Vector similarity & chunk retrieval                    |
+| Primary role     | RDF knowledge graph & SPARQL context engine      | Incremental data pipelines for agent context           |
+| Data model       | RDF triples in named graphs                      | Tables, vectors, or graphs in the target you pick      |
+| Retrieval        | SPARQL, full-text, & vectors (with your own key) | The target store's own search                          |
 | Incremental flow | RDF patches (additions and deletions)            | Memoized pipeline functions (`@coco.fn(memo=True)`)    |
-| Deployment       | Hosted, Cloudflare D1, or embedded SQLite        | Python runtime + Postgres (Docker or PGlite)           |
+| Deployment       | Hosted, Cloudflare D1, or embedded SQLite        | Python library + your target store                     |
 
 ## Overlap and shared capabilities
 
 Both Worlds and [CocoIndex](https://github.com/cocoindex-io/cocoindex) address
-the need for structured, indexable context over Markdown documents. Both systems
-parse section headings, chunk content for search, and maintain fast retrieval
-pipelines so AI agents retrieve context that is relevant and verifiable.
+the need for structured, indexable context over Markdown documents. Both keep
+derived search data in step with changing sources.
 
 The difference is in which layer of the stack they manage:
 
-- CocoIndex is an incremental ETL sidecar pipeline. It continuously watches
-  source files and updates derived pgvector or WASM PGlite vector indexes.
+- CocoIndex is an incremental pipeline engine. It watches sources such as files,
+  databases, and message queues, and updates targets such as Postgres, LanceDB,
+  Qdrant, or Neo4j.
 - Worlds is an authoritative RDF fact engine. It manages canonical triple
   assertions and SPARQL graph filters.
 
@@ -45,15 +44,15 @@ provides the authoritative SPARQL-driven [knowledge graph](/worlds/index).
 
 - You want an incremental background pipeline that updates vector embeddings as
   Markdown files change.
-- You need zero-Docker local vector sidecars via WASM PGlite.
+- You want to write to a store you already run, such as Postgres or Neo4j.
 - You are transforming raw document corpora into derived chunk indexes for LLM
   RAG pipelines.
 
 ## Coexistence and integration
 
-CocoIndex and Wazoo tooling work together out of the box. You can use CocoIndex
-directly alongside the [Wiki toolchain](/projects/wiki), where Wiki CLI manages
-markdown source checking and CocoIndex builds derived sidecar vector indexes.
+You can use CocoIndex alongside the [Wiki toolchain](/projects/wiki), where Wiki
+CLI manages markdown source checking and CocoIndex builds derived sidecar vector
+indexes.
 
 As projects and team memory scale, we recommend integrating
 [Worlds](/projects/worlds) as the central context engine, letting CocoIndex
