@@ -3,7 +3,6 @@ title: "Triplestores (Fuseki, GraphDB, Blazegraph, Oxigraph)"
 description:
   "Worlds vs Traditional RDF Triplestores: context engine vs enterprise SPARQL
   engines."
-hidden: true
 ---
 
 ## At a glance
@@ -38,12 +37,25 @@ The difference lies in target architecture:
   [bring your own embedding key](/guides/byok-embeddings); then it fuses vector
   and full-text results using Reciprocal Rank Fusion (RRF).
 
+## Running your own triplestore
+
+If you run a triplestore yourself, you also run everything around it:
+provisioning, backups, security, scaling, rate limits, and observability. You
+build the ingestion pipeline and any vector index.
+
+Hosted Worlds serves import, export, [search](/worlds/search), and SPARQL behind
+scoped tokens. Embedded adapters give you the same graph locally.
+
+You can use both. Export a world to N-Triples and load it into your triplestore,
+or import data from an existing store into a world.
+
 ## When Worlds fits
 
 - You need SPARQL graph queries and search in one service for AI agents, with
   vector search once you bring your own embedding key.
 - You want lightweight, edge-ready storage adapters (SQLite, Cloudflare D1)
   without managing a database server.
+- You want a hosted, multi-tenant service with scoped tokens.
 
 ## When Traditional Triplestores fit
 
@@ -52,3 +64,6 @@ The difference lies in target architecture:
 - You need a standard, standalone SPARQL endpoint for legacy Semantic Web
   toolchains.
 - You are running dedicated graph database clusters (e.g. GraphDB Enterprise).
+- You need deep control over a triplestore's internals or extensions.
+- You already run graph infrastructure with mature backup and security
+  practices.
