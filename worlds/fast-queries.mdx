@@ -11,9 +11,9 @@ shows how to read fewer. If SPARQL is new to you, start with
 
 One rule explains most of it: Worlds reads each triple pattern on its own, using
 only the constants written in that pattern, and joins the results afterwards. A
-variable reads everything, even if another pattern, `VALUES` or `BIND` gives it
-one value. To judge a query, look at each pattern alone and ask how many facts
-match it.
+variable does not narrow a pattern, even if another pattern, `VALUES` or `BIND`
+gives it one value. To judge a query, look at each pattern alone and ask how
+many facts match it.
 
 ## What common patterns cost
 
@@ -106,15 +106,16 @@ SELECT ?name WHERE {
 SELECT ?name WHERE { ex:task-7 ex:assignee/schema:name ?name }
 ```
 
-A path that starts from a constant follows only its links. But each step from
-each item is its own request, so many links take long:
+A path that starts from a constant follows only its links, so it reads fewer
+rows. But each step from each item is its own request, so many links take long:
 
-| Names of all tasks in one milestone | Path                | Separate patterns  |
-| :---------------------------------- | :------------------ | :----------------- |
-| 30 tasks                            | 31 requests, 0.12 s | 4 requests, 0.05 s |
-| 900 tasks                           | 901 requests, 4.0 s | 4 requests, 0.08 s |
+| Names of all tasks in one milestone | Path                            | Separate patterns              |
+| :---------------------------------- | :------------------------------ | :----------------------------- |
+| 10 tasks                            | 31 rows, 11 requests, 0.04 s    | 2,012 rows, 4 requests, 0.07 s |
+| 30 tasks                            | 91 rows, 31 requests, 0.12 s    | 2,032 rows, 4 requests, 0.05 s |
+| 900 tasks                           | 2,701 rows, 901 requests, 4.0 s | 2,902 rows, 4 requests, 0.08 s |
 
-Use a path from one item with up to a few dozen links. Otherwise write separate
+Use a path from one item with up to about 10 links. Otherwise write separate
 patterns.
 
 A path with a variable at both ends starts from every item in the world, even if
@@ -210,9 +211,9 @@ WHERE { OPTIONAL { GRAPH ex:notes { ex:task-7 ex:note ?old } } }
 
 ### Avoid two values
 
-Two updates of the same fact at the same time can both succeed and leave two
-values. Send them one after another. If several clients write, add a
-[SHACL shape](/worlds/update#rdf-patches) that allows one value:
+Two updates of the same fact at the same time, from the recipes above, can both
+succeed and leave two values. Send them one after another. If several clients
+write, add a [SHACL shape](/worlds/update#rdf-patches) that allows one value:
 
 ```sparql title="Allow one status for each task"
 INSERT DATA {
@@ -227,8 +228,10 @@ INSERT DATA {
 ```
 
 The world then refuses the later update with a 422 and stores nothing from it.
-Send it again to replace the new value. The shape covers items with the type
-`ex:Task`.
+The response says `retryable: false`, but you can send the update again to
+replace the new value. The shape covers items with the type `ex:Task`. It does
+not repair or protect an item that already has two values, so replace the value
+of those items once.
 
 ## Limits
 
@@ -254,7 +257,7 @@ Each triple pattern is read on its own, using only the constants written in it. 
 - Give each pattern a constant subject or object when you can. If the subject is a variable, name the predicate.
 - Unknown IRI? Use wazoo_search_worlds first. Unknown predicates? Read one item: SELECT ?p ?o WHERE { <item> ?p ?o }.
 - Write known values in the pattern, not in FILTER, VALUES or BIND. For up to about 10 known subjects, use one UNION branch each. Keep FILTER for numbers and dates.
-- Use a path only from a constant with up to a few dozen links: <task> ex:assignee/schema:name ?name. Otherwise write one pattern for each step.
+- Use a path only from a constant with up to about 10 links: <task> ex:assignee/schema:name ?name. Otherwise write one pattern for each step.
 - Do not send a path with a variable at both ends. It starts at every item in the world and can time out, also with + or *. In place of ?a ex:reportsTo+ ?b, send ?a ex:reportsTo ?b and follow the links yourself.
 - For missing facts, use NOT EXISTS. Keep patterns that belong together in one NOT EXISTS.
 - Only the default graph is searched unless you write GRAPH <name>. GRAPH ?g reads the whole world: use it once, to find the graph.
