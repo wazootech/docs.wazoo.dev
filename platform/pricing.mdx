@@ -28,7 +28,8 @@ and paid plans are not available yet.
 Your Worlds share one daily write limit. It counts the database rows that writes
 produce, including index rows, so it measures stored data and not requests:
 
-- Each stored quad uses about 13 rows.
+- Each stored quad uses about 13 rows, or about 18 if its value is text. Long
+  text uses more.
 - A world with inference enabled stores the inferred quads too, so one asserted
   quad can use many more rows.
 - SPARQL updates, imports, and the inference back-fill are refused once you
