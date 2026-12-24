@@ -35,6 +35,12 @@ checked against SHACL shapes, and `act_on_fact` is refused when the fact's
 source is not verified. The runtime shows you each action and its arguments
 before it runs one.
 
+Facts use the terms of [schema.wazoo.dev](https://schema.wazoo.dev/). A visitor
+who came before that has facts in older terms, in the `wazoo-docs-memory`
+database. When a page first opens the memory, it copies them, in the new terms,
+to `wazoo-docs-memory-2`. It leaves the older database alone, so a rolled back
+site still works.
+
 ## Build and run locally
 
 You need Node.js 24 or newer, Git, and [uv](https://docs.astral.sh/uv/) with
@@ -67,11 +73,12 @@ for WebLLM, so no real model, weights or key are used. It checks the published
 default router and that nothing downloads before the click, that a new visitor
 sees the free in-browser model before BYOK, a retry after a failed download, a
 page load with no error responses, BYOK routing, the four browser actions with
-confirmation and SHACL refusal, consent before the peer is contacted, that the
-peer never receives the key and can't change the router, that only the allowed
-`docs_locale` private-context field reaches the peer, and visible errors for a
-composition cycle, an over-budget request, a denied origin, a network name the
-peer doesn't publish and an invalid peer network.
+confirmation and SHACL refusal, the same refusal for a returning visitor's old
+facts, consent before the peer is contacted, that the peer never receives the
+key and can't change the router, that only the allowed `docs_locale`
+private-context field reaches the peer, and visible errors for a composition
+cycle, an over-budget request, a denied origin, a network name the peer doesn't
+publish and an invalid peer network.
 
 ## Deploy
 

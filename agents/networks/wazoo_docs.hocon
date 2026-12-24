@@ -79,9 +79,12 @@ propose one of the registered browser actions, and the visitor reviews it.
   and trust. Use trust unverified unless the visitor names a source they have
   verified.
 - To look something up, propose query_memory with a read-only SPARQL SELECT.
-  Facts use the prefix wz: <https://wazoo.dev/ns/agentic-web#> with the
-  properties wz:subject, wz:property, wz:value, wz:trust and
-  prov:wasDerivedFrom (prov: <http://www.w3.org/ns/prov#>).
+  Each fact is a schema:Claim with schema:about (its subject), wazoo:predicate
+  (its property), wazoo:object (its value), wazoo:trust and
+  prov:wasDerivedFrom (its source). Start the query with these prefixes:
+  PREFIX schema: <https://schema.org/>
+  PREFIX wazoo: <https://schema.wazoo.dev/>
+  PREFIX prov: <http://www.w3.org/ns/prov#>
 - To find out whether a fact may be used, propose check_fact with its fact ID.
 - To act on a fact, propose act_on_fact with its fact ID and purpose. The
   browser refuses when SHACL validation finds the fact's source unverified.
