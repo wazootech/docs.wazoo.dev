@@ -1,38 +1,38 @@
 ---
-title: "Google Dataplex"
+title: "Google Knowledge Catalog (formerly Dataplex)"
 description:
-  "Worlds vs Google Dataplex: RDF knowledge graph vs enterprise data fabric &
-  governance."
+  "Worlds vs Google Knowledge Catalog, formerly Dataplex: RDF knowledge graph vs
+  enterprise data catalog & governance."
 hidden: true
 ---
 
 ## At a glance
 
-|               | Worlds                                            | [Google Dataplex](https://cloud.google.com/dataplex)      |
-| :------------ | :------------------------------------------------ | :-------------------------------------------------------- |
-| Primary role  | RDF knowledge graph & SPARQL context engine       | Enterprise data fabric, governance, & metadata management |
-| Data model    | RDF triples/quads in named graphs                 | Distributed data lakes, BigQuery tables, & asset catalog  |
-| Retrieval     | SPARQL graph queries, full-text, & vector fusion  | Data catalog search, SQL queries, & policy controls       |
-| Core strength | Deterministic multi-hop SPARQL graph verification | Cross-cloud data governance, quality, & lineage metadata  |
-| Deployment    | Hosted, Cloudflare D1, or embedded SQLite         | Google Cloud Platform (GCP)                               |
+|               | Worlds                                            | [Google Dataplex](https://cloud.google.com/dataplex) |
+| :------------ | :------------------------------------------------ | :--------------------------------------------------- |
+| Primary role  | RDF knowledge graph & SPARQL context engine       | Data catalog, governance, & metadata management      |
+| Data model    | RDF triples/quads in named graphs                 | Metadata, glossaries, & a context graph of assets    |
+| Retrieval     | SPARQL, full-text, & vectors (with your own key)  | Semantic search, context API, & MCP server           |
+| Core strength | Deterministic multi-hop SPARQL graph verification | Governance, data quality, & column-level lineage     |
+| Deployment    | Hosted, Cloudflare D1, or embedded SQLite         | Google Cloud Platform (GCP)                          |
 
 ## Overlap and shared capabilities
 
-Both Worlds and [Google Dataplex](https://cloud.google.com/dataplex) provide
-structure, lineage tracking, and governance over enterprise data assets so
-applications and AI models can consume reliable information.
+Google renamed Dataplex Universal Catalog to
+[Knowledge Catalog](https://docs.cloud.google.com/dataplex/docs/introduction)
+in 2026. Both Worlds and Knowledge Catalog give applications and AI models
+structured context about a business.
 
 The difference is structural and operational:
 
-- Google Dataplex is an enterprise data fabric platform within GCP. It unifies
-  metadata management, data quality checks, security policies, and cataloging
-  across distributed BigQuery datasets and GCS data lakes.
+- Knowledge Catalog is a metadata and governance service within Google Cloud. It
+  covers sources such as BigQuery, AlloyDB, Spanner, and Cloud Storage, and
+  gives agents context through an API and an MCP server.
 - Worlds is an RDF knowledge graph context engine. It manages persistent triple
   assertions, subject-predicate-object graphs, and SPARQL queries for AI agents.
 
-Dataplex manages enterprise data lakes and governance policies across Google
-Cloud, while Worlds provides a queryable, verifiable RDF knowledge graph for
-software agents.
+Knowledge Catalog describes and governs data assets across Google Cloud, while
+Worlds provides a queryable, verifiable RDF knowledge graph for software agents.
 
 ## When Worlds fits
 
@@ -41,7 +41,7 @@ software agents.
 - You want open-standard RDF schemas that operate natively on local SQLite files
   and Cloudflare D1.
 
-## When Google Dataplex fits
+## When Knowledge Catalog fits
 
 - You manage enterprise data lakes and BigQuery warehouses requiring centralized
   governance, data quality monitoring, and access controls on GCP.
@@ -52,7 +52,6 @@ software agents.
 
 ## Coexistence and integration
 
-Google Dataplex and Worlds operate at different levels of the enterprise data
-architecture. Dataplex governs large-scale GCP data lakes and relational
-analytical tables, while Worlds acts as the context engine and RDF knowledge
-graph for AI agent fleets.
+Knowledge Catalog and Worlds operate at different levels of the enterprise data
+architecture. Knowledge Catalog governs data lakes and analytical tables, while
+Worlds acts as the context engine and RDF knowledge graph for AI agent fleets.

@@ -1,37 +1,38 @@
 ---
 title: "Google OKF (Open Knowledge Format)"
 description:
-  "Worlds vs Google OKF: RDF knowledge graph vs open knowledge representation
-  format."
+  "Worlds vs OKF: RDF knowledge graph vs an open format of Markdown files with
+  YAML frontmatter."
 hidden: true
 ---
 
 ## At a glance
 
-|               | Worlds                                            | Google OKF (Open Knowledge Format)                    |
-| :------------ | :------------------------------------------------ | :---------------------------------------------------- |
-| Primary role  | RDF knowledge graph & SPARQL context engine       | Open specification & format for structured knowledge  |
-| Data model    | RDF triples/quads in named graphs                 | Entity-attribute-value & schema-neutral graph payload |
-| Retrieval     | SPARQL graph queries, full-text, & vector fusion  | Schema parsing, serialization, & exchange format      |
-| Core strength | Deterministic multi-hop SPARQL graph verification | Standardized schema payload interchange & format      |
-| Deployment    | Hosted, Cloudflare D1, or embedded SQLite         | Specification / interchange format                    |
+|               | Worlds                                            | Google OKF (Open Knowledge Format)                  |
+| :------------ | :------------------------------------------------ | :-------------------------------------------------- |
+| Primary role  | RDF knowledge graph & SPARQL context engine       | Open, vendor-neutral format for knowledge           |
+| Data model    | RDF triples/quads in named graphs                 | Markdown files with YAML frontmatter and links      |
+| Retrieval     | SPARQL, full-text, & vectors (with your own key)  | Reading files, links, or any index you build        |
+| Core strength | Deterministic multi-hop SPARQL graph verification | Readable, diffable files with source & trust fields |
+| Deployment    | Hosted, Cloudflare D1, or embedded SQLite         | A directory of files                                |
 
 ## Overlap and shared capabilities
 
-Both Worlds and Google OKF (Open Knowledge Format) aim to break structured
-knowledge out of proprietary silos into open, interoperable formats that AI
-models and software systems can parse deterministically.
+Both Worlds and
+[OKF](https://github.com/open-knowledge-format/open-knowledge-format) keep
+knowledge in open formats that people and software can read. OKF began in a
+Google Cloud repository and now has its own organization.
 
 The difference is structural and functional:
 
-- Google OKF is an open knowledge specification and data format designed to
-  standardize structured entity payload interchange.
+- OKF is a specification for a directory of Markdown files. Frontmatter fields
+  record what a file was made from, who verified it, and whether it is current.
 - Worlds is a complete context engine and runtime platform. It stores assertions
   in W3C RDF quads and executes multi-hop SPARQL queries fused with vector
   similarity search.
 
-OKF defines a standardized payload layout for structured entity exchange,
-whereas Worlds is a context storage engine and SPARQL query platform.
+OKF defines how files are written and leaves storage and queries to you, whereas
+Worlds is a context storage engine and SPARQL query platform.
 
 ## When Worlds fits
 
@@ -43,13 +44,12 @@ whereas Worlds is a context storage engine and SPARQL query platform.
 
 ## When Google OKF fits
 
-- You need a schema-neutral serialization format for transmitting knowledge
-  graph payloads between enterprise systems.
-- You are defining open knowledge exchange specifications across external APIs.
-- You are standardizing entity-attribute payload exports.
+- You want knowledge as files that you can read, diff, and keep in Git.
+- You exchange knowledge between tools or organizations as plain files.
+- You want no database, SDK, or query language.
 
 ## Coexistence and integration
 
-Google OKF payload schemas can be parsed and mapped directly into Worlds as RDF
-quads. Worlds serves as the queryable execution context and SPARQL engine for
-knowledge structured in open formats like OKF.
+The [Wiki CLI](/projects/wiki) reads Markdown frontmatter as RDF, so you can
+export an OKF bundle and import it into Worlds to query it with SPARQL. Neither
+tool maps OKF field names to a vocabulary for you.
