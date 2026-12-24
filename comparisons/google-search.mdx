@@ -8,24 +8,23 @@ hidden: true
 
 ## At a glance
 
-|                  | Worlds                                                | [Google Search](https://developers.google.com/custom-search) & [Knowledge Graph](https://developers.google.com/knowledge-graph) |
-| :--------------- | :---------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------ |
-| Deployment       | Self-hostable, embeddable (SQLite), or Cloud          | Proprietary Google cloud infrastructure                                                                                         |
-| Scope            | Private domain facts, agent memory, & codebase graphs | Public web pages & global web-scale entities                                                                                    |
-| Data model       | W3C RDF 1.1 quads, JSON-LD, & Linked Markdown         | Google Knowledge Graph (Schema.org / Wikidata)                                                                                  |
-| Primary consumer | Autonomous AI agents, LLM tool calls, & developers    | Human web searchers, Gemini Assistant, & Google APIs                                                                            |
-| Query surface    | SPARQL graph queries, full-text, & vector fusion      | Web search box, Knowledge Panels, & Custom Search API                                                                           |
-| Provenance       | Recorded as data in named graphs                      | Indexed web URL references                                                                                                      |
+|                  | Worlds                                                | [Google Search](https://developers.google.com/search) & [Knowledge Graph](https://developers.google.com/knowledge-graph) |
+| :--------------- | :---------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------- |
+| Deployment       | Self-hostable, embeddable (SQLite), or Cloud          | Proprietary Google cloud infrastructure                                                                                  |
+| Scope            | Private domain facts, agent memory, & codebase graphs | Public web pages & global web-scale entities                                                                             |
+| Data model       | W3C RDF 1.1 quads, JSON-LD, & Linked Markdown         | Google Knowledge Graph (Schema.org / Wikidata)                                                                           |
+| Primary consumer | Autonomous AI agents, LLM tool calls, & developers    | Human web searchers, Gemini Assistant, & Google APIs                                                                     |
+| Query surface    | SPARQL, full-text, & vectors (with your own key)      | Web search box, Knowledge Panels, & Knowledge Graph Search API                                                           |
+| Provenance       | Recorded as data in named graphs                      | Indexed web URL references                                                                                               |
 
 ## Overlap and shared capabilities
 
-Both [Google Search](https://developers.google.com/custom-search) and Worlds are
-built on the same premise: structured knowledge graphs answer queries better
-than keyword strings alone ("things, not strings").
+Both [Google Search](https://developers.google.com/search) and Worlds are built
+on the same premise: structured knowledge graphs answer queries better than
+keyword strings alone ("things, not strings").
 
 - Google Knowledge Graph (launched in 2012) added entity search to the public
-  web by mapping entities, attributes, and real-world relationships with
-  Schema.org and RDF standards.
+  web by mapping entities, attributes, and real-world relationships.
 - Worlds applies the same RDF graph model to agent memory, so agents can query
   connected entities with SPARQL instead of relying on flat vector embeddings.
 
@@ -59,7 +58,10 @@ The two differ in privacy, self-hostability, and domain scope:
 
 Google Search and Worlds are complementary tools in an AI agent's toolkit:
 
-- Agents use web search tools (Google Search API, Serper, Tavily, Exa) to
-  retrieve live, external information from the open web.
+- Agents use web search tools (Serper, Tavily, Exa) to retrieve live, external
+  information from the open web. Google's
+  [Custom Search JSON API](https://developers.google.com/custom-search/v1/overview)
+  is closed to new customers, and existing customers have until January 1, 2027
+  to move.
 - Agents query Worlds for self-hosted, private domain facts, internal project
   context, and verifiable memory.

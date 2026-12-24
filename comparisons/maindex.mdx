@@ -1,44 +1,41 @@
 ---
 title: "Maindex"
 description:
-  "Worlds vs Maindex: an MCP memory layer against a verifiable fact graph."
+  "Worlds vs Maindex: a shared memory graph against an RDF fact graph."
 hidden: true
 ---
 
 ## At a glance
 
-|                 | Worlds                           | [Maindex](https://github.com/maindex) |
-| :-------------- | :------------------------------- | :------------------------------------ |
-| Data model      | RDF triples in named graphs      | Typed memory structures               |
-| How facts enter | Import, patches, agent writes    | API writes                            |
-| Retrieval       | Hybrid search + SPARQL           | MCP-based retrieval                   |
-| Provenance      | Recorded as data in named graphs | Provenance-attributed                 |
-| Deployment      | Hosted alpha or embedded         | Managed layer                         |
+|                 | Worlds                           | [Maindex](https://maindex.io)   |
+| :-------------- | :------------------------------- | :------------------------------ |
+| Data model      | RDF triples in named graphs      | Tagged items with typed links   |
+| How facts enter | Import, patches, agent writes    | Agent and team writes           |
+| Retrieval       | Keyword or hybrid search, SPARQL | Search over MCP or REST         |
+| Provenance      | Recorded as data in named graphs | Per fact, with revision history |
+| Deployment      | Hosted alpha or embedded         | Managed service                 |
 
 ## The philosophical difference
 
-[Maindex](https://github.com/maindex) is a cross-platform memory layer exposed
-as an MCP server. It acts as a source of truth across applications and agents,
-with typed structures, provenance attributes, and scoped user-controlled access.
-Memory travels with the tools that use it.
+[Maindex](https://maindex.io) is a shared memory graph that agents and teammates
+reach over MCP or REST. Items have typed relationships and provenance, and new
+facts supersede old ones, so earlier versions stay traceable.
 
-Worlds shares the source-of-truth ambition, but the structures are graphs rather
-than typed records. A fact in Worlds is a triple: two items connected by a
-property, stored against a timeline. Provenance in Maindex is an attribute on a
-record; in Worlds you record it as data, for example a named graph per source.
-Scope control limits who reads.
+Worlds shares the source-of-truth ambition, but its graph uses open standards. A
+fact in Worlds is an RDF triple: two items connected by a property. Maindex
+keeps provenance and history for you; in Worlds you record sources as data, for
+example a named graph per source, and a removed fact is not kept.
 
 ## When Worlds fits
 
-- Facts have relationships you need to traverse, not attributes to read.
+- You want your graph in RDF, so you can move it to other RDF tools.
 - You want deterministic [SPARQL answers](/worlds/query) over your knowledge.
-- You need to reconstruct history: when a fact changed and from what source.
+- You want to run the graph yourself in SQLite or Cloudflare D1.
 
 ## When Worlds does not fit
 
-- Your tooling is built around MCP and you want typed memory records attached to
-  the tools themselves.
-- Typed records with provenance fields satisfy your requirements.
+- You want one shared memory for a team's agents with little setup.
+- You need earlier versions of a fact kept for you.
 - You have no relationships worth traversing.
 
 ## Coexistence
