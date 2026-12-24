@@ -3,22 +3,22 @@ title: "Search"
 description: "Browse and find items in your worlds using the Console."
 ---
 
-The search page lets you browse items in a world using hybrid search.
+The search page lets you find items in a world. It searches by keyword, and also
+by meaning if the world has [your own embedding key](/guides/byok-embeddings).
 
 ## Search a world
 
 1. Open the [Wazoo Console](https://console.wazoo.dev).
 2. Select a world.
-3. Click **Search** in the sidebar.
+3. Open the **Search** tab.
 
-Enter a natural language query or an item IRI. The console returns matching
-items ranked by relevance.
+Enter one or more words. The console returns matching items ranked by relevance.
 
 ## Filter results
 
 Use the filter controls to tune the search:
 
-- **Limit (Top K)**: the maximum number of results returned.
+- **Limit**: the maximum number of results returned.
 - **Min Similarity Score**: the minimum vector-similarity threshold for semantic
   results.
 
