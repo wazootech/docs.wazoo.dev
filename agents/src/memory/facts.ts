@@ -1,7 +1,7 @@
 // facts.ts turns a fact or an action on a fact into the quads that store it.
 import type * as rdfjs from "@rdfjs/types";
 import { dataFactory as df } from "@wazootech/sparql-engine";
-import { PROV, RDF_TYPE, WZ, type TrustLevel } from "./shapes.ts";
+import { PROV, RDF_TYPE, SCHEMA, WAZOO, type TrustLevel } from "./shapes.ts";
 
 /** FactInput is a fact as the visitor states it, with its provenance. */
 export interface FactInput {
@@ -41,12 +41,12 @@ export function factQuads(iri: string, fact: FactInput): rdfjs.Quad[] {
   const quad = (p: string, o: rdfjs.Quad_Object) =>
     df.quad(node, df.namedNode(p), o) as rdfjs.Quad;
   return [
-    quad(RDF_TYPE, df.namedNode(`${WZ}Fact`)),
-    quad(`${WZ}subject`, df.literal(fact.subject)),
-    quad(`${WZ}property`, df.literal(fact.property)),
-    quad(`${WZ}value`, df.literal(fact.value)),
+    quad(RDF_TYPE, df.namedNode(`${SCHEMA}Claim`)),
+    quad(`${SCHEMA}about`, df.literal(fact.subject)),
+    quad(`${WAZOO}predicate`, df.literal(fact.property)),
+    quad(`${WAZOO}object`, df.literal(fact.value)),
     quad(`${PROV}wasDerivedFrom`, sourceTerm(fact.source)),
-    quad(`${WZ}trust`, df.literal(fact.trust)),
+    quad(`${WAZOO}trust`, df.literal(fact.trust)),
   ];
 }
 
@@ -54,8 +54,8 @@ export function factQuads(iri: string, fact: FactInput): rdfjs.Quad[] {
 export function actionQuads(iri: string, action: ActionInput): rdfjs.Quad[] {
   const node = df.namedNode(iri);
   return [
-    df.quad(node, df.namedNode(RDF_TYPE), df.namedNode(`${WZ}Action`)),
-    df.quad(node, df.namedNode(`${WZ}usesFact`), df.namedNode(action.factId)),
-    df.quad(node, df.namedNode(`${WZ}purpose`), df.literal(action.purpose)),
+    df.quad(node, df.namedNode(RDF_TYPE), df.namedNode(`${SCHEMA}Action`)),
+    df.quad(node, df.namedNode(`${PROV}used`), df.namedNode(action.factId)),
+    df.quad(node, df.namedNode(`${SCHEMA}description`), df.literal(action.purpose)),
   ] as rdfjs.Quad[];
 }
