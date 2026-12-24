@@ -41,17 +41,17 @@ simpler.
 
 ## Layout
 
-The umbrella repository owns `wiki.yml` with a `sources:` block that points at
-each sub-wiki repository. Each sub-wiki is its own Git repository. All
+The umbrella repository owns the `wiki.yml` with a `sources:` block that points
+at each sub-wiki repository. Each sub-wiki is its own Git repository. All
 repositories, umbrella and sub-wikis, are listed in one `workspace.json`
 manifest so `wspace` manages them as a workspace:
 
 ```text
 workspace-root/
-  wiki.yml          # umbrella: inputs + sources
-  workspace.json     # wspace manifest
+  workspace.json    # wspace manifest
   repos/
     umbra-wiki/     # umbrella repository
+      wiki.yml      # inputs + sources
     product-docs/   # sub-wiki repository
     team-brain/     # sub-wiki repository
 ```
@@ -66,7 +66,7 @@ workspace-root/
 
     ```json
     {
-      "$schema": "https://wazootech.github.io/workspace-cli/schema.json",
+      "$schema": "https://wspace.wazoo.dev/schema.json",
       "workspaceRoot": ".",
       "repositoriesDirectory": "repos",
       "repositories": [
@@ -108,8 +108,8 @@ workspace-root/
   <Step title="Compose the sub-wikis in wiki.yml">
 
     In the umbrella repository, declare each sub-wiki as an external source.
-    Use a git URL with a `#ref` pin (branch, tag, or commit) so the composition
-    is reproducible:
+    Use a git URL with a `ref` (branch, tag, or commit) so the composition is
+    reproducible:
 
     ```yaml
     sources:
@@ -117,14 +117,17 @@ workspace-root/
         type: git
         url: https://github.com/acme/product-docs.git
         ref: v2.4.0
+        path: wiki
       - name: team-brain
         type: git
         url: https://github.com/acme/team-brain.git
         ref: main
+        path: wiki
     ```
 
-    If a sub-wiki keeps its pages in a subdirectory, add `path: <dir>` to point
-    at it. Each source name must be unique across the umbrella.
+    `path` is the folder that holds the pages, which is `wiki` after `wiki init`.
+    Without it, the `README.md` files of two sub-wikis collide and `wiki check`
+    fails. Each source name must be unique across the umbrella.
 
     Fetch the sources and pin the resolved commits:
 
@@ -133,14 +136,7 @@ workspace-root/
     ```
 
     This clones each repository into `.wiki/sources/<name>/repo/`, resolves the
-    requested refs to commit SHAs, and writes `wiki.lock`:
-
-    ```text
-    wiki.lock: {
-      "product-docs": "9f2a1c4",
-      "team-brain": "3be7d90"
-    }
-    ```
+    requested refs to commit SHAs, and writes them to `wiki.lock`.
 
     Check `wiki.lock` into version control; it is the source of truth for
     which commit of each sub-wiki builds the corpus. If a source declares its
@@ -170,6 +166,8 @@ workspace-root/
     umbrella as one corpus:
 
     ```sparql
+    PREFIX schema: <https://schema.org/>
+
     SELECT ?s ?name WHERE {
       ?s schema:name ?name .
     }
@@ -178,6 +176,8 @@ workspace-root/
     Scope a query to one sub-wiki with a `GRAPH` clause:
 
     ```sparql
+    PREFIX schema: <https://schema.org/>
+
     SELECT ?s ?name WHERE {
       GRAPH <https://example.org/wiki/graphs/source/product-docs> {
         ?s schema:name ?name .
@@ -188,6 +188,8 @@ workspace-root/
     Return the source graph with each result to trace provenance:
 
     ```sparql
+    PREFIX schema: <https://schema.org/>
+
     SELECT ?g ?s ?name WHERE {
       GRAPH ?g {
         ?s schema:name ?name .
@@ -236,47 +238,41 @@ workspace-root/
 
 ## Advanced: multiple workspaces
 
-The steps above declare every repository in one flat manifest. Schema v4 keeps
-workspaces flat by design: each directory that contains a `workspace.json` is
-its own workspace. There is no nesting or delegation between manifests.
-
-### Nested workspaces were removed in schema v4
-
-Earlier schema versions (v1-v3) supported nesting through a top-level
-`workspaces:` array and entry-level `manifest` and `path` fields. Schema v4
-removed them:
-
-- A manifest that declares a top-level `workspaces:` key fails to load with a
-  migration error: declare each child workspace's repositories directly in the
-  parent manifest instead.
-- Repository entries accept only `name`, `url`, and `owner`; the `manifest` and
-  `path` entry fields are gone.
-- Manifests are JSON or JSONC only. The `.yaml` and `.yml` formats were removed,
-  along with the fallback filenames `wspace.json` and `repos.json`.
+The steps above declare every repository in one flat manifest. A manifest can
+also list other workspaces. Each one is a repository with its own
+`workspace.json` at its root.
 
 ### Give a cluster its own workspace
 
 To let a cluster of repositories change on its own cadence, give the cluster its
-own manifest. Any directory that holds a `workspace.json` is a workspace root; a
-checked-out repository can carry one at its root. Run `wspace` from that
-directory, or pass `--manifest`, to manage the cluster as its own workspace:
+own manifest. Here the umbrella repository holds this `workspace.json`:
 
 ```json
 {
-  "$schema": "https://wazootech.github.io/workspace-cli/schema.json",
+  "$schema": "https://wspace.wazoo.dev/schema.json",
   "schemaVersion": 4,
   "owner": "acme",
   "repositoriesDirectory": "repos",
-  "repositories": ["umbra-wiki", "product-docs", "team-brain"]
+  "repositories": ["product-docs", "team-brain"]
 }
 ```
 
-Relative paths always anchor to the directory containing the manifest, so the
-umbrella repository's checkout becomes the root of its sub-workspace. The parent
-workspace and the sub-workspace are independent: `wspace` commands run in the
-parent see only the parent's `repositories[]`, and commands run inside the
-umbrella checkout see only the sub-workspace's list. A repository claimed by a
-sub-workspace must not also appear in the parent's `repositories[]`.
+The parent manifest lists the umbrella under `workspaces`:
+
+```json
+{
+  "$schema": "https://wspace.wazoo.dev/schema.json",
+  "schemaVersion": 4,
+  "owner": "acme",
+  "repositories": [],
+  "workspaces": ["umbra-wiki"]
+}
+```
+
+Run in the parent, `wspace install`, `wspace check`, and `wspace update` cover
+the umbrella and its repositories. Add `--workspace umbra-wiki` to cover only
+the umbrella's repositories. Relative paths start at the directory that holds
+the manifest, so add `repos/` to the umbrella's `.gitignore`.
 
 <Note>
   Workspaces organize Git repositories, while transitive `sources:` blocks
