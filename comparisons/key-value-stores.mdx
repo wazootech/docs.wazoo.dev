@@ -8,24 +8,24 @@ hidden: true
 
 ## At a glance
 
-|              | Worlds                                             | Key-Value Stores ([Redis](https://redis.io/docs/), [Dragonfly](https://www.dragonflydb.io/docs/), [Memcached](https://memcached.org/)) |
-| :----------- | :------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------- |
-| Primary role | RDF knowledge graph & SPARQL context engine        | In-memory key-value caching & data structures                                                                                          |
-| Data model   | RDF triples/quads in named graphs                  | Opaque byte arrays, strings, hashes, lists, sets                                                                                       |
-| Querying     | SPARQL graph traversal, full-text, & vector fusion | Direct key lookup, range queries, & pub/sub commands                                                                                   |
-| Persistence  | Durable storage on edge/cloud backends             | In-memory with optional asynchronous disk snapshots                                                                                    |
-| Purpose      | Verifiable agent context engine                    | Low-latency caching, session storage, & rate limiting                                                                                  |
+|              | Worlds                                           | Key-Value Stores ([Redis](https://redis.io/docs/), [Dragonfly](https://www.dragonflydb.io/docs/), [Memcached](https://memcached.org/)) |
+| :----------- | :----------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------- |
+| Primary role | RDF knowledge graph & SPARQL context engine      | In-memory key-value caching & data structures                                                                                          |
+| Data model   | RDF triples/quads in named graphs                | Opaque byte arrays, strings, hashes, lists, sets                                                                                       |
+| Querying     | SPARQL, full-text, & vectors (with your own key) | Direct key lookup, range queries, & pub/sub commands                                                                                   |
+| Persistence  | Durable storage on edge/cloud backends           | In-memory; Redis adds snapshots and an append-only file                                                                                |
+| Purpose      | Verifiable agent context engine                  | Low-latency caching, session storage, & rate limiting                                                                                  |
 
 ## Overlap and shared capabilities
 
 Both Worlds and key-value stores prioritize retrieval performance and simple
-developer interfaces. Key-value stores like Deno KV can even serve as a
-underlying storage substrate for Worlds adapters.
+developer interfaces.
 
 The difference:
 
-- Key-value stores treat values as opaque blobs accessible primarily by key.
-  They do not parse or index relationship graphs between stored items.
+- Key-value stores read values primarily by key. Some add indexes, such as
+  [Redis Search](https://redis.io/docs/latest/develop/ai/search-and-query/) for
+  full-text and vector queries, but none here is an RDF graph.
 - Worlds models data as explicit RDF quads, indexing subjects, predicates, and
   objects so agents can query connections between facts.
 
