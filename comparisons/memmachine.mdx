@@ -12,8 +12,8 @@ hidden: true
 | :-------------- | :------------------------------- | :------------------------------------------ |
 | Data model      | RDF triples in named graphs      | Graph for episodes, SQL for profiles        |
 | How facts enter | Import, patches, agent writes    | Logged conversations and profile writes     |
-| Retrieval       | Hybrid search + SPARQL           | Graph traversal + vectors                   |
-| Provenance      | Recorded as data in named graphs | Graph-derived                               |
+| Retrieval       | Keyword or hybrid search, SPARQL | Graph traversal + vectors                   |
+| Provenance      | Recorded as data in named graphs | Original episodes kept                      |
 | Deployment      | Hosted alpha or embedded         | Self-hosted or cloud                        |
 
 ## The philosophical difference
@@ -40,7 +40,7 @@ rather than a retrieved context window.
   logs.
 - You want to [query relationships](/worlds/query) deterministically instead of
   walking a reconstructed graph.
-- You need to know when a fact changed and who asserted it.
+- You want to query the source you recorded for each fact.
 - You want provider-agnostic LLM and embedding choices, including AWS Bedrock
   ([provider-agnostic](/comparisons/index)).
 

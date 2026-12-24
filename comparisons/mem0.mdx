@@ -11,7 +11,7 @@ hidden: true
 | :-------------- | :------------------------------- | :----------------------------------------------------------------------------------------- |
 | Data model      | RDF triples                      | Extracted memory items                                                                     |
 | How facts enter | Curated import                   | Automatic extraction from conversations                                                    |
-| Retrieval       | Hybrid search + SPARQL           | [Semantic, keyword, and entity search](https://docs.mem0.ai/core-concepts/how-it-works)    |
+| Retrieval       | Keyword or hybrid search, SPARQL | [Semantic, keyword, and entity search](https://docs.mem0.ai/core-concepts/how-it-works)    |
 | Provenance      | Recorded as data in named graphs | [Change history for each memory](https://docs.mem0.ai/api-reference/memory/history-memory) |
 | Query language  | SPARQL                           | SDK retrieval                                                                              |
 
@@ -34,7 +34,7 @@ so you can trace the summary, but the model still decided what it says.
 ## When Worlds fits
 
 - Agents act on facts that can be checked against a source of record.
-- You need to resolve contradictions instead of returning conflicting memories.
+- You want to resolve contradictions in the stored facts, not at retrieval time.
 - You want a queryable knowledge structure, not a bag of extracted items.
 
 ## When Worlds does not fit

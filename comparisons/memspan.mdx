@@ -7,24 +7,24 @@ hidden: true
 
 ## At a glance
 
-|                 | Worlds                           | MemSpan                          |
-| :-------------- | :------------------------------- | :------------------------------- |
-| Data model      | RDF triples in named graphs      | Portable files                   |
-| How facts enter | Import, patches, agent writes    | Export from platforms            |
-| Retrieval       | Hybrid search + SPARQL           | Dynamic file loading             |
-| Provenance      | Recorded as data in named graphs | File-level                       |
-| Deployment      | Hosted alpha or embedded         | Local files, zero infrastructure |
+|                 | Worlds                           | [MemSpan](https://github.com/ericblue/memspan) |
+| :-------------- | :------------------------------- | :--------------------------------------------- |
+| Data model      | RDF triples in named graphs      | Portable files                                 |
+| How facts enter | Import, patches, agent writes    | Export from platforms                          |
+| Retrieval       | Keyword or hybrid search, SPARQL | Dynamic file loading                           |
+| Provenance      | Recorded as data in named graphs | File-level                                     |
+| Deployment      | Hosted alpha or embedded         | Local files, zero infrastructure               |
 
 ## The philosophical difference
 
-MemSpan treats memory as documents you own. It extracts identity and history
-from locked-in platforms such as ChatGPT, stores them as portable files, and
-loads them into local LLM interfaces like Claude Code. MemSpan runs entirely on
-local files, so there is no database or server to manage and no vendor locking
-you in.
+[MemSpan](https://github.com/ericblue/memspan) treats memory as documents you
+own. It extracts identity and history from locked-in platforms such as ChatGPT,
+stores them as portable files, and loads them into local LLM interfaces like
+Claude Code. MemSpan runs entirely on local files, so there is no database or
+server to manage and no vendor locking you in.
 
-Worlds treats memory as facts in a graph. A file is readable, but it does not
-assert relationships or track when a fact changed. MemSpan optimizes for
+Worlds treats memory as facts in a graph. A file is readable, but its
+relationships are prose rather than data you can query. MemSpan optimizes for
 ownership and portability; Worlds optimizes for verifiability and structure.
 Loading a transcript into a model gives it context. Querying a world gives it
 facts it can defend.
@@ -40,7 +40,7 @@ facts it can defend.
 
 - You want memory you can open in a text editor with zero dependencies.
 - Your memory is personal history better served as documents.
-- You have no relationships to traverse and no need for a queryable timeline.
+- You have no relationships to traverse.
 
 ## Coexistence
 

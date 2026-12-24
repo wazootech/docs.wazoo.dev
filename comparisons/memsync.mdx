@@ -8,20 +8,21 @@ hidden: true
 
 ## At a glance
 
-|                 | Worlds                           | MemSync                      |
-| :-------------- | :------------------------------- | :--------------------------- |
-| Data model      | RDF triples in named graphs      | Embeddings plus a memory API |
-| How facts enter | Import, patches, agent writes    | REST writes                  |
-| Retrieval       | Hybrid search + SPARQL           | Similarity over embeddings   |
-| Provenance      | Recorded as data in named graphs | Inference-verifiable         |
-| Deployment      | Hosted alpha or embedded         | Managed REST API             |
+|                 | Worlds                           | [MemSync](https://docs.opengradient.ai/developers/memsync/) |
+| :-------------- | :------------------------------- | :---------------------------------------------------------- |
+| Data model      | RDF triples in named graphs      | Extracted memories and profiles                             |
+| How facts enter | Import, patches, agent writes    | Extraction from chats and sources                           |
+| Retrieval       | Keyword or hybrid search, SPARQL | Semantic search, optional rerank                            |
+| Provenance      | Recorded as data in named graphs | Inference-verifiable                                        |
+| Deployment      | Hosted alpha or embedded         | Managed REST API                                            |
 
 ## The philosophical difference
 
-MemSync is a managed REST API that adds a long-term memory layer on top of
-OpenGradient's verifiable inference and embeddings infrastructure. Verification
-happens at the computation layer: the memory service can attest that the
-inference producing an embedding ran on verified infrastructure.
+[MemSync](https://docs.opengradient.ai/developers/memsync/) is a managed REST
+API that adds a long-term memory layer on top of OpenGradient's verifiable
+inference and embeddings infrastructure. Verification happens at the computation
+layer: extraction, classification, and profile generation run on inference
+attested by trusted hardware.
 
 Worlds verifies at the fact layer. A SPARQL ASK query returns a deterministic
 boolean for a specific assertion. The two kinds of verification answer different
@@ -30,7 +31,8 @@ is in the graph.
 
 ## When Worlds fits
 
-- You need fact-level verification: which source asserted this fact, and when.
+- You need to check whether a specific fact, from a source you recorded, is
+  stored.
 - Answers depend on relationships you want to
   [traverse with SPARQL](/worlds/query).
 - You prefer to bring your own LLM and embedding providers.
@@ -48,6 +50,5 @@ is in the graph.
 ## Coexistence
 
 Use MemSync as the embedding and retrieval layer for your agents' long-term
-memory, and Worlds for the authoritative facts those agents act on. Query both
-through the [MemSDK](/projects/memsdk) interface so swapping backends does not
-change your calling code.
+memory, and Worlds for the authoritative facts those agents act on.
+[MemSDK](/projects/memsdk) has no MemSync adapter, so call each API directly.
