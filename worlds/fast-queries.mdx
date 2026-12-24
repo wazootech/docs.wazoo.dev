@@ -1,122 +1,85 @@
 ---
 title: "Write fast queries"
 description:
-  "Write small SPARQL queries that read little, see what common patterns cost,
-  and rewrite slow queries without changing the answer."
+  "Write SPARQL queries that read little, see what common patterns cost, and
+  write data without leaving duplicate values."
 ---
 
 A query is slow when it reads many facts, even if it returns few. This page
-shows how to read fewer. It is for people and for AI agents. If SPARQL is new to
-you, start with [Your first query](/worlds/first-query).
+shows how to read fewer. If SPARQL is new to you, start with
+[Your first query](/worlds/first-query).
 
-## The habits that matter most
-
-- Start from something specific: name the subject or the object if you know it.
-- Name the predicate. `?task ex:status "blocked"` reads the blocked tasks, and
-  `?s ?p ?o` reads every fact in the default graph.
-- Put a known value in the pattern, not in a `FILTER`.
-- Name the graph. `GRAPH ?g { … }` reads the whole world to find its graphs.
-- Put constants inside `EXISTS` and `NOT EXISTS` too.
-- Keep queries small. Two short queries, the second with an identifier that the
-  first one returned, can read far less than one join.
-
-One rule explains all of these: Worlds reads each triple pattern on its own,
-using only the terms written in that pattern, and joins the results afterwards.
-A variable reads everything, even if another pattern, `VALUES` or `BIND` gives
-it one value. The two exceptions are [property paths](#follow-links-with-a-path)
-and [`EXISTS`](#keep-exists-small).
-
-To judge a query, look at each pattern alone and ask how many facts match it.
+One rule explains most of it: Worlds reads each triple pattern on its own, using
+only the constants written in that pattern, and joins the results afterwards. A
+variable reads everything, even if another pattern, `VALUES` or `BIND` gives it
+one value. To judge a query, look at each pattern alone and ask how many facts
+match it.
 
 ## What common patterns cost
 
-The table shows the database rows that each query reads in a small and a larger
-version of the same example world. A pattern goes inside `SELECT * WHERE { … }`.
-The rows with `EXISTS` include 9 rows for the pattern before it,
-`?t ex:partOf ex:release`.
+The table shows what each pattern costs in an example world of 9,875 facts. A
+request is one round trip to the database.
 
-| What you ask                               | Pattern                                             | Rows read, 1,010 facts | Rows read, 9,875 facts |
-| :----------------------------------------- | :-------------------------------------------------- | ---------------------: | ---------------------: |
-| Is this fact stored?                       | `ASK { ex:task-7 ex:status "open" }`                |                      1 |                      1 |
-| One property of one subject                | `ex:task-7 schema:name ?name`                       |                      2 |                      2 |
-| All facts about one subject                | `ex:task-7 ?p ?o`                                   |                      5 |                      5 |
-| A predicate and an object                  | `?task ex:assignee ex:sandra`                       |                     11 |                     11 |
-| A rare type                                | `?item a ex:Milestone`                              |                      2 |                      2 |
-| A common type                              | `?task a ex:Task`                                   |                    201 |                  2,001 |
-| Only a rare predicate                      | `?task ex:partOf ?milestone`                        |                      9 |                      9 |
-| Only a common predicate                    | `?task ex:status ?status`                           |                    201 |                  2,001 |
-| Everything outside named graphs            | `?s ?p ?o`                                          |                    906 |                  8,871 |
-| A small graph                              | `GRAPH ex:settings { ?s ?p ?o }`                    |                      5 |                      5 |
-| One subject in a graph you name            | `GRAPH ex:journal { ex:entry-7 ?p ?o }`             |                      9 |                      9 |
-| One subject in any graph                   | `GRAPH ?g { ex:entry-7 ?p ?o }`                     |                  1,024 |                  9,889 |
-| The names of all graphs                    | `GRAPH ?g {}`                                       |                  1,010 |                  9,875 |
-| `EXISTS` with a constant                   | `FILTER EXISTS { ?t ex:status "blocked" }`          |                     15 |                     15 |
-| `EXISTS` with a common type                | `FILTER EXISTS { ?t a ex:Task }`                    |                    210 |                  2,010 |
-| `NOT EXISTS` for each of four types        | `FILTER NOT EXISTS { ?t a … }`                      |                    259 |                  2,464 |
-| `EXISTS` with two patterns                 | `FILTER EXISTS { ?t ex:due ?d ; ex:status "done" }` |                    915 |                  8,880 |
-| Names of everything assigned to one person | `ex:sandra ^ex:assignee/schema:name ?name`          |                     31 |                     31 |
-| A path from one subject                    | `ex:person-19 ex:reportsTo+ ?manager`               |                      6 |                      6 |
-| A path with both ends open                 | `?person ex:reportsTo+ ?manager`                    |                    990 |                 10,513 |
+| What you ask              | Pattern                          | Rows read | Requests |
+| :------------------------ | :------------------------------- | --------: | -------: |
+| Is this fact stored?      | `ex:task-7 ex:status "open"`     |         1 |        1 |
+| All facts about one item  | `ex:task-7 ?p ?o`                |         5 |        1 |
+| A predicate and an object | `?task ex:assignee ex:sandra`    |        11 |        1 |
+| A common type             | `?task a ex:Task`                |     2,001 |        3 |
+| Everything outside graphs | `?s ?p ?o`                       |     8,871 |        9 |
+| A small graph you name    | `GRAPH ex:settings { ?s ?p ?o }` |         5 |        1 |
+| One item in any graph     | `GRAPH ?g { ex:entry-7 ?p ?o }`  |     9,889 |       12 |
 
-The numbers come from a local copy of the hosted setup, in a database that ten
-other worlds share. They were not measured on the hosted service.
+- With a constant subject or object, the cost follows the number of matches, not
+  the size of the world.
+- Matches in other graphs can count too. In another test world, a type with 800
+  items in the named graph and 1,500 in the default graph read 2,634 rows.
+- `LIMIT`, `COUNT`, `ORDER BY`, `DISTINCT` and `FILTER` change what you get
+  back, not what is read.
+- To find something by its words, use [text search](/worlds/search), then use
+  the identifiers it returns.
 
-What the table shows:
-
-- With a constant subject or object, the cost follows the number of matches. The
-  size of the world does not matter.
-- `LIMIT`, `COUNT`, `ORDER BY`, `DISTINCT` and `FILTER` do not reduce what is
-  read. `?task a ex:Task` reads the same 2,001 rows with any of them. They
-  change only what you get back.
-- `EXISTS` reads its patterns once for the whole query, not once for each
-  result. If it has more than one pattern and one of them names only a
-  predicate, it reads the whole graph once instead.
-
-To find something by its words, use [text search](/worlds/search) and not
-`FILTER(CONTAINS(…))`. The filter reads every fact that its pattern matches. In
-the larger world, `CONTAINS` on names read 2,207 rows, and a search for "first
-release" read 16. Then use the identifiers that search returns in your query.
+All numbers on this page come from a local copy of the hosted setup, in a
+database that ten other worlds share. Times on the hosted service differ.
 
 ## Rewrite a slow query
 
-Both queries of a pair give the same results. The titles say what each one reads
-in the larger world. The examples use these prefixes:
+Both queries of a pair give the same results. The examples use these prefixes:
 
 ```sparql title="Prefixes"
 PREFIX ex: <https://example.com/>
 PREFIX schema: <https://schema.org/>
+PREFIX sh: <http://www.w3.org/ns/shacl#>
 ```
 
 ### Put the value in the pattern
 
-```sparql title="Reads 2,001 rows"
+```sparql title="Reads 2,001 rows in 3 requests"
 SELECT ?task WHERE {
   ?task ex:status ?status .
   FILTER(?status = "blocked")
 }
 ```
 
-```sparql title="Reads 6 rows"
+```sparql title="Reads 6 rows in 1 request"
 SELECT ?task WHERE { ?task ex:status "blocked" }
 ```
 
-This works for identifiers and plain text. Keep the filter for numbers and
-dates: `FILTER(?n = 1)` also finds `1.0`, but the pattern `?s ?p 1` finds only
-`1`.
+Keep the filter for numbers and dates: `FILTER(?n = 1)` also finds `1.0`, but
+the pattern `?s ?p 1` finds only `1`.
 
 ### Name several subjects
 
-`VALUES` and `FILTER(?task IN (…))` read the names of all tasks. A `UNION` with
-one branch for each subject reads only theirs.
+{/* UNION in place of VALUES only works around the engine. Remove this section when https://github.com/wazootech/sparql-engine/issues/411 is fixed. */}
 
-```sparql title="Reads 2,207 rows"
+```sparql title="Reads 2,207 rows in 3 requests"
 SELECT ?task ?name WHERE {
   VALUES ?task { ex:task-1 ex:task-2 ex:task-3 }
   ?task schema:name ?name .
 }
 ```
 
-```sparql title="Reads 6 rows"
+```sparql title="Reads 6 rows in 3 requests"
 SELECT ?task ?name WHERE {
   { ex:task-1 schema:name ?name . BIND(ex:task-1 AS ?task) }
   UNION
@@ -126,102 +89,81 @@ SELECT ?task ?name WHERE {
 }
 ```
 
-Each branch is its own request to the database. For a large part of all
-subjects, keep `VALUES`.
+Each branch is its own request. In a world with 2,000 names, `UNION` was faster
+for 5 subjects, about as fast as `VALUES` for 10, and slower for 20. For more
+than about 10 subjects, use `VALUES`.
 
-### Follow links with a path
+### Follow a link
 
-This query reads the name of everything in the world to return one:
-
-```sparql title="Reads 2,209 rows"
+```sparql title="Reads 2,209 rows in 4 requests"
 SELECT ?name WHERE {
   ex:task-7 ex:assignee ?person .
   ?person schema:name ?name .
 }
 ```
 
-A property path that starts from an identifier follows only its links. A `^`
-follows a link backwards.
-
-```sparql title="Reads 4 rows"
+```sparql title="Reads 4 rows in 2 requests"
 SELECT ?name WHERE { ex:task-7 ex:assignee/schema:name ?name }
 ```
 
-```sparql title="Reads 2,218 rows"
-SELECT ?name WHERE {
-  ?task ex:assignee ex:sandra .
-  ?task schema:name ?name .
+A path that starts from a constant follows only its links. But each step from
+each item is its own request, so many links take long:
+
+| Names of all tasks in one milestone | Path                | Separate patterns  |
+| :---------------------------------- | :------------------ | :----------------- |
+| 30 tasks                            | 31 requests, 0.12 s | 4 requests, 0.05 s |
+| 900 tasks                           | 901 requests, 4.0 s | 4 requests, 0.08 s |
+
+Use a path from one item with up to a few dozen links. Otherwise write separate
+patterns.
+
+A path with a variable at both ends starts from every item in the world, even if
+another pattern gives the variable a value. Write `a/b` as two patterns:
+
+```sparql title="Reads 16,871 rows in 6,492 requests"
+SELECT ?task ?name WHERE { ?task ex:assignee/schema:name ?name }
+```
+
+```sparql title="Reads 4,208 rows in 6 requests"
+SELECT ?task ?name WHERE {
+  ?task ex:assignee ?person .
+  ?person schema:name ?name .
 }
 ```
 
-```sparql title="Reads 31 rows"
-SELECT ?name WHERE { ex:sandra ^ex:assignee/schema:name ?name }
-```
-
-Each step from each item is its own request to the database, so use a path when
-few items match. If you need the item in the middle too, run two queries: one
-that returns the person, and one that asks for facts about that person.
-
-Write the identifier in the path itself. If the path starts and ends with a
-variable, it starts from every item in the world, even if another pattern or
-`VALUES` gives the variable a value. In that case, use `UNION` in place of
-`a|b`:
-
-```sparql title="Reads 9,287 rows"
-SELECT ?task ?value WHERE { ?task (ex:partOf|ex:due) ?value }
-```
-
-```sparql title="Reads 210 rows"
-SELECT ?task ?value WHERE {
-  { ?task ex:partOf ?value } UNION { ?task ex:due ?value }
-}
-```
+`+` and `*` have no such form. `?person ex:reportsTo+ ?manager` is the right
+query for everyone above each person, but it is slow: 10,514 rows in 5,315
+requests here, and in a test world of about 14,000 facts it reached the time
+limit. Read the single links with `?person ex:reportsTo ?manager` and follow
+them in your own code, or start from one person.
 
 ### Ask for what is missing
 
-For one missing property, use `NOT EXISTS`. It reads the same rows as `OPTIONAL`
-with `!BOUND`, and it is shorter:
+Use `NOT EXISTS`:
 
-```sparql title="Reads 210 rows"
-SELECT ?task WHERE {
-  ?task ex:partOf ex:release .
-  OPTIONAL { ?task ex:due ?due }
-  FILTER(!BOUND(?due))
-}
-```
-
-```sparql title="Reads 210 rows"
+```sparql title="Reads 210 rows in 2 requests"
 SELECT ?task WHERE {
   ?task ex:partOf ex:release .
   FILTER NOT EXISTS { ?task ex:due ?due }
 }
 ```
 
-For several missing properties, use one `MINUS` for each. Several `NOT EXISTS`
-that name only a predicate read the whole graph.
+Keep patterns that belong together in one `NOT EXISTS`. This query finds the
+people who have no blocked task. Split into two, it would ask something else. It
+reads the default graph once.
 
-```sparql title="Reads 8,880 rows"
-SELECT ?task WHERE {
-  ?task ex:partOf ex:release .
-  FILTER NOT EXISTS { ?task ex:due ?due }
-  FILTER NOT EXISTS { ?task ex:reviewed ?reviewed }
-}
-```
-
-```sparql title="Reads 210 rows"
-SELECT ?task WHERE {
-  ?task ex:partOf ex:release .
-  MINUS { ?task ex:due ?due }
-  MINUS { ?task ex:reviewed ?reviewed }
+```sparql title="Reads 9,072 rows in 10 requests"
+SELECT ?person WHERE {
+  ?person a schema:Person .
+  FILTER NOT EXISTS { ?task ex:status "blocked" ; ex:assignee ?person }
 }
 ```
 
 ### Count one group
 
-Choose the group inside `WHERE`. A `HAVING`, or a `VALUES` after `GROUP BY`,
-counts every group first and then drops most of them.
+Name the group inside `WHERE`, not in `HAVING` or after `GROUP BY`.
 
-```sparql title="Reads 2,001 rows"
+```sparql title="Reads 2,001 rows in 3 requests"
 SELECT ?person (COUNT(?task) AS ?tasks) WHERE {
   ?task ex:assignee ?person .
 }
@@ -229,7 +171,7 @@ GROUP BY ?person
 VALUES ?person { ex:sandra }
 ```
 
-```sparql title="Reads 11 rows"
+```sparql title="Reads 11 rows in 1 request"
 SELECT ?person (COUNT(?task) AS ?tasks) WHERE {
   ?task ex:assignee ex:sandra .
   BIND(ex:sandra AS ?person)
@@ -237,155 +179,28 @@ SELECT ?person (COUNT(?task) AS ?tasks) WHERE {
 GROUP BY ?person
 ```
 
-### Count two things at once
-
-Two patterns that share only `?person` pair every task with every report. For
-someone with 400 tasks and 400 reports, that is 160,000 pairs, and a query may
-build at most 100,000 rows. Count each in its own subquery. Both forms read the
-same facts.
-
-```sparql title="Pairs every task with every report"
-SELECT ?person
-  (COUNT(DISTINCT ?task) AS ?tasks)
-  (COUNT(DISTINCT ?report) AS ?reports)
-WHERE {
-  ?task ex:assignee ?person .
-  ?report ex:reportsTo ?person .
-}
-GROUP BY ?person
-```
-
-```sparql title="Counts each on its own"
-SELECT ?person ?tasks ?reports WHERE {
-  {
-    SELECT ?person (COUNT(DISTINCT ?task) AS ?tasks) WHERE {
-      ?task ex:assignee ?person .
-    }
-    GROUP BY ?person
-  }
-  {
-    SELECT ?person (COUNT(DISTINCT ?report) AS ?reports) WHERE {
-      ?report ex:reportsTo ?person .
-    }
-    GROUP BY ?person
-  }
-}
-```
-
-### Keep EXISTS small
-
-Put the known value in the pattern here too:
-
-```sparql title="Reads 2,010 rows"
-SELECT ?task WHERE {
-  ?task ex:partOf ex:release .
-  FILTER EXISTS { ?task ex:status ?status FILTER(?status = "blocked") }
-}
-```
-
-```sparql title="Reads 15 rows"
-SELECT ?task WHERE {
-  ?task ex:partOf ex:release .
-  FILTER EXISTS { ?task ex:status "blocked" }
-}
-```
-
-Leave out an `OPTIONAL` at the end of `EXISTS`. It can't change the answer, but
-it is read:
-
-```sparql title="Reads 9,072 rows"
-SELECT ?person WHERE {
-  ?person a schema:Person .
-  FILTER EXISTS {
-    ?task ex:assignee ?person .
-    OPTIONAL { ?task ex:due ?due }
-  }
-}
-```
-
-```sparql title="Reads 2,202 rows"
-SELECT ?person WHERE {
-  ?person a schema:Person .
-  FILTER EXISTS { ?task ex:assignee ?person }
-}
-```
-
-If `EXISTS` holds several patterns, move them into the query and add `DISTINCT`.
-This works for `EXISTS`, not for `NOT EXISTS`.
-
-```sparql title="Reads 9,072 rows"
-SELECT ?person WHERE {
-  ?person a schema:Person .
-  FILTER EXISTS { ?task ex:status "blocked" ; ex:assignee ?person }
-}
-```
-
-```sparql title="Reads 2,208 rows"
-SELECT DISTINCT ?person WHERE {
-  ?person a schema:Person .
-  ?task ex:status "blocked" ; ex:assignee ?person .
-}
-```
-
-### Choose between MINUS and NOT EXISTS
-
-They give the same results when both sides share a variable that always has a
-value. They differ in two cases:
-
-- No shared variable: `MINUS` removes nothing. `NOT EXISTS` removes every result
-  if its pattern matches anything.
-- A `FILTER` that uses a variable from outside: `NOT EXISTS` sees it. `MINUS`
-  does not, so the filter fails and nothing is removed.
-
-```sparql title="Returns every milestone task"
-SELECT ?task WHERE {
-  ?task ex:partOf ex:release .
-  MINUS { ex:task-7 ex:status "open" }
-}
-```
-
-```sparql title="Returns nothing, because task 7 is open"
-SELECT ?task WHERE {
-  ?task ex:partOf ex:release .
-  FILTER NOT EXISTS { ex:task-7 ex:status "open" }
-}
-```
-
-If you are not sure, use `NOT EXISTS`, and check the cost.
-
 ## Write data
 
-A new fact writes about 13 database rows, most of them for indexes. A text value
-writes about four more, because the world also stores it for search. Your
-account has a daily limit: see [Pricing](/platform/pricing#usage-limits).
-Writing a fact that is already stored writes nothing.
+A new fact writes about 13 database rows, or about 17 if its value is text. Each
+request adds 1. Writing a fact that is already stored writes nothing. Your
+account has a [daily write limit](/platform/pricing#usage-limits).
 
-### Insert a fact if it is missing
+Put many facts in one `INSERT DATA`, or use
+[import](/worlds/update#import-quads).
 
-`INSERT DATA` already skips a fact that exists. Use this form when any value
-will do:
-
-```sparql title="Insert if missing"
-INSERT { ex:task-7 ex:reviewed true }
-WHERE { FILTER NOT EXISTS { ex:task-7 ex:reviewed ?any } }
-```
-
-### Replace a value
-
-```sparql title="Replace a value"
+```sparql title="Replace a value, or add it if there is none"
 DELETE { ex:task-7 ex:status ?old }
 INSERT { ex:task-7 ex:status "done" }
 WHERE { OPTIONAL { ex:task-7 ex:status ?old } }
 ```
 
-`OPTIONAL` makes this work when there is no old value. It removes all old values
-if there are several.
+```sparql title="Insert only if there is no value"
+INSERT { ex:task-7 ex:reviewed true }
+WHERE { FILTER NOT EXISTS { ex:task-7 ex:reviewed ?any } }
+```
 
-### Write to a graph that may be new
-
-`GRAPH ex:notes { … }` has no results while the graph has no facts, whatever is
-inside it. So put `GRAPH` inside `OPTIONAL`, `FILTER NOT EXISTS` or the subquery
-with `COUNT(*)`, not around it:
+In a named graph, put `GRAPH` inside `OPTIONAL` or `NOT EXISTS`, not around it.
+Around it, nothing is written while the graph is empty.
 
 ```sparql title="Replace a value in a graph"
 DELETE { GRAPH ex:notes { ex:task-7 ex:note ?old } }
@@ -393,129 +208,56 @@ INSERT { GRAPH ex:notes { ex:task-7 ex:note "Call Gregory" } }
 WHERE { OPTIONAL { GRAPH ex:notes { ex:task-7 ex:note ?old } } }
 ```
 
-```sparql title="Insert into a graph if missing"
-INSERT { GRAPH ex:notes { ex:task-7 ex:priority 1 } }
-WHERE { FILTER NOT EXISTS { GRAPH ex:notes { ex:task-7 ex:priority ?any } } }
-```
+### Avoid two values
 
-```sparql title="Number the next entry"
-INSERT { GRAPH ex:log { ex:latest ex:number ?next } }
-WHERE {
-  { SELECT (COUNT(*) + 1 AS ?next) WHERE { GRAPH ex:log { ?s ?p ?o } } }
+Two updates of the same fact at the same time can both succeed and leave two
+values. Send them one after another. If several clients write, add a
+[SHACL shape](/worlds/update#rdf-patches) that allows one value:
+
+```sparql title="Allow one status for each task"
+INSERT DATA {
+  GRAPH <https://wazoo.dev/ns/worlds#shapes> {
+    ex:TaskShape a sh:NodeShape ;
+      sh:targetClass ex:Task ;
+      sh:property ex:OneStatus .
+    ex:OneStatus sh:path ex:status ;
+      sh:maxCount 1 .
+  }
 }
 ```
 
-### Send facts together
+The world then refuses the later update with a 422 and stores nothing from it.
+Send it again to replace the new value. The shape covers items with the type
+`ex:Task`.
 
-Put many facts in one `INSERT DATA`, or use
-[import](/worlds/update#import-quads). One request takes far fewer round trips
-than one request for each fact. To replace several values, send one operation
-for each subject, separated by `;`. With `VALUES`, the update reads every old
-value of that predicate, as a query does.
+## Limits
 
-```sparql title="Replace two values"
-DELETE { ex:task-1 ex:status ?old }
-INSERT { ex:task-1 ex:status "done" }
-WHERE { OPTIONAL { ex:task-1 ex:status ?old } } ;
-DELETE { ex:task-2 ex:status ?old }
-INSERT { ex:task-2 ex:status "done" }
-WHERE { OPTIONAL { ex:task-2 ex:status ?old } }
-```
+These are the defaults of the hosted API for each query:
 
-## Check a query before you run it
+- 1,000 rows returned. The response does not say that rows were left out. If you
+  need more, count first, then page with `ORDER BY`, `LIMIT` and `OFFSET`. Each
+  page reads everything again.
+- 5 seconds. After that you get `QUERY_TIMEOUT`.
+- 100,000 rows built while the query runs. After that you get `QUERY_TOO_LARGE`.
 
-The API does not report the rows that a query read. You can find out in other
-ways:
-
-- Count one pattern at a time, such as
-  `SELECT (COUNT(*) AS ?n) WHERE { ?task a ex:Task }`. For a query without paths
-  or `EXISTS`, the sum over all patterns is close to what it reads. Counting
-  reads the pattern too, so start with the patterns that have a constant.
-- Run it on your own machine against an export, with the script below. Its two
-  numbers added together are close to the rows read.
-- Try it on a small world first. If a pattern has no constant subject or object,
-  expect its cost to grow with the world.
-
-<Steps>
-  <Step title="Export the world">
-    N-Quads keeps the named graphs. Set the limit above the number of facts in the world.
-
-    ```bash
-    wazoo worlds export <worldId> --format application/n-quads --limit 100000 > world.nq
-    npm install @wazootech/worlds-sdk @wazootech/sparql-engine
-    ```
-
-  </Step>
-  <Step title="Count what the query reads">
-    ```js title="count-reads.mjs"
-    import { readFileSync } from "node:fs";
-    import { WorldsSdk } from "@wazootech/worlds-sdk";
-    import { RdfjsQuadStore, RdfjsSearchIndex } from "@wazootech/worlds-sdk/rdfjs";
-    import { MemoryStore, WazooSparqlEngine } from "@wazootech/sparql-engine";
-
-    const [file, query] = process.argv.slice(2);
-    const memory = new MemoryStore();
-    const world = new WorldsSdk({
-      quadStore: new RdfjsQuadStore({ store: memory }),
-      searchIndex: new RdfjsSearchIndex(memory),
-      sparqlEngine: new WazooSparqlEngine({ store: memory }),
-    });
-    await world.import({
-      source: {
-        kind: "serialized",
-        contentType: "application/n-quads",
-        data: readFileSync(file, "utf8"),
-      },
-    });
-
-    let facts = 0;
-    let reads = 0;
-    const store = {
-      match(...pattern) {
-        reads += 1;
-        const stream = memory.match(...pattern);
-        stream.on("data", () => (facts += 1));
-        return stream;
-      },
-    };
-    await new WazooSparqlEngine({ store }).execute({ query });
-    console.log(`${facts} facts in ${reads} reads`);
-    ```
-
-  </Step>
-  <Step title="Run it">
-    ```bash
-    node count-reads.mjs world.nq "SELECT * WHERE { ?s ?p ?o }"
-    ```
-  </Step>
-</Steps>
-
-If a query does too much work, the API stops it with `QUERY_TIMEOUT` or
-`QUERY_TOO_LARGE`. A stopped query is a sign to add a constant or to split it. A
-`SELECT` returns a limited number of rows and does not say that it left some
-out, so count first when you need them all.
+After either error, add a constant or split the query. Sending the same query
+again does not help.
 
 ## Rules for agents
 
-Copy this into a prompt or a skill:
+Agents that use the Wazoo MCP server get this text with the `wazoo_sparql_query`
+tool. For other agents, copy it into a prompt:
 
 ```text title="SPARQL rules for Wazoo Worlds"
-Worlds reads each triple pattern on its own, using only the constants written in it.
-1. Always name the predicate. Give each pattern a constant subject or object when you can.
-2. Unknown identifier? Use text search first, then query with the identifier it returns.
-3. Write known values in the pattern, not in FILTER, VALUES or BIND. Keep FILTER for numbers and dates.
-4. Several known subjects? Use UNION with one branch for each, not VALUES.
-5. Follow links from a constant with a path: <task> ex:assignee/schema:name ?name.
-6. Never give a path a variable at both ends. Use UNION in place of a|b there.
-7. LIMIT, COUNT, ORDER BY, DISTINCT and FILTER do not reduce what is read.
-8. Name the graph. GRAPH ?g reads the whole world. Outside GRAPH, only the default graph is read.
-9. In EXISTS and NOT EXISTS, use one pattern, with a constant if you can. Leave out OPTIONAL.
-10. Several missing properties? Use one MINUS for each. MINUS must share a variable with the query.
-11. Count one group by naming it in WHERE, not in HAVING.
-12. Unknown schema? Ask once: SELECT DISTINCT ?type WHERE { ?s a ?type }.
-13. Replace: DELETE { S P ?old } INSERT { S P "new" } WHERE { OPTIONAL { S P ?old } }
-14. Insert if missing: INSERT { S P "x" } WHERE { FILTER NOT EXISTS { S P ?any } }
-15. In a named graph, put GRAPH inside OPTIONAL, NOT EXISTS or the COUNT(*) subquery, not around it.
-16. Send many facts in one request.
-17. After QUERY_TIMEOUT or QUERY_TOO_LARGE, add a constant or split the query. Do not resend it.
+Run a SPARQL SELECT or ASK query on a world's RDF graph.
+Each triple pattern is read on its own, using only the constants written in it. To keep queries fast and right:
+- Give each pattern a constant subject or object when you can. If the subject is a variable, name the predicate.
+- Unknown IRI? Use wazoo_search_worlds first. Unknown predicates? Read one item: SELECT ?p ?o WHERE { <item> ?p ?o }.
+- Write known values in the pattern, not in FILTER, VALUES or BIND. For up to about 10 known subjects, use one UNION branch each. Keep FILTER for numbers and dates.
+- Use a path only from a constant with up to a few dozen links: <task> ex:assignee/schema:name ?name. Otherwise write one pattern for each step.
+- Do not send a path with a variable at both ends. It starts at every item in the world and can time out, also with + or *. In place of ?a ex:reportsTo+ ?b, send ?a ex:reportsTo ?b and follow the links yourself.
+- For missing facts, use NOT EXISTS. Keep patterns that belong together in one NOT EXISTS.
+- Only the default graph is searched unless you write GRAPH <name>. GRAPH ?g reads the whole world: use it once, to find the graph.
+- LIMIT and COUNT do not reduce what is read. At most 1,000 rows come back, with no warning. If you need more, COUNT first, then page with ORDER BY, LIMIT and OFFSET.
+- After QUERY_TIMEOUT or QUERY_TOO_LARGE, add a constant or split the query. Do not resend it.
 ```
