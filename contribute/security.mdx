@@ -32,9 +32,8 @@ query or update graph data. Create and revoke them from the
 Store world tokens separately from platform tokens. A world token should not be
 able to manage platform metadata or mint new platform credentials.
 
-World token rotation is revoke-and-replace. The rotation operation revokes the
-existing World tokens and returns one replacement token once; it must not expand
-the active token count or access duration when a World is throttled.
+To rotate a world token, create a new one, switch your application to it, then
+revoke the old one. You can only create tokens for an active world.
 
 ### Admin platform tokens
 

@@ -11,7 +11,8 @@ The documentation covers:
 - **Projects**: Overviews for Worlds, Wiki, Linked Markdown, and MemSDK.
 - **Worlds guides**: Search, query, update, and the Worlds API reference.
 - **Integrations**: Agent framework and platform connectors.
-- **Open source**: Architecture, security, self-hosting, and style guide.
+- **Open source**: Security, self-hosting, comparison placement, and style
+  guide.
 
 ## Development
 
