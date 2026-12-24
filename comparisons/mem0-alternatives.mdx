@@ -104,6 +104,67 @@ off by default. To turn it on, send `{ "provenance": true }` to
 records with `POST https://data.wazoo.dev/worlds/{worldId}/provenance`. Facts
 written while it is off have no records.
 
+## How Cognee, Letta, Mem0, and Zep differ from Worlds
+
+Cognee, Mem0, and Zep use models to extract what they store. Letta runs the
+agent. In Worlds, you write facts as RDF triples and query them with
+[SPARQL](/worlds/query). You can also use Worlds alongside any of the four, to
+hold the facts an agent is allowed to act on.
+
+### Cognee
+
+[Cognee](https://cognee.ai) is an open source memory platform. Its pipeline
+extracts entities and relationships from your sources into a graph with
+embeddings. Recall combines graph traversal with similarity search.
+
+- Choose Cognee when you want to point a pipeline at documents, chats, or APIs,
+  and there is too much material to curate by hand. It runs locally, in Docker,
+  or in Cognee Cloud.
+- Choose Worlds when assertions must be provable, for example in an audit. A
+  misread during extraction can reach later answers, although Cognee lets you
+  [trace each fact to its document, chunk, and pipeline run][cognee-versioning].
+
+### Letta
+
+[Letta](https://www.letta.com) is a runtime for stateful agents. Agents keep
+memory across conversations as [Markdown files in a Git repository][letta-memfs]
+and read it with file search and read tools.
+
+- Choose Letta when you want memory, tool execution, and conversation state in
+  one system, or long-running agents with built-in persistence.
+- Choose Worlds when any agent must be able to query the same facts, whichever
+  framework runs it. Worlds does not run agents or manage tools.
+
+To use both, let Letta manage agent state and call Worlds for facts. The
+[MemSDK](/projects/memsdk) has a Letta adapter on npm. Its Worlds adapter is not
+published yet.
+
+### Mem0
+
+[Mem0](https://mem0.ai) extracts memories from conversations and finds them with
+[semantic, keyword, and entity search][mem0-search].
+
+- Choose Mem0 when you want memory from user conversations with no curation, and
+  recall matters more than exactness.
+- Choose Worlds when agents act on facts that can be checked against a source of
+  record. A Mem0 memory is a summary written by a model. The hosted platform
+  keeps the input behind each change, but the model decided what the memory
+  says.
+
+### Zep
+
+[Zep](https://www.getzep.com) extracts entities and facts from conversations and
+business data into a temporal knowledge graph. You search it by [meaning, full
+text, or graph][zep-search]. [Graphiti](/comparisons/graphiti) is the open
+source engine behind it.
+
+- Choose Zep when you want conversation recall with minimal setup, and
+  remembering context matters more than exactness.
+- Choose Worlds when facts must be exact, and you want to resolve contradictions
+  yourself instead of having a model do it. Zep links each fact to its source
+  episode, but [its documentation notes][zep-trace] that this does not establish
+  that the fact is true.
+
 ## When Worlds does not fit
 
 - You want memory to build itself from conversations or documents. Worlds does
@@ -117,7 +178,7 @@ written while it is off have no records.
 ## Next steps
 
 - [Get exact answers instead of similar text](/guides/exact-answers)
-- [Compare Worlds with each product](/comparisons/index)
+- [Compare Worlds with other alternatives](/comparisons/index)
 - [Update facts in a world](/worlds/update)
 
 [cognee-versioning]:
@@ -130,11 +191,13 @@ written while it is off have no records.
 [letta-memfs]: https://docs.letta.com/concepts/memfs
 [letta-repo]: https://github.com/letta-ai/letta
 [letta-pricing]: https://docs.letta.com/letta-code/pricing
+[mem0-search]: https://docs.mem0.ai/core-concepts/how-it-works
 [mem0-history]: https://docs.mem0.ai/api-reference/memory/history-memory
 [mem0-update]: https://docs.mem0.ai/core-concepts/memory-operations/update
 [mem0-repo]: https://github.com/mem0ai/mem0
 [mem0-pricing]: https://docs.mem0.ai/platform/pricing
 [worlds-repo]: https://github.com/wazootech/worlds-sdk-ts
+[zep-search]: https://help.getzep.com/searching-the-graph
 [zep-trace]: https://help.getzep.com/v4/source-traceability
 [zep-facts]: https://help.getzep.com/v4/facts
 [zep-update]: https://help.getzep.com/v4/adding-fact-triplets

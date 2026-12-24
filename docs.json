@@ -163,40 +163,24 @@
           "comparisons/mem0-alternatives",
           "comparisons/memclaw",
           "comparisons/cocoindex",
-          "comparisons/cognee",
           "comparisons/diy-memory-infra",
-          "comparisons/diy-triplestore",
-          "comparisons/document-databases",
           "comparisons/gbrain",
           "comparisons/google-dataplex",
           "comparisons/google-okf",
-          "comparisons/google-search",
           "comparisons/graphiti",
           "comparisons/hermes",
-          "comparisons/key-value-stores",
           "comparisons/langmem",
-          "comparisons/letta",
           "comparisons/llm-wiki",
-          "comparisons/maindex",
-          "comparisons/mem0",
-          "comparisons/memblock",
           "comparisons/memmachine",
           "comparisons/memsearch",
-          "comparisons/memspan",
-          "comparisons/memsync",
-          "comparisons/message-queues",
-          "comparisons/palantir",
           "comparisons/polygres",
-          "comparisons/reducto",
           "comparisons/relational-databases",
           "comparisons/supermemory",
-          "comparisons/textql",
           "comparisons/triplestores",
           "comparisons/trustgraph",
           "comparisons/twilio-memory-store",
           "comparisons/vault-ld",
-          "comparisons/vector-databases",
-          "comparisons/zep"
+          "comparisons/vector-databases"
         ]
       },
       {
@@ -368,6 +352,70 @@
     ]
   },
   "redirects": [
+    {
+      "source": "/comparisons/cognee",
+      "destination": "/comparisons/mem0-alternatives#cognee"
+    },
+    {
+      "source": "/comparisons/diy-triplestore",
+      "destination": "/comparisons/triplestores#running-your-own-triplestore"
+    },
+    {
+      "source": "/comparisons/document-databases",
+      "destination": "/comparisons"
+    },
+    {
+      "source": "/comparisons/google-search",
+      "destination": "/comparisons"
+    },
+    {
+      "source": "/comparisons/key-value-stores",
+      "destination": "/comparisons"
+    },
+    {
+      "source": "/comparisons/letta",
+      "destination": "/comparisons/mem0-alternatives#letta"
+    },
+    {
+      "source": "/comparisons/maindex",
+      "destination": "/comparisons"
+    },
+    {
+      "source": "/comparisons/mem0",
+      "destination": "/comparisons/mem0-alternatives#mem0"
+    },
+    {
+      "source": "/comparisons/memblock",
+      "destination": "/comparisons"
+    },
+    {
+      "source": "/comparisons/memspan",
+      "destination": "/comparisons"
+    },
+    {
+      "source": "/comparisons/memsync",
+      "destination": "/comparisons"
+    },
+    {
+      "source": "/comparisons/message-queues",
+      "destination": "/comparisons"
+    },
+    {
+      "source": "/comparisons/palantir",
+      "destination": "/comparisons"
+    },
+    {
+      "source": "/comparisons/reducto",
+      "destination": "/comparisons"
+    },
+    {
+      "source": "/comparisons/textql",
+      "destination": "/comparisons"
+    },
+    {
+      "source": "/comparisons/zep",
+      "destination": "/comparisons/mem0-alternatives#zep"
+    },
     {
       "source": "/platform/private-beta",
       "destination": "/platform/alpha"

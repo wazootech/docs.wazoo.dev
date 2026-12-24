@@ -32,7 +32,8 @@ Worlds is deliberately narrow. It does not:
   configure.
 - Extract memory automatically. Memory in Worlds is curated. Facts enter a world
   deliberately, through import and patches, rather than being inferred from
-  transcripts.
+  transcripts. To load facts from PDFs or scanned forms, parse them first with a
+  tool such as [Reducto](https://reducto.ai), then import the result as RDF.
 - Run agents. Worlds is not an agent runtime. It is a context source that agents
   query through tool calls.
 - Replace your primary database. Worlds is a context engine, not a general
@@ -50,49 +51,36 @@ Worlds is deliberately narrow. It does not:
 | :------------------------------------------------------------- | :------------------------------ | :-------------------------------------- | :----------------------- | :--------------------- |
 | [Caura (formerly MemClaw)](/comparisons/memclaw)               | Governed fleet memory           | Hybrid search + knowledge graph         | Author & audit log       | Self-host or cloud     |
 | [CocoIndex](/comparisons/cocoindex)                            | Incremental data pipelines      | The target store's own search           | Per-row lineage          | Python library         |
-| [Cognee](/comparisons/cognee)                                  | Extracted graph + vector memory | Graph traversal + similarity            | Document, chunk & run    | Self-host or cloud     |
+| [Cognee](/comparisons/mem0-alternatives#cognee)                | Extracted graph + vector memory | Graph traversal + similarity            | Document, chunk & run    | Self-host or cloud     |
 | [DIY memory infra](/comparisons/diy-memory-infra)              | Custom stack                    | Custom                                  | Your job                 | You run it             |
-| [DIY triplestore](/comparisons/diy-triplestore)                | RDF graph                       | SPARQL                                  | Your job                 | You run it             |
-| [Document databases](/comparisons/document-databases)          | Semi-structured JSON docs       | Field queries & aggregations            | Document-level           | Managed or self-host   |
 | [GBrain](/comparisons/gbrain)                                  | Markdown notes + typed links    | Keyword, graph & vector search          | Cited notes              | Self-host or cloud     |
 | [Google Knowledge Catalog](/comparisons/google-dataplex)       | Data catalog + context graph    | Semantic search & context API           | Lineage metadata         | Google Cloud           |
 | [Google OKF](/comparisons/google-okf)                          | Markdown + YAML frontmatter     | File traversal & links                  | Source fields per note   | Open specification     |
-| [Google Search](/comparisons/google-search)                    | Knowledge Graph + Web Search    | Web search & Knowledge Panels           | Web URLs                 | Google-hosted          |
 | [Graphiti](/comparisons/graphiti)                              | Temporal knowledge graph        | Hybrid semantic, keyword & graph search | Bi-temporal edge windows | Self-host or Zep Cloud |
 | [Hermes Agent Memory](/comparisons/hermes)                     | Multi-tier memory & skills      | FTS5 search + system prompt             | Session / file           | Self-run agent runtime |
-| [Key-value stores](/comparisons/key-value-stores)              | High-speed key-value cache      | Key lookup; indexes in some             | None                     | Managed or self-host   |
 | [LangMem](/comparisons/langmem)                                | LangGraph memory toolkit        | Similarity, key & metadata filter       | None                     | SDK, self-managed      |
-| [Letta](/comparisons/letta)                                    | Stateful agent runtime          | File search & read tools                | Git history of files     | Self-host or cloud     |
+| [Letta](/comparisons/mem0-alternatives#letta)                  | Stateful agent runtime          | File search & read tools                | Git history of files     | Self-host or cloud     |
 | [LLM Wiki](/comparisons/llm-wiki)                              | Agent-compiled markdown wiki    | File traversal & wikilinks              | Article-level            | Vault files            |
-| [Maindex](/comparisons/maindex)                                | Shared memory graph             | Search over MCP or REST                 | Per fact, with history   | Managed                |
-| [Mem0](/comparisons/mem0)                                      | Extracted agent memories        | Semantic, keyword & entity search       | Per-memory history       | Hosted or self-host    |
-| [Memblock](/comparisons/memblock)                              | Typed memory blocks + graph     | Full-text, vector & graph walk          | Audit trail              | Library, self-managed  |
+| [Mem0](/comparisons/mem0-alternatives#mem0)                    | Extracted agent memories        | Semantic, keyword & entity search       | Per-memory history       | Hosted or self-host    |
 | [MemMachine](/comparisons/memmachine)                          | Graph + SQL hybrid              | Graph traversal + vectors               | Original episodes kept   | Self-host or cloud     |
 | [MemSearch](/comparisons/memsearch)                            | Markdown memory for agents      | Vector + BM25 hybrid search             | Links to transcripts     | Library, self-managed  |
-| [MemSpan](/comparisons/memspan)                                | Portable files                  | Dynamic file loading                    | None                     | Local files            |
-| [MemSync](/comparisons/memsync)                                | Extracted memories + profiles   | Similarity over embeddings              | Inference-verified       | Managed                |
-| [Message queues](/comparisons/message-queues)                  | Sequential event streams        | Log consumer offset streaming           | Stream log-level         | Managed or self-host   |
-| [Palantir Foundry](/comparisons/palantir)                      | Enterprise Object Ontology      | Proprietary Ontology APIs               | Pipeline / Lineage       | Enterprise SaaS        |
 | [Polygres](/comparisons/polygres)                              | Custom Postgres schemas + graph | `pgGraph` + `pgContext` SQL             | Relational lineage       | Managed or extensions  |
-| [Reducto](/comparisons/reducto)                                | Layout-aware document parser    | JSON extraction & chunk search          | Document bounding        | Cloud, VPC or on-prem  |
 | [Relational databases](/comparisons/relational-databases)      | Normalised SQL tables           | SQL queries & JOINs                     | Foreign key lineage      | Managed or self-host   |
 | [Supermemory](/comparisons/supermemory)                        | Extracted memories              | Search, memory graph                    | Partial                  | Hosted or self-host    |
-| [TextQL](/comparisons/textql)                                  | Ontology over your warehouse    | Natural language SQL & search           | Data catalog             | Cloud, VPC or on-prem  |
 | [Traditional triplestores](/comparisons/triplestores)          | Dedicated RDF graph engine      | Standard SPARQL 1.1                     | Quad-level               | Self-host or cloud     |
 | [TrustGraph](/comparisons/trustgraph)                          | RDF graph (auto-extracted)      | GraphRAG + SPARQL                       | Extraction traces        | Self-host              |
 | [Twilio Conversation Memory](/comparisons/twilio-memory-store) | Customer profiles               | Semantic + lexical recall               | By conversation ID       | Managed                |
 | [Vault-LD](/comparisons/vault-ld)                              | Markdown to/from RDF round-trip | RDF export, then your tools             | Note-level               | Open specification     |
 | [Vector databases](/comparisons/vector-databases)              | Embedding index                 | Nearest neighbors + filters             | Your metadata            | Usually hosted         |
-| [Zep](/comparisons/zep)                                        | Temporal knowledge graph        | Semantic, full-text & graph search      | Source episodes per fact | Hosted or your cloud   |
+| [Zep](/comparisons/mem0-alternatives#zep)                      | Temporal knowledge graph        | Semantic, full-text & graph search      | Source episodes per fact | Hosted or your cloud   |
 
 Polygres adds graph-style retrieval over Postgres records rather than RDF
 triples.
 
-The remaining alternatives cluster by model. LangMem, MemSearch, and MemSync
-recall mainly by embedding. Graph-shaped stores such as MemMachine combine a
-knowledge graph with SQL. Caura, Maindex, and Twilio Conversation Memory
-organize structure and access. MemSpan trades structure for portability. Among
-these products, TrustGraph and the triplestores also offer a
+The remaining alternatives cluster by model. LangMem and MemSearch recall mainly
+by embedding. Graph-shaped stores such as MemMachine combine a knowledge graph
+with SQL. Caura and Twilio Conversation Memory organize structure and access.
+Among these products, TrustGraph and the triplestores also offer a
 [fact graph](/worlds/index) you can query with SPARQL.
 
 ## When to choose Worlds
