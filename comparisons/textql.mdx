@@ -11,10 +11,10 @@ hidden: true
 |               | Worlds                                             | [TextQL](https://textql.com)                          |
 | :------------ | :------------------------------------------------- | :---------------------------------------------------- |
 | Primary role  | RDF knowledge graph & SPARQL context engine        | AI data analyst & warehouse semantic layer platform   |
-| Data model    | RDF triples in named graphs                        | SQL warehouse tables, semantic metrics, & catalog     |
-| Retrieval     | SPARQL graph queries, full-text, & vector fusion   | SQL generation, semantic search over warehouse schema |
+| Data model    | RDF triples in named graphs                        | SQL warehouse tables & an ontology kept in Git        |
+| Retrieval     | SPARQL, full-text, & vectors (with your own key)   | SQL generation, semantic search over warehouse schema |
 | Target domain | Persistent agent memory & verifiable domain graphs | Business intelligence, SQL analytics, & warehouse RAG |
-| Deployment    | Edge-ready adapters (LibSQL, Postgres) or Cloud    | Managed Cloud SaaS / Enterprise Warehouse integration |
+| Deployment    | Hosted, Cloudflare D1, or embedded SQLite          | Managed, your VPC, or on-premises                     |
 
 ## Overlap and shared capabilities
 
@@ -27,7 +27,9 @@ The core distinction is target substrate and query language:
 
 - TextQL focuses on corporate data warehouses (Snowflake, BigQuery, Databricks).
   It acts as an AI data analyst, translating natural language into SQL queries
-  against relational tables and semantic business metrics.
+  against relational tables. Its
+  [ontology](https://textql.com/products/ontology) keeps metric definitions and
+  business rules as files in Git, and other agents can read it over MCP.
 - Worlds is an RDF knowledge graph context engine. It manages persistent triple
   assertions, subject-predicate-object graphs, and SPARQL queries.
 
@@ -41,8 +43,7 @@ agents.
   graphs.
 - You require W3C standard SPARQL graph traversal across multi-hop entity
   relationships.
-- You want portable, edge-deployable graph storage via LibSQL, Turso, or
-  Postgres.
+- You want portable, edge-deployable graph storage on SQLite or Cloudflare D1.
 
 ## When TextQL fits
 

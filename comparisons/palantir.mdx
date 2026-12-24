@@ -11,19 +11,21 @@ hidden: true
 |                 | Worlds                                              | [Palantir Foundry](https://www.palantir.com/platforms/foundry/) / Ontology |
 | :-------------- | :-------------------------------------------------- | :------------------------------------------------------------------------- |
 | Data model      | RDF triples in named graphs                         | Enterprise Object Ontology & tabular data pipelines                        |
-| Primary surface | Developer-native API & agent tool calls             | Enterprise operational suits & analyst dashboards                          |
-| Query language  | Standard SPARQL + Hybrid (Vector, Full-Text, RDF)   | Proprietary Ontology APIs & Phonograph/Workshop                            |
+| Primary surface | Developer-native API & agent tool calls             | Operational applications, dashboards, SDKs, & MCP                          |
+| Query language  | SPARQL + full-text; vectors with your own key       | Ontology SDK (TypeScript, Python, Java) & APIs                             |
 | Target audience | AI agents and developers building agentic workflows | Large enterprise operations and data integration teams                     |
-| Deployment      | Hosted, Cloudflare D1, or embedded SQLite           | Heavy enterprise SaaS / dedicated multi-cloud tenant                       |
+| Deployment      | Hosted, Cloudflare D1, or embedded SQLite           | Enterprise platform                                                        |
 
 ## The philosophical difference
 
 [Palantir Foundry](https://www.palantir.com/platforms/foundry/) centers around
 an enterprise Object Ontology, a top-down operational digital twin that binds
 enterprise data sources, transactional pipelines, and user actions into business
-objects such as Aircraft, Supplier, and Work Order. It is designed to serve
-human analysts, executives, and enterprise workflows with heavy governance and
-integration.
+objects such as Aircraft, Supplier, and Work Order. It serves analysts,
+developers, and enterprise workflows with governance and integration, and can
+expose the Ontology to external agents through
+[Ontology MCP](https://www.palantir.com/docs/foundry/ontology-mcp/overview/),
+which is in beta.
 
 Worlds approaches knowledge from a developer-native, agent-first stance. Instead
 of acting as an all-encompassing enterprise operational platform, Worlds is a
@@ -31,9 +33,9 @@ lightweight context engine. Facts are asserted as RDF triples into named graphs
 and exposed directly to AI agents through hybrid search and SPARQL graph
 queries.
 
-Where Palantir provides a heavy end-to-end enterprise platform with UI
-applications, Worlds provides open, verifiable, edge-ready context
-infrastructure that agents can query deterministically.
+Where Palantir provides an end-to-end enterprise platform with UI applications,
+Worlds provides open, verifiable, edge-ready context infrastructure that agents
+can query deterministically.
 
 ## When Worlds fits
 

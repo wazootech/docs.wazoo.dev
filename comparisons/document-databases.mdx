@@ -12,8 +12,8 @@ hidden: true
 | Primary role  | RDF knowledge graph & SPARQL context engine          | Hierarchical JSON document storage & retrieval                                                                                                         |
 | Data model    | RDF triples/quads in named graphs                    | Semi-structured JSON/BSON documents                                                                                                                    |
 | Relationships | Explicit first-class graph edges with SPARQL queries | Embedded subdocuments or manual document references                                                                                                    |
-| Retrieval     | SPARQL graph queries, full-text, & vector fusion     | Field queries, aggregation pipelines, & key lookups                                                                                                    |
-| Provenance    | Recorded as data in named graphs                     | Document revision histories or custom fields                                                                                                           |
+| Retrieval     | SPARQL, full-text, & vectors (with your own key)     | Field queries, aggregation pipelines, & key lookups                                                                                                    |
+| Provenance    | Recorded as data in named graphs                     | Custom fields                                                                                                                                          |
 
 ## Overlap and shared capabilities
 
@@ -24,11 +24,11 @@ semi-structured metadata alongside content.
 The difference:
 
 - Document databases nest data hierarchically within document boundaries.
-  Cross-document relationships require manual references or expensive lookup
-  joins.
+  Cross-document relationships use references, resolved in your code or by
+  stages such as MongoDB's `$lookup` and `$graphLookup`.
 - Worlds connects atomic facts into a unified RDF graph.
   Subject-predicate-object triples allow agents to query relationships across
-  entity boundaries effortlessly.
+  entity boundaries.
 
 ## When Worlds fits
 
