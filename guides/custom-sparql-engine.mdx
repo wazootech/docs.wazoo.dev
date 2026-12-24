@@ -14,7 +14,8 @@ The `WorldsSdk` facade does not care which engine answers SPARQL. The
 | I need…                                     | Use                              | Install                              |
 | ------------------------------------------- | -------------------------------- | ------------------------------------ |
 | SPARQL over an in-memory or RDF/JS store    | `WazooSparqlEngine` (built-in)   | `@wazootech/sparql-engine`           |
-| Federation across multiple SPARQL endpoints | Comunica engine (this guide)     | `@comunica/query-sparql-rdfjs-lite`  |
+| Comunica over an RDF/JS store               | Comunica engine (this guide)     | `@comunica/query-sparql-rdfjs-lite`  |
+| Federation across multiple SPARQL endpoints | Comunica engine, full package    | `@comunica/query-sparql`             |
 | A custom backend (libSQL, Postgres, etc.)   | Implement the interface yourself | `@wazootech/sparql-engine` for types |
 
 ### Built-in engine (zero config)
@@ -44,8 +45,9 @@ Skip the rest of this guide unless you need a different engine.
 
 ### Custom engine (this guide)
 
-If you need Comunica's federation, actor system, or query-planning features,
-implement the interface yourself. It is a single method.
+If you need Comunica's actor system or query-planning features, implement the
+interface yourself. It is a single method. The package in this guide only
+queries RDF/JS stores. To federate, use `@comunica/query-sparql` in its place.
 
 ## The contract
 
@@ -128,7 +130,11 @@ interface ComunicaResult {
 export class ComunicaSparqlEngine implements SparqlEngineInterface {
   readonly #engine = new QueryEngine();
 
-  constructor(private readonly store: WazooSparqlEngineOptions["store"]) {}
+  readonly #store: WazooSparqlEngineOptions["store"];
+
+  constructor(store: WazooSparqlEngineOptions["store"]) {
+    this.#store = store;
+  }
 
   async execute(request: SparqlRequest): Promise<SparqlResponse> {
     return await this.#run(request);
@@ -137,7 +143,7 @@ export class ComunicaSparqlEngine implements SparqlEngineInterface {
   async #run(request: SparqlRequest): Promise<SparqlResponse> {
     const result = (await this.#engine.query(request.query, {
       // The built-in store's types leave out Node.js stream methods.
-      sources: [this.store as unknown as rdfjs.Store],
+      sources: [this.#store as unknown as rdfjs.Store],
       baseIRI: request.baseIri,
     })) as ComunicaResult;
 
@@ -198,8 +204,8 @@ That is the complete adapter — about 50 lines. The key pieces:
   binding term into the `SparqlValue` wire format the interface expects.
 - **`#select`** reads Comunica's variable metadata to get the column names, then
   iterates the async bindings stream and builds `SparqlBinding[]`.
-- **`#boolean`**, **`#quads`**, and **`void`** are one-liners that delegate to
-  Comunica's `execute()`.
+- **The `boolean`, `quads`, and `void` cases** delegate to Comunica's
+  `execute()`.
 
 ## Adding timeout and abort support
 
