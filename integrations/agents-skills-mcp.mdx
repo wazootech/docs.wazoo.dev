@@ -15,8 +15,25 @@ Agents connect to Worlds through two REST surfaces:
   [search](/worlds/search), [pattern queries](/worlds/query), and
   [export](/console/export) using a `wzw_` token.
 
-The MCP protocol is part of this agent-native surface. The REST endpoints above
-are the stable way to reach it today.
+## Use the MCP server
+
+Agents that support MCP over HTTP can connect to `https://api.wazoo.dev/mcp`.
+Send a platform token that has the `worlds.read` scope:
+
+```http
+Authorization: Bearer wzp_...
+```
+
+The server only reads. It has four tools:
+
+| Tool                   | What it does                                            |
+| :--------------------- | :------------------------------------------------------ |
+| `wazoo_list_worlds`    | Lists your worlds                                       |
+| `wazoo_search_worlds`  | Searches a world                                        |
+| `wazoo_sparql_query`   | Runs a SPARQL query on a world                          |
+| `wazoo_get_provenance` | Shows when, by which key, and from what a fact was made |
+
+To write facts, use the CLI or the data plane.
 
 ## Try the agent site
 

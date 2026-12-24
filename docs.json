@@ -167,6 +167,7 @@
         "pages": [
           "comparisons/index",
           "comparisons/mem0-alternatives",
+          "comparisons/memclaw",
           "comparisons/cocoindex",
           "comparisons/cognee",
           "comparisons/diy-memory-infra",
@@ -185,7 +186,6 @@
           "comparisons/maindex",
           "comparisons/mem0",
           "comparisons/memblock",
-          "comparisons/memclaw",
           "comparisons/memmachine",
           "comparisons/memsearch",
           "comparisons/memspan",
@@ -297,10 +297,10 @@
           },
           {
             "label": "API reference",
-            "href": "/reference"
+            "href": "/worlds-api/worlds/list-worlds"
           },
           {
-            "label": "Worlds CLI reference",
+            "label": "Wazoo CLI reference",
             "href": "/reference/cli"
           },
           {
@@ -414,15 +414,15 @@
     },
     {
       "source": "/wiki/:slug*",
-      "destination": "/projects/wiki/:slug*"
+      "destination": "/projects/wiki"
     },
     {
       "source": "/linked-markdown/:slug*",
-      "destination": "/projects/linked-markdown/:slug*"
+      "destination": "/projects/linked-markdown"
     },
     {
       "source": "/memsdk/:slug*",
-      "destination": "/projects/memsdk/:slug*"
+      "destination": "/projects/memsdk"
     },
     {
       "source": "/what-were-building",
