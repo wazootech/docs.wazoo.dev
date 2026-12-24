@@ -35,12 +35,27 @@ List all worlds owned by your account.
 wazoo worlds list
 ```
 
+### `wazoo worlds top`
+
+Watch all your worlds in a table that refreshes until you press q.
+
+```bash
+wazoo worlds top
+```
+
 ## Data operations
+
+These commands need a [world token](/console/tokens) (`wzw_`). Pass it with
+`--token`, because `WAZOO_API_TOKEN` takes priority over `WORLDS_TOKEN`:
+
+```bash
+wazoo worlds search <worldId> --query "agent architecture" --token "$WORLDS_TOKEN"
+```
 
 ### `wazoo worlds import`
 
 Import text, files, or RDF knowledge graph data into a world. Supports Turtle,
-JSON-LD, N-Triples, N-Quads, and Trig.
+N-Triples, N-Quads, and Trig.
 
 ```bash
 wazoo worlds import <worldId> --file ./data.ttl
@@ -48,15 +63,18 @@ wazoo worlds import <worldId> --file ./data.ttl
 
 ### `wazoo worlds export`
 
-Export world graph quads/triples.
+Export world graph quads/triples. `--format` takes a
+[content type](/console/export#use-the-api). The command exports 100 quads
+unless you set `--limit`, and does not say when it leaves some out.
 
 ```bash
-wazoo worlds export <worldId> --format turtle
+wazoo worlds export <worldId> --format text/turtle --limit 10000
 ```
 
 ### `wazoo worlds search`
 
-Perform hybrid vector + graph pattern search across world memory.
+Search the text of a world's facts by keyword, and also by meaning if the world
+has [your own embedding key](/guides/byok-embeddings).
 
 ```bash
 wazoo worlds search <worldId> --query "agent architecture"
@@ -68,4 +86,22 @@ Execute raw graph queries and pattern matching (SPARQL) against a world graph.
 
 ```bash
 wazoo worlds sparql <worldId> --query "SELECT * WHERE { ?s ?p ?o } LIMIT 10"
+```
+
+### `wazoo worlds update`
+
+Turn provenance or SHACL checks on or off for a world.
+
+```bash
+wazoo worlds update <worldId> --provenance on
+wazoo worlds update <worldId> --shacl off
+```
+
+### `wazoo worlds provenance`
+
+Show when a subject's facts were written, by which API key, and from what
+source. Facts written while provenance was off have no record.
+
+```bash
+wazoo worlds provenance <worldId> --subject "https://example.org/bob"
 ```
