@@ -1,0 +1,360 @@
+---
+title: "Connect your own Cloudflare account"
+description:
+  "Store your worlds in your own Cloudflare account, and keep using the Wazoo
+  Console and APIs."
+hidden: true
+---
+
+<Warning>
+  Draft. Don't publish this page before connecting is turned on. The boxes that
+  start with "To confirm in the trial" mark what nobody has checked on a real
+  free Cloudflare account yet. Replace each one with the result.
+</Warning>
+
+You can store new worlds in your own Cloudflare account. The Console, the APIs
+and your tokens work as before. Wazoo keeps no copy of the facts there.
+
+## Who needs it
+
+You don't need it to start: Wazoo stores one world for a new account. Connect
+Cloudflare if you want one of these:
+
+- More worlds. You can have up to 10 in total, wherever they are stored.
+- Your facts in your own account.
+
+Accounts created before December 24, 2026 (UTC) can already have 10 worlds
+stored by Wazoo.
+
+|                       | Stored by Wazoo                     | In your Cloudflare account                 |
+| :-------------------- | :---------------------------------- | :----------------------------------------- |
+| Worlds                | 1, or 10 for older accounts         | Up to 10, together with the others         |
+| Storage and daily use | [Wazoo's limits](/platform/pricing) | The limits of your Cloudflare plan         |
+| Who pays for them     | Free during the alpha               | You, if you go over Cloudflare's free plan |
+
+## What you allow
+
+Cloudflare asks you to give Wazoo access to these, in the account you choose:
+
+- Every Worker. Required.
+- Every D1 database. Required.
+- Vectorize indexes. Optional, for search by meaning.
+
+Each permission covers the whole account. Wazoo uses the access only for what it
+creates itself, and gives it up when the setup ends. If that can't be confirmed,
+the Console tells you and links to the page in Cloudflare where you can revoke
+it.
+
+After the setup, Wazoo keeps a key to its own Worker, the name and ID of your
+Cloudflare account, and the names of what it created. The key works for the
+Wazoo database and search index, and for nothing else in your account.
+
+If you use a separate Cloudflare account for Wazoo, the access covers only what
+is in that account.
+
+## What Wazoo creates
+
+| In your account   | What it is for                                        | Name                                   |
+| :---------------- | :---------------------------------------------------- | :------------------------------------- |
+| A D1 database     | The facts and the keyword search index of your worlds | `wazoo-` and random letters and digits |
+| A Worker          | Passes data between Wazoo and the database            | `wazoo-` and random letters and digits |
+| A Vectorize index | Search by meaning, if you allow it                    | `wazoo-` and random letters and digits |
+
+All worlds share the one database. Settings shows the exact names and the ID of
+the database.
+
+Wazoo still stores your account, your tokens, and the names and settings of your
+worlds. Your facts pass through Wazoo when you use them.
+
+## Connect
+
+You need a Cloudflare account that has a `workers.dev` address. If you never
+used Workers, open Workers & Pages in the Cloudflare dashboard once. The free
+plan is enough to connect.
+
+<Steps>
+  <Step title="Start in the Console">
+    In the [Console](https://console.wazoo.dev), open Settings. In the
+    Cloudflare card, click **Connect Cloudflare**, then **Continue to
+    Cloudflare**.
+  </Step>
+  <Step title="Allow access">
+    Sign in to Cloudflare, choose the account, and allow the access. Do this
+    within 10 minutes. If you give access to several accounts, Wazoo asks which
+    one to use, and you sign in once more.
+  </Step>
+  <Step title="Wait for the setup">
+    It can take over a minute. If you close the page, Settings shows how far the
+    setup is. If it stops halfway, click **Continue the setup**. Nothing is
+    created twice.
+  </Step>
+  <Step title="Create a world">
+    When the card says Connected, every new world is stored in your account. The
+    form for a new world says so too. Worlds you already have stay where they
+    are.
+  </Step>
+</Steps>
+
+<Warning>
+  To confirm in the trial: that the free plan is enough to connect, what
+  Cloudflare's page looks like, how you choose an account there, and how long
+  the setup takes.
+</Warning>
+
+## Turn on search by meaning
+
+Keyword search works at once. Search by meaning needs two more things:
+
+- The Vectorize index. If you didn't allow it, click **Allow search by meaning**
+  in Settings.
+- Your own embedding key. See
+  [Set up bring-your-own-key embeddings](/guides/byok-embeddings).
+
+## Limits of Cloudflare's free plan
+
+Your Cloudflare plan counts what your worlds use, together with everything else
+in that account. Wazoo's own storage and daily write limits don't apply to these
+worlds. One import still takes up to 10,000 facts and 5 MB.
+
+| Cloudflare's free plan                                                           | Limit                                                |
+| :------------------------------------------------------------------------------- | :--------------------------------------------------- |
+| [Worker requests](https://developers.cloudflare.com/workers/platform/limits/)    | 100,000 a day                                        |
+| [Rows written in D1](https://developers.cloudflare.com/d1/platform/pricing/)     | 100,000 a day                                        |
+| [Rows read in D1](https://developers.cloudflare.com/d1/platform/pricing/)        | 5 million a day                                      |
+| [Size of one D1 database](https://developers.cloudflare.com/d1/platform/limits/) | 500 MB                                               |
+| [Stored vectors](https://developers.cloudflare.com/vectorize/platform/pricing/)  | 5 million dimensions, about 3,200 of Wazoo's vectors |
+| [Queried vectors](https://developers.cloudflare.com/vectorize/platform/pricing/) | 30 million dimensions a month                        |
+
+The daily limits start again at 00:00 UTC. A paid Cloudflare plan raises them.
+
+How much you write matters more than how often you ask. These are estimates of
+what a free account can do in a day if it does only that:
+
+| Use                                       | About           | What runs out |
+| :---------------------------------------- | :-------------- | :------------ |
+| Import texts, 100 or more at a time       | 8,000 facts     | Rows written  |
+| Add facts one by one                      | 6,500 facts     | Rows written  |
+| Import links between things               | 11,000 facts    | Rows written  |
+| Queries about one thing                   | 100,000         | Requests      |
+| Queries over a whole world of 1,200 facts | 1,300           | Rows read     |
+| Keyword searches                          | 2,000 to 29,000 | Rows read     |
+| Exports of 1,200 facts                    | 500             | Rows read     |
+
+A keyword search reads more rows when many texts match, also in your other
+worlds in the same database.
+
+When a limit is reached, your facts stay in the database, but requests to your
+worlds can fail. The API then returns `503` with the code `SERVICE_UNAVAILABLE`,
+and its message names the limit. Settings names it too:
+
+| What is used up            | What to do                                                                                                 |
+| :------------------------- | :--------------------------------------------------------------------------------------------------------- |
+| Requests of the day        | Wait until 00:00 UTC, or move to a paid Cloudflare plan.                                                   |
+| Rows read or written today | Wait until 00:00 UTC, or move to a paid Cloudflare plan.                                                   |
+| Size of the Wazoo database | Delete facts, or move to a paid plan. A deleted world frees its space only after 30 days.                  |
+| D1 storage of the account  | Delete other databases that you don't need, or move to a paid plan. Don't delete the one with your worlds. |
+
+Then click **Check again** in Settings. You don't need to sign in to Cloudflare
+again.
+
+When the vectors are used up, Wazoo can't name that limit. Look at Vectorize in
+the Cloudflare dashboard.
+
+<Warning>
+
+To confirm in the trial:
+
+- The estimates in the table. They were counted on a local copy, not on a real
+  account.
+- How much search by meaning you can use. It isn't in the table.
+- Whether Wazoo's Worker stays within 10 ms of CPU time per request, the limit
+  of the free plan, also for large imports and exports.
+
+</Warning>
+
+## How much one query can read
+
+One query of a world in your Cloudflare account can read about 40,000 short
+facts, or about 15,000 facts with 1 KB of text each. These are estimates from
+local measurements. This limit doesn't apply to worlds stored by Wazoo.
+
+Above it, the API returns `503` with the code `SERVICE_UNAVAILABLE` and says to
+ask for less. Repeating the same query doesn't help. Every fact that the query
+reads counts, not only the results, so `LIMIT`, `FILTER` and `COUNT` don't make
+it smaller. Do this instead:
+
+1. [Search](/worlds/search) for the thing you want to know about.
+1. Query with its ID as the subject or object. Wazoo then reads only the facts
+   about it.
+
+For example, this reads the facts about one thing:
+
+```sparql title="Read the facts about one thing"
+SELECT ?p ?o WHERE { <https://example.com/ethan> ?p ?o }
+```
+
+To read a whole world, [export](/console/export) it.
+
+## If a write has no clear answer
+
+If your Cloudflare account doesn't answer in time, Wazoo asks it again for a few
+seconds. If it still can't tell whether a write was done, the API returns `503`
+and says to check the world first. Search for a fact from that write before you
+repeat it. Importing the same facts again adds only the ones that are missing.
+
+## Update
+
+Wazoo keeps no access to your account, so it can't update its Worker by itself.
+When there is a new version, Settings shows **Update**. Click it and sign in to
+Cloudflare again. Your worlds stay as they are.
+
+## Disconnect
+
+Click **Disconnect** in Settings. Wazoo deletes its key and nothing in your
+Cloudflare account.
+
+- Your worlds stay in your list and in your database, but can't be opened. They
+  still count toward the 10.
+- New worlds are stored by Wazoo again, within the limit for your account.
+- To use the worlds again, connect the same Cloudflare account.
+- To connect another account instead, delete the worlds of the first one in the
+  Console. To keep them, [move them](#move-an-existing-world) before you
+  disconnect.
+
+The Worker stays in your account. To end Wazoo's access from the Cloudflare
+side, delete it.
+
+## Remove everything
+
+1. [Export](/console/export) the worlds you want to keep.
+1. Delete the worlds in the Console.
+1. Disconnect. The dialog lists what is left in Cloudflare. Note the names.
+1. In the Cloudflare dashboard, delete everything with those names: Workers, D1
+   databases and the Vectorize index.
+
+Until you delete them, they can still cost you money. Deleting your Wazoo
+account also leaves them there, and the last dialog lists them.
+
+If you delete a world but keep the connection, Wazoo erases its facts from your
+database after 30 days. Until then, you can restore the world.
+
+## If something happens to the database
+
+Only facts in the database are at risk. Your Wazoo account, tokens, world names
+and worlds stored by Wazoo are not affected.
+
+| What happened                                | What is lost                                                     | What to do                                                                             |
+| :------------------------------------------- | :--------------------------------------------------------------- | :------------------------------------------------------------------------------------- |
+| You deleted the database                     | Nothing yet, if you restore it within 7 days. Wazoo has no copy. | [Restore the deleted database](#restore-a-deleted-database).                           |
+| It was emptied, not deleted                  | Nothing yet, if you go back in time.                             | [Go back to an earlier moment](#go-back-to-an-earlier-moment).                         |
+| You restored it to an earlier moment         | Every change since then. Newer worlds are empty.                 | Import what is missing. [Reindex](/console/reindex) worlds that use search by meaning. |
+| Something was added to it or changed         | Nothing. Wazoo stops using it, to protect your facts.            | Remove what Settings lists, or restore the database. Then click **Check again**.       |
+| Facts were changed or deleted in it directly | Those facts. Wazoo can't tell that they changed.                 | Restore the database, or import the facts again.                                       |
+| You deleted the Worker                       | Nothing.                                                         | Sign in to Cloudflare again from Settings.                                             |
+
+If you can't restore the database, click **Start empty** in Settings. Starting
+empty gives up the lost worlds for good and uses an empty database. Wazoo can't
+use the old database after that, even if you restore it. Wazoo never does this
+without asking you.
+
+Wazoo may ask you to connect Cloudflare again first, to look for the old
+database once more. If the database was deleted, start empty within 15 minutes
+after that.
+
+Export worlds that you can't afford to lose.
+
+Settings says "Database lost" both when the database was deleted and when it was
+emptied. To tell which, look for the database ID from Settings in the Cloudflare
+dashboard. If it is still there, and you didn't just restore it, the database
+was emptied.
+
+### Restore a deleted database
+
+Cloudflare can restore a deleted database for 7 days after it was deleted.
+
+1. In Settings, copy the command under "To restore a deleted database". It has
+   the ID of your database in it:
+
+   ```bash title="Restore a deleted database"
+   npx cf@latest d1 undelete <database_id>
+   ```
+
+1. Run it in your terminal, signed in to the same Cloudflare account.
+1. In Settings, click **Connect Cloudflare again** and choose that account. If
+   you haven't done this since the deletion, **Check again** is enough.
+
+Wazoo then uses the database again, with its worlds. If Wazoo made a new, empty
+database in the meantime, Settings names it as unused once the connection works.
+You can delete that one in Cloudflare.
+
+If Settings says that the Worker doesn't answer, it shows the command too. Use
+it only if you deleted the database.
+
+This also works after you disconnect: restore the database with the ID from
+Settings, then click **Connect again** and choose the same account.
+
+### If only a copy is left
+
+Wazoo never uses a copy of its database, because a copy can be older. If the
+original is gone or empty and your account has a copy, connecting stops, changes
+nothing and names the copy.
+
+Restore the original, then connect Cloudflare again. If you can't, contact the
+team at [wazoo.dev/meet](https://wazoo.dev/meet) before you delete the copy. It
+may hold the only facts that are left.
+
+Connecting also stops if more than 10 other databases have names like the Wazoo
+database. Delete those that you don't need, but none that may hold your worlds.
+Then connect again.
+
+### Go back to an earlier moment
+
+D1 [Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/)
+takes a database that still exists back to any moment of the last 7 days on
+Cloudflare's free plan, or 30 days on the paid plan. It replaces the whole
+database, so all your worlds go back together.
+
+```bash title="Go back to an earlier moment"
+npx wrangler d1 time-travel restore <database_name> --timestamp=<unix_timestamp>
+```
+
+Then click **Check again** in Settings. Don't delete an emptied database: after
+you restore a deleted one, Time Travel can't go back to a moment before that.
+
+<Warning>
+
+To confirm in the trial:
+
+- That a deleted database can be restored in each case above, and that it keeps
+  its ID.
+- What Settings shows right after you delete the database or the Worker, before
+  you sign in again.
+- That a database that went back in time works again without a new sign-in.
+
+</Warning>
+
+## Move an existing world
+
+Connecting doesn't move worlds that you already have. To move one:
+
+1. Connect your Cloudflare account.
+1. Create a new world. It is stored in your account.
+1. Follow [Move a world](/guides/move-a-world), with the new world as the
+   target.
+1. Compare the two worlds, then delete the old one.
+
+To move a world back, export it to a file first. Then disconnect, create a new
+world, and import the file. Wazoo's [limits](/platform/pricing) apply to the new
+world.
+
+<Warning>
+  To confirm in the trial: how large a world you can move in one day on
+  Cloudflare's free plan, estimated from a small one, and that the script
+  continues when you run it again after a stop.
+</Warning>
+
+## Next steps
+
+- [Set up bring-your-own-key embeddings](/guides/byok-embeddings)
+- [Move a world](/guides/move-a-world)
+- [Pricing](/platform/pricing)
