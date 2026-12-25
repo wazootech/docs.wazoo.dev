@@ -66,7 +66,9 @@ SELECT ?task WHERE { ?task ex:status "blocked" }
 ```
 
 Keep the filter for numbers and dates: `FILTER(?n = 1)` also finds `1.0`, but
-the pattern `?s ?p 1` finds only `1`.
+the pattern `?s ?p 1` finds only `1`. The same goes for text with a language
+tag: the pattern `?s ?p "Paris"` does not find `"Paris"@en`, but
+`FILTER(STR(?name) = "Paris")` does.
 
 ### Name several subjects
 
@@ -89,9 +91,10 @@ SELECT ?task ?name WHERE {
 }
 ```
 
-Each branch is its own request. In a world with 2,000 names, `UNION` was faster
-for 5 subjects, about as fast as `VALUES` for 10, and slower for 20. For more
-than about 10 subjects, use `VALUES`.
+Without `BIND`, the results don't say which task a name belongs to.
+
+Each branch is its own request, and they run one after another. In this world,
+`VALUES` always took 3 requests. For more than about 3 subjects, use `VALUES`.
 
 ### Follow a link
 
@@ -140,23 +143,35 @@ them in your own code, or start from one person.
 
 ### Ask for what is missing
 
-Use `NOT EXISTS`:
+{/* NOT EXISTS reads everything until worlds-api runs a release with https://github.com/wazootech/sparql-engine/pull/420. Measure again then. */}
 
-```sparql title="Reads 210 rows in 2 requests"
+Use `MINUS`. `FILTER EXISTS` and `FILTER NOT EXISTS` currently read all facts of
+the graph:
+
+```sparql title="Reads 9,884 rows in 11 requests"
 SELECT ?task WHERE {
   ?task ex:partOf ex:release .
   FILTER NOT EXISTS { ?task ex:due ?due }
 }
 ```
 
-Keep patterns that belong together in one `NOT EXISTS`. This query finds the
-people who have no blocked task. Split into two, it would ask something else. It
-reads the default graph once.
+```sparql title="Reads 210 rows in 2 requests"
+SELECT ?task WHERE {
+  ?task ex:partOf ex:release .
+  MINUS { ?task ex:due ?due }
+}
+```
 
-```sparql title="Reads 9,072 rows in 10 requests"
+`MINUS` must share a variable with the patterns before it, here `?task`.
+Otherwise it removes nothing.
+
+Keep patterns that belong together in one `MINUS`. This query finds the people
+who have no blocked task. Split into two, it would ask something else.
+
+```sparql title="Reads 2,208 rows in 5 requests"
 SELECT ?person WHERE {
   ?person a schema:Person .
-  FILTER NOT EXISTS { ?task ex:status "blocked" ; ex:assignee ?person }
+  MINUS { ?task ex:status "blocked" ; ex:assignee ?person }
 }
 ```
 
@@ -197,11 +212,15 @@ WHERE { OPTIONAL { ex:task-7 ex:status ?old } }
 
 ```sparql title="Insert only if there is no value"
 INSERT { ex:task-7 ex:reviewed true }
-WHERE { FILTER NOT EXISTS { ex:task-7 ex:reviewed ?any } }
+WHERE {
+  OPTIONAL { ex:task-7 ex:reviewed ?any }
+  FILTER(!BOUND(?any))
+}
 ```
 
-In a named graph, put `GRAPH` inside `OPTIONAL` or `NOT EXISTS`, not around it.
-Around it, nothing is written while the graph is empty.
+In a named graph, put `GRAPH` inside `OPTIONAL`, not around it. In standard
+SPARQL, an update with `GRAPH` around it writes nothing while the graph is
+empty.
 
 ```sparql title="Replace a value in a graph"
 DELETE { GRAPH ex:notes { ex:task-7 ex:note ?old } }
@@ -217,7 +236,7 @@ write, add a [SHACL shape](/worlds/update#rdf-patches) that allows one value:
 
 ```sparql title="Allow one status for each task"
 INSERT DATA {
-  GRAPH <https://wazoo.dev/ns/worlds#shapes> {
+  GRAPH <https://schema.wazoo.dev/ShapesGraph> {
     ex:TaskShape a sh:NodeShape ;
       sh:targetClass ex:Task ;
       sh:property ex:OneStatus .
@@ -256,10 +275,10 @@ Run a SPARQL SELECT or ASK query on a world's RDF graph.
 Each triple pattern is read on its own, using only the constants written in it. To keep queries fast and right:
 - Give each pattern a constant subject or object when you can. If the subject is a variable, name the predicate.
 - Unknown IRI? Use wazoo_search_worlds first. Unknown predicates? Read one item: SELECT ?p ?o WHERE { <item> ?p ?o }.
-- Write known values in the pattern, not in FILTER, VALUES or BIND. For up to about 10 known subjects, use one UNION branch each. Keep FILTER for numbers and dates.
+- Write known values in the pattern, not in FILTER, VALUES or BIND. For 2 or 3 known subjects, use one UNION branch each and name the subject in it: { <item> schema:name ?name BIND(<item> AS ?s) }. For more, use VALUES. Keep FILTER for numbers, dates and text that may have a language tag: FILTER(STR(?name) = "Paris").
 - Use a path only from a constant with up to about 10 links: <task> ex:assignee/schema:name ?name. Otherwise write one pattern for each step.
 - Do not send a path with a variable at both ends. It starts at every item in the world and can time out, also with + or *. In place of ?a ex:reportsTo+ ?b, send ?a ex:reportsTo ?b and follow the links yourself.
-- For missing facts, use NOT EXISTS. Keep patterns that belong together in one NOT EXISTS.
+- For missing facts, use MINUS with a shared variable: ?task a ex:Task MINUS { ?task ex:due ?due }. Keep patterns that belong together in one MINUS. NOT EXISTS reads the whole world.
 - Only the default graph is searched unless you write GRAPH <name>. GRAPH ?g reads the whole world: use it once, to find the graph.
 - LIMIT and COUNT do not reduce what is read. At most 1,000 rows come back, with no warning. If you need more, COUNT first, then page with ORDER BY, LIMIT and OFFSET.
 - After QUERY_TIMEOUT or QUERY_TOO_LARGE, add a constant or split the query. Do not resend it.
