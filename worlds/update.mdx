@@ -56,10 +56,11 @@ relationship, the engine performs a patch:
 2. Addition: Insert the new triple.
 
 This process is atomic. A hosted world checks every write against its SHACL
-shapes, the facts in its graph `https://wazoo.dev/ns/worlds#shapes`. A patch
-that breaks them gets a 422 that says what is wrong, and nothing is stored. The
-check is on by default; set `shacl: false` on a world to turn it off. A world
-without shapes accepts every write as before.
+shapes, the facts in its graph `https://schema.wazoo.dev/ShapesGraph`. Shapes at
+the older address, `https://wazoo.dev/ns/worlds#shapes`, count too. A patch that
+breaks them gets a 422 that says what is wrong, and nothing is stored. The check
+is on by default; set `shacl: false` on a world to turn it off. A world without
+shapes accepts every write as before.
 
 ## Update strategies
 
