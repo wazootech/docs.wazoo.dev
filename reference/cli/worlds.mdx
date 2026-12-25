@@ -63,13 +63,17 @@ wazoo worlds import <worldId> --file ./data.ttl
 
 ### `wazoo worlds export`
 
-Export world graph quads/triples. `--format` takes a
-[content type](/console/export#use-the-api). The command exports 100 quads
-unless you set `--limit`, and does not say when it leaves some out.
+Export all facts stated in a world, without the facts it inferred. `--format`
+takes a [content type](/console/export#use-the-api) or a short name such as
+`turtle`. For a backup, use `nquads`: the default, `json`, leaves out datatypes
+and languages.
 
 ```bash
-wazoo worlds export <worldId> --format text/turtle --limit 10000
+wazoo worlds export <worldId> --format nquads > world.nq
 ```
+
+With `--limit`, the command exports at most that many facts, and says when it
+leaves some out. Before version 0.1.2, it exported 100 unless you set `--limit`.
 
 ### `wazoo worlds search`
 
