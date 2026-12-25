@@ -77,8 +77,8 @@ wazoo worlds sparql "$WORLD_ID" \
 wazoo worlds update "$WORLD_ID" --provenance on --token "$WORLDS_TOKEN"
 wazoo worlds import "$WORLD_ID" --file notes.ttl --source grok-bot --token "$WORLDS_TOKEN"
 
-# Export up to 1,000 facts as Turtle (the default is 100)
-wazoo worlds export "$WORLD_ID" --format text/turtle --limit 1000 --token "$WORLDS_TOKEN"
+# Export all stated facts as Turtle
+wazoo worlds export "$WORLD_ID" --format turtle --token "$WORLDS_TOKEN"
 ```
 
 ## Use Worlds in routines
