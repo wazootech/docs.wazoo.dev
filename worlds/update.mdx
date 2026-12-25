@@ -22,7 +22,9 @@ from what source. It is off by default. Turn it on and read it with the
 
 The hosted API has two mutation paths: the [import endpoint](/console/import)
 and SPARQL UPDATE through [SPARQL](/worlds/query). Both require an API key with
-the `data:write` scope. To add facts, send quads to import:
+the `data:write` scope. For updates that replace a value or insert it only once,
+see [Write data](/worlds/fast-queries#write-data). To add facts, send quads to
+import:
 
 ```bash
 curl -s -X POST "https://data.wazoo.dev/worlds/w_01jd8x5mqv7k3n9r2t4w6y8z0b/import" \

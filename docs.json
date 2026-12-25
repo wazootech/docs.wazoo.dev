@@ -101,6 +101,7 @@
           "worlds/first-query",
           "worlds/search",
           "worlds/query",
+          "worlds/fast-queries",
           "worlds/update",
           "worlds/client"
         ]
