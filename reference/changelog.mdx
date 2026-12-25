@@ -7,6 +7,25 @@ Notable user-facing changes to the Wazoo platform and packages, newest first.
 The Platform API and Worlds API deploy continuously, so their entries use the
 deployment date. Package entries use the version published to npm.
 
+## 2026-12-25
+
+### Higher limits
+
+#### Changed
+
+- A stored quad now uses about 13 rows of the daily limit instead of 9, because
+  each World has four more indexes, which make reads faster
+  ([#389](https://github.com/wazootech/worlds-api/pull/389)).
+- The daily limits rise by half, to 75,000 rows on the free plan and 1,500,000
+  on Pro, so you can store about as much a day as before
+  ([#276](https://github.com/wazootech/wazoo-api/pull/276)).
+- A World can store 37.5 MB instead of 30 MB. All your Worlds together can store
+  75 MB instead of 60 MB, or 375 MB instead of 300 MB if your account was created
+  before December 24, 2026 (UTC). See [Storage](/platform/pricing#storage).
+- A small database that you connected from your own Cloudflare account gets the
+  same indexes when it is next opened. That uses up to 20,000 written rows of
+  your Cloudflare account, once.
+
 ## 2026-12-19
 
 ### [Worlds SDK 0.16.4](https://github.com/wazootech/worlds-sdk-ts/blob/main/packages/sdk/CHANGELOG.md)
