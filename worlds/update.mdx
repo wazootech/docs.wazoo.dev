@@ -42,10 +42,13 @@ unstructured text chunks instead.
 
 ## Mutation and state
 
-Every update to a world is a transaction that adds and removes facts. You can
-query the current state; earlier states are not retained. To keep a record of
-how information changed, write it as facts, for example a timestamp or a
-superseded-by property.
+Every update to a world is a transaction that adds and removes facts. Delete a
+fact from its graph and it no longer shows up in queries, search or exports. A
+plain `DELETE WHERE` matches only the default graph, so for a fact in a named
+graph, match it with `GRAPH ?g` or name the graph. Otherwise the delete can
+report success and leave the fact in place. You can query the current state;
+earlier states are not retained. To keep a record of how information changed,
+write it as facts, for example a timestamp or a superseded-by property.
 
 ### RDF patches
 

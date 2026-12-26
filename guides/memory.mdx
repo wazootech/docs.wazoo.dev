@@ -2,14 +2,14 @@
 title: "How Worlds memory works"
 description:
   "The memory pipeline: extract claims from experience, store them with
-  provenance, retrieve them three ways, and audit what an agent believes."
+  provenance, and retrieve them three ways."
 ---
 
 Vector memory retrieves whatever text is most similar to a query and hopes it is
 true. Stuffing raw transcripts into context is expensive and equally
 unverifiable. The Worlds memory pipeline takes a different route: distill
-experience into discrete claims, store each one in a knowledge graph with its
-source attached, and let the agent query exactly what it needs.
+experience into discrete claims, store each one in a knowledge graph, keep its
+source when you record it, and let the agent query exactly what it needs.
 
 This guide explains the four stages of that pipeline and what each one buys you.
 It pairs with the [neurosymbolic approach](/guides/neurosymbolic) guide, which
@@ -33,8 +33,11 @@ flowchart LR
     G -->|SPARQL| AG
 ```
 
-Each claim carries its source, so any fact the agent uses can be traced back and
-audited. The sections below walk through the stages.
+Worlds can keep the source of each fact. Turn on
+[provenance](/reference/cli/worlds#wazoo-worlds-provenance) for your world, or
+store each source in its own graph. Worlds stores the current facts. To keep
+history, store the old and new versions as separate facts, each with a date and
+a source. The sections below walk through the stages.
 
 ## Extract: experience becomes claims
 
@@ -52,19 +55,20 @@ precisely the ones a turn needs and provenance can point at exactly one
 statement. Extraction quality is the ceiling on memory quality: whatever the
 extractor fails to notice never reaches the graph.
 
-## Ground: provenance on every claim
+## Ground: provenance
 
-Each claim lands in the world's RDF graph with its source attached: which
-document, conversation, or trajectory it came from. When a claim has been tested
-against reality, the evidence records that too, including failed attempts. A
-rule that eight trajectories contradicted reads differently from a rule one
-trajectory suggested, and the graph keeps both distinguishable.
+A claim can land in the world's RDF graph with its source: which document,
+conversation, or trajectory it came from. Provenance is off by default, and a
+source sent while it is off is not saved. When a claim has been tested against
+reality, the evidence records that too, including failed attempts. A rule that
+eight trajectories contradicted reads differently from a rule one trajectory
+suggested, and the graph keeps both distinguishable.
 
 This is what makes fact checking a property of the memory instead of a separate
-process. Asking "why does the agent believe this" is a query, not an archaeology
-project. It also enables a pattern that falls out for free: rules with repeated
-failed evidence can surface as explicit cautions, so an agent knows not just
-what works but what has verifiably failed before.
+process. If you store the source with a fact, one query shows where that fact
+came from. It also enables a pattern that falls out for free: rules with
+repeated failed evidence can surface as explicit cautions, so an agent knows not
+just what works but what has verifiably failed before.
 
 ## Retrieve: three ways in
 
@@ -106,8 +110,8 @@ go through SPARQL, and the two surfaces cover each other's weak spots.
 The counterintuitive payoff is that this makes memory smaller, not bigger.
 Instead of re-reading full transcripts every turn, the agent keeps the distilled
 claim graph and fetches only the claims relevant to the current question.
-Context stays short, retrieval stays cheap, and every fact in it carries a
-receipt.
+Context stays short, retrieval stays cheap, and a fact in it carries a receipt
+when its source was stored.
 
 The same shape serves a second use: when experience accumulates faster than
 curation, the claim graph is what makes pruning, deduplication, and
