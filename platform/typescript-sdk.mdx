@@ -63,6 +63,7 @@ import {
   listWorlds,
   updateWorld,
   deleteWorld,
+  undeleteWorld,
   createClient,
 } from "@wazootech/client";
 
@@ -102,7 +103,13 @@ await updateWorld({
 
 // Soft-delete (recoverable for 30 days)
 await deleteWorld({ client, path: { worldId } });
+
+// Restore it
+await undeleteWorld({ client, path: { worldId } });
 ```
+
+See [Restore a deleted world](/platform/troubleshooting#restore-a-deleted-world)
+for what comes back and why a restore can fail.
 
 `world.id` is the immutable `w_<ULID>` ID minted by the Worlds API. Reuse it
 unchanged as the `worldId` path value.
