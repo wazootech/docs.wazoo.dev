@@ -58,6 +58,7 @@ The Platform API covers these management resources:
 | Billing           | `/v1/worlds/:worldId/billing`, `/v1/worlds/:worldId/billing/openPortal` |
 | Users             | `/v1/users/me`                                                          |
 | Plan and usage    | `/v1/users/me/plan`                                                     |
+| Embedding keys    | `/v1/users/me/embedding-providers`                                      |
 | Stripe webhook    | `/v1/stripe/webhook`                                                    |
 
 `worlds-api` mints each immutable world ID as `w_<ULID>`. The Platform API
@@ -101,7 +102,8 @@ Cloudflare D1 database, partitioned by world. Each world gets a cached
 `WorldsSdk` instance backed by:
 
 - **`D1QuadStore`** — RDF triple storage with D1-backed hexastore indexes.
-- **`CloudflareSearchIndex`** — FTS5 keyword search projected into D1.
+- **`CloudflareSearchIndex`** — FTS5 keyword search projected into D1, and
+  vector search for worlds with their own embedding key.
 - **`WazooSparqlEngine`** — the
   [sparql-engine](https://github.com/wazootech/sparql-engine) evaluator, wired
   to a `D1RdfjsStore` that streams quads from D1 on each query (no in-memory
@@ -115,6 +117,6 @@ details on the query path.
 
 - [TypeScript SDK](/platform/typescript-sdk) — typed client for the Platform
   API.
-- [Worlds CLI](/reference/cli) — command-line management of worlds.
+- [Wazoo CLI](/reference/cli) — command-line management of worlds.
 - [Console tokens](/console/tokens) — create and revoke platform tokens.
 - [OpenAPI spec](https://api.wazoo.dev/openapi.json) — live API reference.

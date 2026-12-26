@@ -68,7 +68,7 @@ curl -s -X POST "https://api.wazoo.dev/v1/worlds/$WORLD_ID/auth/tokens" \
 ```json
 {
   "token": {
-    "uid": "key_01jd8y...",
+    "uid": "0b9f6c1e-5d0a-4c55-9a52-3f1f0c7d2e84",
     "token": "wzw_YOUR_WORLD_TOKEN",
     "name": "first-query-tutorial",
     "worldId": "w_01jd8x5mqv7k3n9r2t4w6y8z0b"
@@ -85,8 +85,8 @@ export WORLDS_TOKEN="wzw_YOUR_WORLD_TOKEN"
 
 ## 3. Import data
 
-Worlds ingests RDF in Turtle, TriG, N-Triples, N-Quads, JSON-LD, or plain text
-chunks. Import a small Turtle graph:
+Worlds ingests RDF in Turtle, TriG, N-Triples, N-Quads, N3, or JSON quads, and
+plain text. It can't import JSON-LD. Import a small Turtle graph:
 
 ```bash
 curl -s -X POST "https://data.wazoo.dev/worlds/$WORLD_ID/import" \
@@ -106,7 +106,7 @@ curl -s -X POST "https://data.wazoo.dev/worlds/$WORLD_ID/import" \
 
 The import response reports how many quads landed. `chunks` counts plain-text
 imports only, so an RDF import reports `0` there. If `quads` is also 0, the
-payload did not parse, and the format must match `contentType` exactly.
+payload held no facts. A payload that can't be parsed gets a 400.
 
 ## 4. Run your first search
 
@@ -130,7 +130,7 @@ Results come back best-first with the matched quad and a relevance score:
       "subject": "https://example.org/bob",
       "predicate": "https://example.org/name",
       "content": "Bob",
-      "score": 0.92,
+      "score": 1,
       "scoreType": "rrf"
     }
   ],

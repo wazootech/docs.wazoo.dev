@@ -131,7 +131,8 @@ const client = createClient({
 // List tokens
 const { data } = await listPlatformTokens({ client });
 
-// Create a token (secret shown once)
+// Create a token (secret shown once). Creating and revoking need users.write,
+// which a token only has if you chose it.
 const created = await createPlatformToken({
   client,
   body: {
@@ -147,8 +148,8 @@ await deletePlatformToken({ client, path: { tokenName: "my-read-token" } });
 
 ## World auth tokens
 
-World data-plane tokens use the `wzw_` prefix. They are scoped to a single
-namespace and optionally a single world.
+World data-plane tokens use the `wzw_` prefix. Each one works for a single world
+and expires after at most 30 days.
 
 ```typescript
 import {

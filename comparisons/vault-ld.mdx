@@ -9,25 +9,23 @@ hidden: true
 
 |                | Linked Markdown (Wazoo)                                                                                                                                                | [Vault-LD](https://github.com/The-Knowledge-Graph-Guys/vault-ld) (The-Knowledge-Graph-Guys) |
 | :------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------ |
-| Core focus     | Formal W3C specification, multi-lang Extract API, & toolchain                                                                                                          | Open specification & round-trip parser concept                                              |
-| Frontmatter    | Standard JSON-LD / YAML-LD frontmatter                                                                                                                                 | YAML-LD (JSON-LD serialized as YAML) with `@context`                                        |
-| Reference SDKs | PyPI ([`linked-markdown`](https://pypi.org/project/linked-markdown/)) & npm ([`@wazootech/linked-markdown`](https://www.npmjs.com/package/@wazootech/linked-markdown)) | Reference specification repo                                                                |
+| Core focus     | W3C JSON-LD Community Group draft, multi-lang Extract API, & toolchain                                                                                                 | Open specification & round-trip tools                                                       |
+| Frontmatter    | Standard JSON-LD / YAML-LD frontmatter                                                                                                                                 | YAML-LD, with one shared `context.jsonld` per vault                                         |
+| Reference SDKs | PyPI ([`linked-markdown`](https://pypi.org/project/linked-markdown/)) & npm ([`@wazootech/linked-markdown`](https://www.npmjs.com/package/@wazootech/linked-markdown)) | Reference Python exporter and ingester                                                      |
 | Ecosystem      | Integrated with [`wiki`](/projects/wiki), [`Worlds`](/projects/worlds), and [`memsdk`](/projects/memsdk)                                                               | Standalone note vault specification                                                         |
-| Publications   | Published W3C CG Editor's Draft & [Zenodo DOI paper](https://zenodo.org/records/21216085)                                                                              | Open specification (`SPEC.md`)                                                              |
+| Publications   | Published W3C CG Editor's Draft & [Zenodo DOI paper](https://zenodo.org/records/21216085)                                                                              | Open specification (`SPEC.md`) & [docs site](https://vault-ld.org/)                         |
 
 ## The convergence of Linked Markdown and Vault-LD
 
 Both [Linked Markdown](/projects/linked-markdown) (by Wazoo) and
 [Vault-LD](https://github.com/The-Knowledge-Graph-Guys/vault-ld) (by
-[The Knowledge Graph Guys](https://www.knowledge-graph-guys.com/)) arrived at
-the same realization: standard CommonMark files with valid W3C JSON-LD / YAML-LD
-frontmatter are the open primitive for semantic Markdown and agent knowledge
-graphs.
+[The Knowledge Graph Guys](https://www.knowledge-graph-guys.com/)) use JSON-LD
+semantics in Markdown frontmatter to make a file readable prose and an RDF graph
+node at once.
 
-Because both specifications converged on zero nonstandard syntax and native
-JSON-LD semantics, an LMD document and a Vault-LD document accept the exact same
-document structure. A single `.md` file functions simultaneously as
-human-readable prose and a valid RDF graph node in both ecosystems.
+The document structure differs. A Linked Markdown file carries its own
+`@context`, as below. A Vault-LD note must not: its context lives in a shared
+`context.jsonld`, and its links between notes are `[[wiki links]]`.
 
 ```markdown
 ---
@@ -44,16 +42,14 @@ familyName: "Davidson"
 Ethan leads engineering and product on Wazoo/Worlds.
 ```
 
-The distinction is toolchain maturity and real-world deployment, not document
-format:
+The tooling differs too:
 
-- Linked Markdown (LMD) is backed by production-grade tooling: official
-  multi-language Extract APIs (`linked-markdown-py` on PyPI,
-  `@wazootech/linked-markdown` on npm), a formal W3C Community Group Editor's
+- Linked Markdown (LMD) has multi-language Extract APIs (`linked-markdown-py` on
+  PyPI, `@wazootech/linked-markdown` on npm), a W3C Community Group Editor's
   Draft, a published research paper (Zenodo DOI: `10.5281/zenodo.21216085`), and
-  a complete CLI toolchain (`wiki`, `memory`, `memsdk`, and Wazoo Worlds).
-- Vault-LD is an open specification (`SPEC.md`) for lossless round-trip parsing
-  in personal knowledge bases.
+  works with the `wiki` CLI and Wazoo Worlds.
+- Vault-LD is an open specification (`SPEC.md`) for lossless round trips between
+  RDF and a vault, with reference Python tools for both directions.
 
 ## Why choose Linked Markdown
 
@@ -63,15 +59,14 @@ format:
   ([`npm install @wazootech/linked-markdown`](https://www.npmjs.com/package/@wazootech/linked-markdown))
   with deterministic [`extract()`](/projects/linked-markdown#parse-frontmatter)
   APIs that convert markdown directly to RDF quads and JSON-LD nodes.
-- A formal W3C JSON-LD Community Group specification and a published DOI paper
-  on semantic Markdown infrastructure.
+- A W3C JSON-LD Community Group draft and a published DOI paper on semantic
+  Markdown infrastructure.
 - Native integration with the `wiki` CLI (linting, SHACL shape validation,
   SPARQL querying, and static site rendering) and Wazoo Worlds context engines.
 
 ## Interoperability
 
-Because Linked Markdown and Vault-LD converged on the exact same underlying RDF
-1.1 data model and JSON-LD semantics, they are 100% interoperable. Any Vault-LD
-document can be extracted, validated, and queried with
-[`linked-markdown`](/projects/linked-markdown) SDKs or the
-[`wiki`](/projects/wiki) CLI toolchain.
+Both produce RDF, so you can exchange graphs between them. Export a Vault-LD
+vault to Turtle with its `vault_to_rdf.py` tool, then load the result into
+Worlds or other RDF tools. The files are not interchangeable: a Vault-LD note
+needs its shared context and wiki links resolved first.

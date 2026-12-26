@@ -11,9 +11,8 @@ surface has one job.
 
 - Comparison pages position Worlds against alternatives an evaluator weighs
   before adopting it.
-- Wiki templates deliver runnable scaffolds that connect a validated Wiki corpus
-  to a downstream runtime such as memory, retrieval-augmented generation, graph
-  engines, or agents.
+- The template repository holds one runnable scaffold, `wikipedia`, which turns
+  a validated Wiki corpus into a static site. It takes no new templates.
 
 ## Placement tests
 
@@ -23,8 +22,8 @@ When a tool or player comes up, apply two tests:
    alternative or complement, add a page under `comparisons/` and a row to the
    alternatives table in `comparisons/index.mdx`.
 2. **Scaffold test**: If a Wiki CLI user can scaffold the tool or integrate it
-   into their vault workflow, track a `wiki-*` template on
-   wazootech/wiki-templates.
+   into their vault workflow, propose the integration in an issue on
+   [wazootech/wiki](https://github.com/wazootech/wiki/issues).
 
 The tests are independent. A tool can satisfy both, and satisfying one does not
 obligate the other.
@@ -40,12 +39,12 @@ Open-source memory and graph tools often satisfy both tests. When a tool has a
 comparison page and a template, link both directions:
 
 - The comparison page names the starter template where it describes an
-  integration path, as `/comparisons/cocoindex` does.
+  integration path.
 - The template README cites the comparison page for positioning.
 
 ## Substrate exclusion
 
 Components underneath Worlds adapters are infrastructure, not alternatives.
 Cloudflare D1 backs the `worlds-cloudflare` adapter, so it receives no
-comparison page. A wiki template can still exist for a substrate tool because
-the scaffold test is unaffected.
+comparison page. You can still propose a Wiki integration for a substrate tool
+because the scaffold test is unaffected.

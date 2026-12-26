@@ -1,0 +1,285 @@
+---
+title: "Write fast queries"
+description:
+  "Write SPARQL queries that read little, see what common patterns cost, and
+  write data without leaving duplicate values."
+---
+
+A query is slow when it reads many facts, even if it returns few. This page
+shows how to read fewer. If SPARQL is new to you, start with
+[Your first query](/worlds/first-query).
+
+One rule explains most of it: Worlds reads each triple pattern on its own, using
+only the constants written in that pattern, and joins the results afterwards. A
+variable does not narrow a pattern, even if another pattern, `VALUES` or `BIND`
+gives it one value. To judge a query, look at each pattern alone and ask how
+many facts match it.
+
+## What common patterns cost
+
+The table shows what each pattern costs in an example world of 9,875 facts. A
+request is one round trip to the database.
+
+| What you ask              | Pattern                          | Rows read | Requests |
+| :------------------------ | :------------------------------- | --------: | -------: |
+| Is this fact stored?      | `ex:task-7 ex:status "open"`     |         1 |        1 |
+| All facts about one item  | `ex:task-7 ?p ?o`                |         5 |        1 |
+| A predicate and an object | `?task ex:assignee ex:sandra`    |        11 |        1 |
+| A common type             | `?task a ex:Task`                |     2,001 |        3 |
+| Everything outside graphs | `?s ?p ?o`                       |     8,871 |        9 |
+| A small graph you name    | `GRAPH ex:settings { ?s ?p ?o }` |         5 |        1 |
+| One item in any graph     | `GRAPH ?g { ex:entry-7 ?p ?o }`  |     9,889 |       12 |
+
+- With a constant subject or object, the cost follows the number of matches, not
+  the size of the world.
+- Matches in other graphs can count too. In another test world, a type with 800
+  items in the named graph and 1,500 in the default graph read 2,634 rows.
+- `LIMIT`, `COUNT`, `ORDER BY`, `DISTINCT` and `FILTER` change what you get
+  back, not what is read.
+- To find something by its words, use [text search](/worlds/search), then use
+  the identifiers it returns.
+
+All numbers on this page come from a local copy of the hosted setup, in a
+database that ten other worlds share. Times on the hosted service differ.
+
+## Rewrite a slow query
+
+Both queries of a pair give the same results. The examples use these prefixes:
+
+```sparql title="Prefixes"
+PREFIX ex: <https://example.com/>
+PREFIX schema: <https://schema.org/>
+PREFIX sh: <http://www.w3.org/ns/shacl#>
+```
+
+### Put the value in the pattern
+
+```sparql title="Reads 2,001 rows in 3 requests"
+SELECT ?task WHERE {
+  ?task ex:status ?status .
+  FILTER(?status = "blocked")
+}
+```
+
+```sparql title="Reads 6 rows in 1 request"
+SELECT ?task WHERE { ?task ex:status "blocked" }
+```
+
+Keep the filter for numbers and dates: `FILTER(?n = 1)` also finds `1.0`, but
+the pattern `?s ?p 1` finds only `1`. The same goes for text with a language
+tag: the pattern `?s ?p "Paris"` does not find `"Paris"@en`, but
+`FILTER(STR(?name) = "Paris")` does.
+
+### Name several subjects
+
+{/* UNION in place of VALUES only works around the engine. Remove this section when https://github.com/wazootech/sparql-engine/issues/411 is fixed. */}
+
+```sparql title="Reads 2,207 rows in 3 requests"
+SELECT ?task ?name WHERE {
+  VALUES ?task { ex:task-1 ex:task-2 ex:task-3 }
+  ?task schema:name ?name .
+}
+```
+
+```sparql title="Reads 6 rows in 3 requests"
+SELECT ?task ?name WHERE {
+  { ex:task-1 schema:name ?name . BIND(ex:task-1 AS ?task) }
+  UNION
+  { ex:task-2 schema:name ?name . BIND(ex:task-2 AS ?task) }
+  UNION
+  { ex:task-3 schema:name ?name . BIND(ex:task-3 AS ?task) }
+}
+```
+
+Without `BIND`, the results don't say which task a name belongs to.
+
+Each branch is its own request, and they run one after another. In this world,
+`VALUES` always took 3 requests. For more than about 3 subjects, use `VALUES`.
+
+### Follow a link
+
+```sparql title="Reads 2,209 rows in 4 requests"
+SELECT ?name WHERE {
+  ex:task-7 ex:assignee ?person .
+  ?person schema:name ?name .
+}
+```
+
+```sparql title="Reads 4 rows in 2 requests"
+SELECT ?name WHERE { ex:task-7 ex:assignee/schema:name ?name }
+```
+
+A path that starts from a constant follows only its links, so it reads fewer
+rows. But each step from each item is its own request, so many links take long:
+
+| Names of all tasks in one milestone | Path                            | Separate patterns              |
+| :---------------------------------- | :------------------------------ | :----------------------------- |
+| 10 tasks                            | 31 rows, 11 requests, 0.04 s    | 2,012 rows, 4 requests, 0.07 s |
+| 30 tasks                            | 91 rows, 31 requests, 0.12 s    | 2,032 rows, 4 requests, 0.05 s |
+| 900 tasks                           | 2,701 rows, 901 requests, 4.0 s | 2,902 rows, 4 requests, 0.08 s |
+
+Use a path from one item with up to about 10 links. Otherwise write separate
+patterns.
+
+A path with a variable at both ends starts from every item in the world, even if
+another pattern gives the variable a value. Write `a/b` as two patterns:
+
+```sparql title="Reads 16,871 rows in 6,492 requests"
+SELECT ?task ?name WHERE { ?task ex:assignee/schema:name ?name }
+```
+
+```sparql title="Reads 4,208 rows in 6 requests"
+SELECT ?task ?name WHERE {
+  ?task ex:assignee ?person .
+  ?person schema:name ?name .
+}
+```
+
+`+` and `*` have no such form. `?person ex:reportsTo+ ?manager` is the right
+query for everyone above each person, but it is slow: 10,514 rows in 5,315
+requests here, and in a test world of about 14,000 facts it reached the time
+limit. Read the single links with `?person ex:reportsTo ?manager` and follow
+them in your own code, or start from one person.
+
+### Ask for what is missing
+
+{/* NOT EXISTS reads everything until worlds-api runs a release with https://github.com/wazootech/sparql-engine/pull/420. Measure again then. */}
+
+Use `MINUS`. `FILTER EXISTS` and `FILTER NOT EXISTS` currently read all facts of
+the graph:
+
+```sparql title="Reads 9,884 rows in 11 requests"
+SELECT ?task WHERE {
+  ?task ex:partOf ex:release .
+  FILTER NOT EXISTS { ?task ex:due ?due }
+}
+```
+
+```sparql title="Reads 210 rows in 2 requests"
+SELECT ?task WHERE {
+  ?task ex:partOf ex:release .
+  MINUS { ?task ex:due ?due }
+}
+```
+
+`MINUS` must share a variable with the patterns before it, here `?task`.
+Otherwise it removes nothing.
+
+Keep patterns that belong together in one `MINUS`. This query finds the people
+who have no blocked task. Split into two, it would ask something else.
+
+```sparql title="Reads 2,208 rows in 5 requests"
+SELECT ?person WHERE {
+  ?person a schema:Person .
+  MINUS { ?task ex:status "blocked" ; ex:assignee ?person }
+}
+```
+
+### Count one group
+
+Name the group inside `WHERE`, not in `HAVING` or after `GROUP BY`.
+
+```sparql title="Reads 2,001 rows in 3 requests"
+SELECT ?person (COUNT(?task) AS ?tasks) WHERE {
+  ?task ex:assignee ?person .
+}
+GROUP BY ?person
+VALUES ?person { ex:sandra }
+```
+
+```sparql title="Reads 11 rows in 1 request"
+SELECT ?person (COUNT(?task) AS ?tasks) WHERE {
+  ?task ex:assignee ex:sandra .
+  BIND(ex:sandra AS ?person)
+}
+GROUP BY ?person
+```
+
+## Write data
+
+A new fact writes about 13 database rows, or about 18 if its value is text. Each
+request adds about 1. Writing a fact that is already stored writes nothing. Your
+account has a [daily write limit](/platform/pricing#usage-limits).
+
+Put many facts in one `INSERT DATA`, or use
+[import](/worlds/update#import-quads).
+
+```sparql title="Replace a value, or add it if there is none"
+DELETE { ex:task-7 ex:status ?old }
+INSERT { ex:task-7 ex:status "done" }
+WHERE { OPTIONAL { ex:task-7 ex:status ?old } }
+```
+
+```sparql title="Insert only if there is no value"
+INSERT { ex:task-7 ex:reviewed true }
+WHERE {
+  OPTIONAL { ex:task-7 ex:reviewed ?any }
+  FILTER(!BOUND(?any))
+}
+```
+
+In a named graph, put `GRAPH` inside `OPTIONAL`, not around it. In standard
+SPARQL, an update with `GRAPH` around it writes nothing while the graph is
+empty.
+
+```sparql title="Replace a value in a graph"
+DELETE { GRAPH ex:notes { ex:task-7 ex:note ?old } }
+INSERT { GRAPH ex:notes { ex:task-7 ex:note "Call Gregory" } }
+WHERE { OPTIONAL { GRAPH ex:notes { ex:task-7 ex:note ?old } } }
+```
+
+### Avoid two values
+
+Two updates of the same fact at the same time, from the recipes above, can both
+succeed and leave two values. Send them one after another. If several clients
+write, add a [SHACL shape](/worlds/update#rdf-patches) that allows one value:
+
+```sparql title="Allow one status for each task"
+INSERT DATA {
+  GRAPH <https://schema.wazoo.dev/ShapesGraph> {
+    ex:TaskShape a sh:NodeShape ;
+      sh:targetClass ex:Task ;
+      sh:property ex:OneStatus .
+    ex:OneStatus sh:path ex:status ;
+      sh:maxCount 1 .
+  }
+}
+```
+
+The world then refuses the later update with a 422 and stores nothing from it.
+The response says `retryable: false`, but you can send the update again to
+replace the new value. The shape covers items with the type `ex:Task`. It does
+not repair or protect an item that already has two values, so replace the value
+of those items once.
+
+## Limits
+
+These are the defaults of the hosted API for each query:
+
+- 1,000 rows returned. The response does not say that rows were left out. If you
+  need more, count first, then page with `ORDER BY`, `LIMIT` and `OFFSET`. Each
+  page reads everything again.
+- 5 seconds. After that you get `QUERY_TIMEOUT`.
+- 100,000 rows built while the query runs. After that you get `QUERY_TOO_LARGE`.
+
+After either error, add a constant or split the query. Sending the same query
+again does not help.
+
+## Rules for agents
+
+Agents that use the Wazoo MCP server get this text with the `wazoo_sparql_query`
+tool. For other agents, copy it into a prompt:
+
+```text title="SPARQL rules for Wazoo Worlds"
+Run a SPARQL SELECT or ASK query on a world's RDF graph.
+Each triple pattern is read on its own, using only the constants written in it. To keep queries fast and right:
+- Give each pattern a constant subject or object when you can. If the subject is a variable, name the predicate.
+- Unknown IRI? Use wazoo_search_worlds first. Unknown predicates? Read one item: SELECT ?p ?o WHERE { <item> ?p ?o }.
+- Write known values in the pattern, not in FILTER, VALUES or BIND. For 2 or 3 known subjects, use one UNION branch each and name the subject in it: { <item> schema:name ?name BIND(<item> AS ?s) }. For more, use VALUES. Keep FILTER for numbers, dates and text that may have a language tag: FILTER(STR(?name) = "Paris").
+- Use a path only from a constant with up to about 10 links: <task> ex:assignee/schema:name ?name. Otherwise write one pattern for each step.
+- Do not send a path with a variable at both ends. It starts at every item in the world and can time out, also with + or *. In place of ?a ex:reportsTo+ ?b, send ?a ex:reportsTo ?b and follow the links yourself.
+- For missing facts, use MINUS with a shared variable: ?task a ex:Task MINUS { ?task ex:due ?due }. Keep patterns that belong together in one MINUS. NOT EXISTS reads the whole world.
+- Only the default graph is searched unless you write GRAPH <name>. GRAPH ?g reads the whole world: use it once, to find the graph.
+- LIMIT and COUNT do not reduce what is read. At most 1,000 rows come back, with no warning. If you need more, COUNT first, then page with ORDER BY, LIMIT and OFFSET.
+- After QUERY_TIMEOUT or QUERY_TOO_LARGE, add a constant or split the query. Do not resend it.
+```

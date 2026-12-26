@@ -1,52 +1,51 @@
 ---
-title: "MemClaw"
+title: "Caura (formerly MemClaw)"
 description:
-  "Worlds vs MemClaw: governed fleet memory against a shared verifiable fact
-  graph."
+  "Worlds vs Caura, formerly MemClaw: governed fleet memory against a shared
+  verifiable fact graph."
 hidden: true
 ---
 
 ## At a glance
 
-|                 | Worlds                           | MemClaw                     |
-| :-------------- | :------------------------------- | :-------------------------- |
-| Data model      | RDF triples in named graphs      | Shared memory partitions    |
-| How facts enter | Import, patches, agent writes    | Agent writes to a partition |
-| Retrieval       | Hybrid search + SPARQL           | Partition-aware retrieval   |
-| Provenance      | Recorded as data in named graphs | Governed access             |
-| Deployment      | Hosted alpha or embedded         | Cloud-managed               |
+|                 | Worlds                           | [Caura](https://github.com/caura-ai/caura) |
+| :-------------- | :------------------------------- | :----------------------------------------- |
+| Data model      | RDF triples in named graphs      | Memories + a knowledge graph               |
+| How facts enter | Import, patches, agent writes    | Agents write plain text                    |
+| Retrieval       | Keyword or hybrid search, SPARQL | Hybrid search + graph                      |
+| Provenance      | Recorded as data in named graphs | Author and audit log                       |
+| Deployment      | Hosted alpha or embedded         | Self-hosted or managed                     |
 
 ## The philosophical difference
 
-MemClaw targets fleets. A cloud-managed partition lets many agents write to and
-read from the same memory, with governance controlling who gets access. The
-design question is coordination: how a group of agents working together shares
-one memory safely.
+[Caura](https://github.com/caura-ai/caura), formerly MemClaw, is open source
+memory for agent fleets. Many agents write to and read from the same memory,
+with scopes and trust levels controlling access. It extracts entities from each
+write, and detects and supersedes conflicting memories. The design question is
+coordination: how a group of agents working together shares one memory safely.
 
 Worlds is also shared: many agents query the same world. Isolation is per world,
 and data-plane tokens are scoped to a single world
 ([create a world](/projects/worlds)). Coordination happens at the data layer
 rather than the access layer. Facts are asserted deliberately and stored in a
-shared graph, so two agents acting on the same world agree on the same state.
-MemClaw governs who may touch memory; Worlds governs what is true within it.
+shared graph, so two agents acting on the same world agree on the same state. In
+Caura a model derives structure from text; in Worlds you assert it.
 
 ## When Worlds fits
 
-- Agents in a fleet must agree on facts, not just share notes.
-- Conflicting writes need resolution at the data layer, not in the prompt.
-- You want to [query relationships](/worlds/query) across everything the fleet
-  knows.
+- You want facts asserted as RDF, not derived from text by a model.
+- You want to resolve conflicting facts yourself.
+- You want to [query relationships](/worlds/query) with SPARQL.
 
 ## When Worlds does not fit
 
 - Your primary problem is fleet partition governance: deciding which agents in a
   large fleet may touch which shared partition.
-- You want a managed platform that assigns partitions and access policies across
-  a fleet for you, beyond world-scoped tokens.
-- Shared memory without graph structure is enough.
+- You want access policies per agent across a fleet, beyond world-scoped tokens.
+- You want agents to write plain text and have it structured for them.
 
 ## Coexistence
 
-Use MemClaw to govern which agents may access which memory partitions, and
+Use Caura for what a fleet learns as it works, with access rules per agent, and
 Worlds as the authoritative knowledge base those agents act on. Access control
 and factual authority address different failure modes.

@@ -5,8 +5,8 @@ description: "Connect Worlds to Mastra"
 ---
 
 [Mastra](https://mastra.ai/) is an un-opinionated AI framework you can run
-alongside your application code. Because it follows Vercel AI SDK standards,
-`@wazootech/tools` works with Mastra agents out of the box.
+alongside your application code. Mastra agents can run Vercel AI SDK tools, so
+they can use `@wazootech/tools`.
 
 ## Installation
 
@@ -39,9 +39,11 @@ bun add @wazootech/tools @mastra/core @ai-sdk/google @wazootech/worlds-sdk @wazo
 
 ## Usage
 
-You can pass `@wazootech/tools` directly to a Mastra `Agent`.
+Pass `@wazootech/tools` to a Mastra `Agent`. Mastra's types don't cover tools
+for version 7 of the AI SDK yet, so TypeScript needs the `ToolsInput` cast.
 
 ```typescript
+import type { ToolsInput } from "@mastra/core/agent";
 import { Agent } from "@mastra/core/agent";
 import { google } from "@ai-sdk/google";
 import { WorldsSdk } from "@wazootech/worlds-sdk";
@@ -63,13 +65,14 @@ const { executeSparql, searchWorld } = createTools({
 
 // Create a Mastra agent with Worlds tools
 const agent = new Agent({
+  id: "worlds-agent",
   name: "WorldsAgent",
   instructions: "You are a knowledge graph assistant.",
   model: google("gemini-3.8-flash"),
   tools: {
     executeSparql,
     searchWorld,
-  },
+  } as ToolsInput,
 });
 
 const result = await agent.generate("Find all people in my world.");
@@ -82,16 +85,19 @@ If you only need specific tools, you can import and initialize them
 individually:
 
 ```typescript
+import type { ToolsInput } from "@mastra/core/agent";
 import { Agent } from "@mastra/core/agent";
 import { google } from "@ai-sdk/google";
 import { createSearchWorldTool } from "@wazootech/tools";
 
 // client is the @wazootech/worlds-sdk instance from the usage example above.
 const agent = new Agent({
+  id: "search-agent",
   name: "SearchAgent",
+  instructions: "You search a knowledge graph.",
   model: google("gemini-3.8-flash"),
   tools: {
     searchWorld: createSearchWorldTool(client),
-  },
+  } as ToolsInput,
 });
 ```

@@ -114,7 +114,8 @@ const client = await createSqliteWorldsSdk({ path: ":memory:" });
 ### Cloudflare D1
 
 [`@wazootech/worlds-cloudflare`](https://www.npmjs.com/package/@wazootech/worlds-cloudflare)
-provides durable D1 storage with FTS5 keyword search.
+provides durable D1 storage with FTS5 keyword search, and semantic search when
+you pass it a Vectorize index and an embedding service.
 `createCloudflareWorldsSdk` assembles a quad store, search index, and SPARQL
 engine over a D1 binding:
 

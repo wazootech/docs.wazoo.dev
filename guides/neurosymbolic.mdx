@@ -41,44 +41,42 @@ Worlds offers several search index implementations:
 
 Rules are set through ontology and schema:
 
-- You define the columns: The ontology specifies what entity types exist
+- You define the columns: Your ontology describes what entity types exist
   (Person, Meeting, Decision) and what predicates connect them (attends,
   decided, followsUp).
 
-- The schema enforces consistency: Before any information is written to the
-  graph, the system validates it against the ontology. If the neural network
-  extracts "Dave" and "David" and "Dave Smith", the system checks the schema for
-  entity resolution rules.
+- Shapes enforce consistency: Before a write is stored, a hosted world checks it
+  against the [SHACL](https://www.w3.org/TR/shacl/) shapes in the world, if it
+  has any. Classes, domains, and ranges describe your data, but Worlds does not
+  enforce them.
 
 - SPARQL enforces deterministic retrieval: Once information is in the graph,
   retrieval is rule-based. The SPARQL engine executes exact graph traversal with
   no fuzzy matching and no guessing.
 
-- Write policy governs updates: The model cannot autonomously create arbitrary
-  entities. Writes follow predefined rules. The system validates before
-  committing.
+- Write policy governs updates: A write that breaks a shape is refused, and
+  nothing is stored. You can also give an agent tools or a token that can only
+  read.
 
 ## The boundary
 
 Neural networks propose. Rules dispose.
 
 The neural network extracts "Dave" from a meeting transcript. The ontology
-defines that "Dave" is a Person with a givenName. The schema validates that the
-name follows the expected format. SPARQL retrieves the exact facts about Dave
-from the graph.
+describes a Person with a givenName. A shape checks that the name follows the
+expected format. SPARQL retrieves the exact facts about Dave from the graph.
 
-If the neural network tries to create a new entity type not in the ontology, the
-system rejects it. If it tries to write without validation, the system blocks
-it. The boundary is explicit.
+If the neural network writes a Person that breaks the shape, a hosted world
+refuses it. A type that no shape covers is accepted, so write a shape for each
+type you care about.
 
 ## Case study: entity resolution
 
 The [entity resolution guide](/guides/entity-resolution) shows this boundary in
 practice. It covers two patterns:
 
-- Pattern A: Resolve at retrieval time. Worlds indexes label literals as search
-  aliases, so "Sarah", "Sarah Chen", and "S. Chen" resolve to the same subject
-  IRI.
+- Pattern A: Resolve at retrieval time. You store every name on one entity, so
+  "Sarah", "Sarah Chen", and "S. Chen" resolve to the same subject IRI.
 
 - Pattern B: Resolve at write time. The pipeline extracts mentions, retrieves
   candidates with hybrid search, scores with three signals (name similarity,
@@ -129,8 +127,9 @@ ex:hasName a rdf:Property ;
   rdfs:range xsd:string .
 ```
 
-The schema enforces that names are strings on Person entities. The neural
-network extracts the names, but the ontology defines what a Person is.
+The ontology describes what a Person is, and the neural network extracts the
+names. To enforce that names are strings, add a SHACL shape. See
+[RDF patches](/worlds/update#rdf-patches).
 
 ### Hybrid search: keyword + SPARQL (in-memory)
 
@@ -264,9 +263,8 @@ The neural network finds the starting point through semantic similarity. SPARQL
 retrieves the exact facts. No guessing.
 
 Note: The example above uses OpenAI's `text-embedding-3-small` through the AI
-SDK and needs an `OPENAI_API_KEY`. `AiSdkEmbeddingService` uses version 6 of the
-AI SDK, so install `@ai-sdk/openai@3`. Later provider versions fail with
-`Unsupported model version`.
+SDK and needs an `OPENAI_API_KEY`. Install the provider with
+`npm install @ai-sdk/openai`.
 
 ### Local embeddings with TensorFlow.js
 
@@ -426,11 +424,11 @@ provides verified facts.
 | Layer            | You build                                                   | Worlds provides                            |
 | :--------------- | :---------------------------------------------------------- | :----------------------------------------- |
 | Extraction       | LLM prompt that pulls mentions from a source                | Import path for asserted quads             |
-| Candidate lookup | Search call                                                 | Hybrid search with label-alias indexing    |
+| Candidate lookup | Search call                                                 | Hybrid search over every literal           |
 | Similarity       | String-ratio function over labels                           | FTS5 keyword retrieval                     |
 | Co-occurrence    | —                                                           | The graph itself; one SPARQL pattern       |
 | Recency          | A timestamp predicate you choose                            | Storage for the timestamp facts you assert |
-| Decision         | Weighted score, threshold policy, SHACL check before import | `wazoo:resolvesTo` patches                 |
+| Decision         | Weighted score, threshold policy, SHACL check before import | `ex:resolvesTo` patches                    |
 
 ## Next steps
 
@@ -495,6 +493,8 @@ ex:Wazoo a ex:Organization ;
 ### Find all names for a person
 
 ```sparql
+PREFIX ex: <http://example.com/>
+
 SELECT ?name WHERE {
   <http://example.com/ethan> ex:hasName ?name .
 }
@@ -503,6 +503,8 @@ SELECT ?name WHERE {
 ### Find people by any name variant
 
 ```sparql
+PREFIX ex: <http://example.com/>
+
 SELECT ?person ?name WHERE {
   ?person a ex:Person ;
           ex:hasName ?name .
@@ -513,6 +515,9 @@ ORDER BY ?person ?name
 ### Find who works where
 
 ```sparql
+PREFIX ex: <http://example.com/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
 SELECT ?personName ?companyName ?role WHERE {
   ?person a ex:Person ;
           ex:hasName ?personName ;
@@ -525,6 +530,8 @@ SELECT ?personName ?companyName ?role WHERE {
 ### Verify a fact
 
 ```sparql
+PREFIX ex: <http://example.com/>
+
 ASK WHERE {
   <http://example.com/ethan> ex:worksFor <http://example.com/Wazoo> .
 }
@@ -533,6 +540,8 @@ ASK WHERE {
 ### Count people by role
 
 ```sparql
+PREFIX ex: <http://example.com/>
+
 SELECT ?role (COUNT(?person) AS ?count) WHERE {
   ?person a ex:Person ;
           ex:role ?role .

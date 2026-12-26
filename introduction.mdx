@@ -1,13 +1,13 @@
 ---
 title: "Introduction"
-description: "Verifiable context engine for AI."
+description: "Verifiable memory for AI agents."
 ---
 
-Worlds is an open-source verifiable context engine for edge knowledge graphs.
+Agents burn tokens and still get things wrong they should know. Wazoo gives them
+verifiable memory: facts in a knowledge graph, with their sources, that they can
+query exactly.
 
-It gives agents a deterministic context graph with source provenance and
-explainability. Reasoning is traceable, with none of the opacity of vector-only
-memory.
+Worlds is the open-source engine behind it.
 
 ## Core surfaces
 
@@ -49,7 +49,7 @@ memory.
   </Card>
   <Card title="Hybrid search" icon="search" href="/worlds/search">
     Keyword, vector, and graph-signal ranking in one query. The hosted alpha
-    currently runs keyword search only.
+    uses keyword search until you add your own embedding key.
   </Card>
   <Card title="Provider agnostic" icon="plug" href="/integrations/ai-sdk">
     Connect your own LLMs and embeddings.

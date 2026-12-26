@@ -106,7 +106,7 @@ function memoryKeeper(system: string, text: string): Reply {
   }
   return propose(system, "query_memory", {
     sparql:
-      "PREFIX wz: <https://wazoo.dev/ns/agentic-web#> SELECT ?fact ?trust WHERE { ?fact wz:trust ?trust }",
+      "PREFIX schema: <https://schema.org/> PREFIX wazoo: <https://schema.wazoo.dev/> SELECT ?fact ?trust WHERE { ?fact a schema:Claim ; wazoo:trust ?trust }",
   });
 }
 

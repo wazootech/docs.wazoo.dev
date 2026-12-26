@@ -30,6 +30,7 @@ and carry provenance you can trace to their source.
     Worlds stores facts in isolated worlds. Create one for the company brain:
 
     ```bash
+    export WAZOO_API_TOKEN=wzp_YOUR_PLATFORM_TOKEN
     wazoo worlds create --name "Company Brain"
     export WORLD_ID="w_01jd8x5mqv7k3n9r2t4w6y8z0b"
     ```
@@ -37,6 +38,13 @@ and carry provenance you can trace to their source.
     The Worlds API mints an immutable `w_<ULID>` ID and returns it as `id`.
     Replace the sample `WORLD_ID` with that exact value; the display name is not
     an ID, and create requests expose no caller-selected ID or slug field.
+
+    Importing and querying need a world token (`wzw_`). Create one on the world's
+    [**Tokens** tab](/console/tokens) in the Console:
+
+    ```bash
+    export WORLDS_TOKEN=wzw_YOUR_WORLD_TOKEN
+    ```
 
   </Step>
   <Step title="Model the core schemas">
@@ -51,7 +59,7 @@ and carry provenance you can trace to their source.
     wiki init
     ```
 
-    Add a shape for decisions in `brain/shapes/decision.md`:
+    Add a shape for decisions in `wiki/shapes/decision.md`:
 
     ```yaml
     ---
@@ -66,7 +74,7 @@ and carry provenance you can trace to their source.
     ```
 
     Write an architecture decision record that satisfies the shape in
-    `brain/decisions/ADR-004.md`:
+    `wiki/decisions/ADR-004.md`:
 
     ```yaml
     ---
@@ -74,7 +82,7 @@ and carry provenance you can trace to their source.
     type: wiki:Decision
     name: Adopt Worlds as the company context engine
     status: Accepted
-    author: https://wazoo.dev/team/Ethan_Davidson
+    author: https://example.com/team/ethan
     ---
     ```
 
@@ -89,8 +97,10 @@ and carry provenance you can trace to their source.
     wiki lint
     ```
 
-    Add both to your CI pipeline so a document with a broken shape or a
-    dangling link cannot reach the world.
+    Add both to your CI pipeline. `wiki check` fails on a document that breaks a
+    shape. `wiki lint` only warns about dangling links, and `wiki lint -v` shows
+    them. To fail on them too, use `wiki lint --strict` and add a page for each
+    term you refer to, such as `wiki/Decision.md` for `wiki:Decision`.
 
   </Step>
   <Step title="Import verified facts into the world">
@@ -98,11 +108,11 @@ and carry provenance you can trace to their source.
     Export the validated ADR as Turtle, then import it into the world:
 
     ```bash
-    wiki export brain/decisions/ADR-004.md -f turtle -o brain/ADR-004.ttl
-    wazoo worlds import "$WORLD_ID" --file ./brain/ADR-004.ttl
+    wiki export wiki/decisions/ADR-004.md -f turtle -o ADR-004.ttl
+    wazoo worlds import "$WORLD_ID" --file ./ADR-004.ttl --token "$WORLDS_TOKEN"
     ```
 
-    The import endpoint accepts Turtle, JSON-LD, N-Triples, N-Quads, and Trig.
+    The import endpoint accepts Turtle, N-Triples, N-Quads, and Trig.
     Import adds facts to the world's current state. Worlds does not keep a
     history of earlier states, so keep your source documents in Git as the
     record of how the brain changed.
@@ -111,13 +121,8 @@ and carry provenance you can trace to their source.
   <Step title="Connect agent runtimes">
 
     Coding agents such as Claude Code, Grok Build, OpenCode, and Gemini query the
-    brain by running the `wazoo` CLI. Export the platform token the CLI reads:
-
-    ```bash
-    export WAZOO_API_TOKEN=wzp_YOUR_PLATFORM_TOKEN
-    ```
-
-    Data-plane commands take the world token with `--token`, as in
+    brain by running the `wazoo` CLI. Give them the world ID and the world token.
+    Data-plane commands take the token with `--token`, as in
     `wazoo worlds search "$WORLD_ID" --query "..." --token "$WORLDS_TOKEN"`.
     See the [CLI reference](/reference/cli) for installation and the full
     command list.
@@ -130,13 +135,13 @@ and carry provenance you can trace to their source.
 Search the brain for the decision you imported:
 
 ```bash
-wazoo worlds search "$WORLD_ID" --query "company context engine"
+wazoo worlds search "$WORLD_ID" --query "company context engine" --token "$WORLDS_TOKEN"
 ```
 
 Then confirm the fact exists in the graph with a SPARQL query:
 
 ```bash
-wazoo worlds sparql "$WORLD_ID" --query "SELECT * WHERE { ?s ?p ?o } LIMIT 10"
+wazoo worlds sparql "$WORLD_ID" --query "SELECT * WHERE { ?s ?p ?o } LIMIT 10" --token "$WORLDS_TOKEN"
 ```
 
 The search returns the ADR document, and the SPARQL query returns its quads.

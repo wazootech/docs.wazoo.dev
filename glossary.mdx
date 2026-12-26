@@ -24,7 +24,7 @@ The foundational unit of RDF data:
 
 - **Triple**: Subject, Predicate, Object (e.g. `ex:Agent ex:uses ex:Worlds`).
 - **Quad**: A triple bound to a named graph context (Subject, Predicate, Object,
-  Graph/World ID).
+  Graph).
 
 ### SHACL (shapes constraint language)
 
@@ -35,11 +35,11 @@ graphs against specified shapes and constraints.
 
 A stateful dataset that acts as an agent's verifiable, AI-native context. A
 world holds current state and stays synchronized with retrieval indexes. Worlds'
-default data model is an RDF knowledge graph with a hybrid search index
-combining FTS5/BM25 keyword matching, vector embeddings, and RDF structural
-filters, fused via [reciprocal rank fusion (RRF)](#reciprocal-rank-fusion-rrf).
-The world contract is data-model agnostic: a world can also be backed by a
-relational database or another syncable store.
+default data model is an RDF knowledge graph with a hybrid search index that
+fuses FTS5/BM25 keyword matching and vector embeddings via
+[reciprocal rank fusion (RRF)](#reciprocal-rank-fusion-rrf), and can filter by
+RDF structure. The world contract is data-model agnostic: a world can also be
+backed by a relational database or another syncable store.
 
 ## Neuro-symbolic AI & memory
 
@@ -51,21 +51,23 @@ vector similarity search to provide precise, verifiable context to AI models.
 ### Reciprocal rank fusion (RRF)
 
 An algorithmic technique used by Worlds to fuse search rankings from multiple
-retrieval signals (pattern queries, full-text search, and vector embeddings)
-into a single, optimized rank list.
+retrieval signals (full-text search and vector embeddings) into a single,
+optimized rank list.
 
 ### Provenance
 
-The source and context of a fact. In Worlds you record provenance as data, for
+The source and context of a fact. When you turn provenance on for a world, it
+records when each new fact was written, with which API key, and from what
+source. It is off by default. You can also record provenance as data, for
 example by placing facts in a named graph per source and describing that graph
-with its own facts. Worlds does not track a timestamp or source for each quad.
+with its own facts.
 
 ## Wazoo ecosystem
 
 ### Worlds
 
 The RDF knowledge graph and context engine platform
-([wazootech/worlds](https://github.com/wazootech/worlds-api)) built by Wazoo
+([wazootech/worlds-api](https://github.com/wazootech/worlds-api)) built by Wazoo
 Technologies.
 
 ### MemSDK

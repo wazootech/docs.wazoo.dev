@@ -26,21 +26,28 @@ in.
 
 ## 2. Create a world
 
-After signing in, click **Create world** and enter a display name. The platform
+After signing in, click **Create World** and enter a display name. The platform
 mints the world's ID; you do not choose one. Use the returned `id` in API
 requests.
 
-## 3. Import data
+## 3. Create a world token
 
-Click **Import** in the sidebar. Upload a file with graph data. The console
-accepts:
+Open the **Tokens** tab of the world, enter a name, and click **Create Token**.
+Copy the token, because you can't see it again. The console uses it for this
+world until you close the browser tab. Importing, searching, and running queries
+need it.
+
+## 4. Import data
+
+Open the **Import** tab. Upload a file with graph data. The console accepts:
 
 - JSON quads: an array of objects with `subject`, `predicate`, and `object`
   fields.
 - Plain text: one chunk of text per line, indexed for full-text and vector
   search.
 
-If you do not have data yet, upload a JSON file with this content:
+If you do not have data yet, upload a JSON file with this content and click
+**Execute Import**:
 
 ```json
 [
@@ -67,9 +74,9 @@ If you do not have data yet, upload a JSON file with this content:
 ]
 ```
 
-## 4. Run your first graph query (SPARQL)
+## 5. Run your first graph query (SPARQL)
 
-Click **SPARQL** in the sidebar. Paste this query and click **Run**:
+Open the **SPARQL** tab. Paste this query and click **Execute Query**:
 
 ```sparql
 PREFIX schema: <https://schema.org/>

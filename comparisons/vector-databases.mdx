@@ -6,22 +6,22 @@ description:
 
 ## At a glance
 
-|                | Worlds                           | Vector databases     |
-| :------------- | :------------------------------- | :------------------- |
-| Data model     | RDF triples                      | Embedding vectors    |
-| Retrieval      | Vector + full-text + RDF filters | Nearest neighbors    |
-| Relationships  | First-class graph structure      | None                 |
-| Provenance     | Recorded as data in named graphs | None                 |
-| Query language | SPARQL                           | SDK similarity calls |
+|                | Worlds                           | Vector databases                         |
+| :------------- | :------------------------------- | :--------------------------------------- |
+| Data model     | RDF triples                      | Embedding vectors                        |
+| Retrieval      | Keyword or hybrid search, SPARQL | Nearest neighbors, with metadata filters |
+| Relationships  | First-class graph structure      | Not modeled                              |
+| Provenance     | Recorded as data in named graphs | Metadata you attach                      |
+| Query language | SPARQL                           | SDK calls, or SQL in pgvector            |
 
 ## The philosophical difference
 
 Vector databases (such as [Pinecone](https://www.pinecone.io),
 [Qdrant](https://qdrant.tech), or
 [pgvector](https://github.com/pgvector/pgvector)) answer "what is semantically
-similar?" They index embeddings and return the nearest neighbors. That is a
-useful primitive, and it is one signal among three in Worlds'
-[hybrid search](/worlds/search).
+similar?" They index embeddings and return the nearest neighbors, and many add
+keyword search and filters. Similarity is one signal among three in Worlds'
+[hybrid search](/worlds/search), which you turn on with your own embedding key.
 
 Worlds stores facts as RDF triples with typed relationships. Retrieval can walk
 the graph, filter by relationship, and fuse results with vector and full-text
@@ -46,6 +46,6 @@ entity, then lets SPARQL traverse the actual relationship.
 ## Coexistence
 
 You can keep a vector index for fuzzy recall and add Worlds for the facts that
-must be exact. Hybrid search inside Worlds already uses vector similarity as one
-signal, so moving from a vector-only store to Worlds keeps the semantic layer
-while adding graph precision.
+must be exact. With your own embedding key, hybrid search in Worlds uses vector
+similarity as one signal, so moving from a vector-only store to Worlds keeps the
+semantic layer while adding graph precision.
