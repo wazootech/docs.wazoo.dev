@@ -32,6 +32,8 @@ path a mic pipeline uses. The complete agent is in
   are not interchangeable; see [Your first query](/worlds/first-query) for what
   each grants.
 - A [Cartesia API key](https://play.cartesia.ai/keys).
+- An [OpenAI API key](https://platform.openai.com/api-keys) for the answering
+  model.
 - Node.js 22 or later.
 
 ## Architecture
@@ -57,12 +59,12 @@ send a `close` message.
   <Step title="Install the SDKs">
 
     ```bash
-    npm install @cartesia/cartesia-js ws ai @ai-sdk/deepseek @wazootech/tools @wazootech/worlds-sdk @wazootech/sparql-engine
+    npm install @cartesia/cartesia-js ws ai @ai-sdk/openai @wazootech/tools @wazootech/worlds-sdk @wazootech/sparql-engine
     ```
 
     The Cartesia SDK needs `ws` for WebSockets in Node.js.
 
-    Any AI SDK model provider works in place of DeepSeek; the agent turn is
+    Any AI SDK model provider works in place of OpenAI; the agent turn is
     provider-agnostic.
 
   </Step>
@@ -97,8 +99,10 @@ send a `close` message.
     still being written:
 
     ```ts
+    import { createWriteStream } from "node:fs";
     import Cartesia from "@cartesia/cartesia-js";
 
+    const out = createWriteStream("reply.pcm");
     const cartesia = new Cartesia({ apiKey: process.env.CARTESIA_API_KEY });
     const tts = await cartesia.tts.websocket();
     tts.on("error", (error) => console.error(error.message));
@@ -162,11 +166,11 @@ send a `close` message.
       sample_rate: 16000,
       keyterm: ["Wazoo"],
     });
+    stt.on("error", (error) => console.error(error.message));
 
     const turns: string[] = [];
     const heard = (async () => {
       for await (const event of stt.stream()) {
-        if (event.type === "error") console.error(event.error.message);
         if (event.type === "message" && event.message.type === "turn.end") {
           turns.push(event.message.transcript);
         }
@@ -270,11 +274,13 @@ send a `close` message.
 
     ```ts
     import { stepCountIs, streamText } from "ai";
-    import { deepseek } from "@ai-sdk/deepseek";
+    import { openai } from "@ai-sdk/openai";
 
     function agentTurn(question: string) {
       return streamText({
-        model: deepseek("deepseek-chat"),
+        model: openai("gpt-6-luna"),
+        // Thinking first would delay the first spoken word.
+        providerOptions: { openai: { reasoningEffort: "none" } },
         system:
           "You are a voice agent answering spoken questions from a Wazoo " +
           "knowledge world. Ground answers in the tools: prefer " +
@@ -288,6 +294,10 @@ send a `close` message.
     }
 
     await speak(agentTurn(question));
+
+    // At the end of the conversation:
+    tts.close();
+    out.end();
     ```
 
     Two prompt details earn their keep with spoken replies. "Never announce a
