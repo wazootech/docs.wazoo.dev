@@ -88,12 +88,12 @@ deletes its data there after 30 days, as soon as we can reach your database.
 To connect, update, or repair the connection, you sign in to Cloudflare. You
 give us access to every Worker and every D1 database in the account you choose,
 and to its Vectorize indexes if you allow it. We use this access to find your
-account, to create our own database and search index, and to install, update, or
-remove our own Worker. We do not store the access token. We stop using it within
-20 seconds and then ask Cloudflare to end it. If Cloudflare does not confirm
-that, the Console tells you so for 30 days, with a link to end it yourself. Our
-server logs can keep the code that Cloudflare sends us after your sign-in for up
-to 7 days. It works only once.
+account, to create our own database and search index, to find our database or
+copies of it, and to install, update, or remove our own Worker. We do not store
+the access token. We stop using it within 20 seconds and then ask Cloudflare to
+end it. If Cloudflare does not confirm that, the Console tells you so for 30
+days, with a link to end it yourself. Our server logs can keep the code that
+Cloudflare sends us after your sign-in for up to 7 days. It works only once.
 
 After the setup, our Worker in your account accepts requests signed with a key
 that we store encrypted. With this key, our servers can read and change
@@ -102,10 +102,11 @@ new one replaces it, and when you disconnect or delete your Wazoo account. A
 running server can use it for up to one more minute, and database backups can
 keep it, encrypted, for up to 30 more days.
 
-We keep the other details of the connection after you disconnect, so that we
-recognize our database if you connect again. When you delete your Wazoo account,
-we delete them, except internal IDs, the connection's status, dates, and log
-entries about changes to the connection. We have not set an end date for these.
+We keep the other details of the connection, except the names and IDs of copies,
+after you disconnect, so that we recognize our database if you connect again.
+When you delete your Wazoo account, we delete them, except internal IDs, the
+connection's status, dates, and log entries about changes to the connection. We
+have not set an end date for these.
 
 Disconnecting or deleting your Wazoo account deletes nothing in your Cloudflare
 account. The database, the search index, and our Worker stay there with your
