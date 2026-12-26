@@ -2,8 +2,8 @@
 title: "Mem0 alternatives when you need to see why a memory is wrong"
 sidebarTitle: "Mem0 alternatives"
 description:
-  "How Mem0, Zep, Letta, Cognee, Hindsight, and Worlds let you trace, inspect,
-  and correct a wrong agent memory, with prices and licenses."
+  "How Mem0, Zep, Letta, Cognee, Hindsight, and Worlds let you trace and inspect
+  a wrong agent memory, and how you correct it, with prices and licenses."
 ---
 
 Your agent told a customer something false, and the false thing was in its
@@ -97,6 +97,12 @@ ORDER BY DESC(?date)
 | `https://example.com/email` | Sales call, 3 November | 2026-11-03 |
 
 You can see that the agent has two answers, and which source to check.
+
+Fix a wrong fact with one SPARQL update. The next query returns the new value.
+Importing the new value adds it and leaves the old one in place. The
+[hosted MCP server](/integrations/agents-skills-mcp) only reads, so an agent
+connected only through it cannot make the correction. Use the console SPARQL
+editor, the CLI, or the data plane instead.
 
 A hosted world can also record which API key wrote each fact and when. This is
 off by default. To turn it on, send `{ "provenance": true }` to
