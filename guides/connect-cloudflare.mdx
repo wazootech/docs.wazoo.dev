@@ -190,17 +190,20 @@ time limit under Settings. Facts that are already stored are not affected.
 
 ## How much one query can read
 
-One query of a world in your Cloudflare account can read about 40,000 short
-facts, or about 15,000 facts with 1 KB of text each. These are estimates from
-local measurements. This limit doesn't apply to worlds stored by Wazoo.
+One query or SPARQL update of a world in your Cloudflare account can build up to
+30,000 rows while it runs. A world stored by Wazoo allows 100,000. Every fact
+that the query reads is a row, and so is every match that it builds from them.
+Results that are not returned count too, so `LIMIT`, `FILTER` and `COUNT` don't
+help.
 
-[Write fast SPARQL queries](/worlds/fast-queries) explains what makes a query
-read less.
+In local measurements, a query that reads each fact once could read about 25,000
+short facts, or about 11,000 facts with 1 KB of text each. A query that combines
+facts reaches the limit with fewer.
 
-Above it, the API returns `503` with the code `SERVICE_UNAVAILABLE` and says
-that the request reads more than Wazoo can take at once. Repeating the same
-query doesn't help. Every fact that the query reads counts, not only the
-results, so `LIMIT`, `FILTER` and `COUNT` don't make it smaller. Do this
+Above the limit, the API returns `400` with the code `QUERY_TOO_LARGE`, and an
+update writes nothing. With very long texts, it can instead return `503` with
+the code `SERVICE_UNAVAILABLE` and say that the request reads more than Wazoo
+can take at once. Repeating the same query doesn't help in either case. Do this
 instead:
 
 1. [Search](/worlds/search) for the thing you want to know about.
@@ -214,6 +217,9 @@ SELECT ?p ?o WHERE { <https://example.com/ethan> ?p ?o }
 ```
 
 To read a whole world, [export](/console/export) it.
+
+[Write fast SPARQL queries](/worlds/fast-queries) explains what makes a query
+read less.
 
 ## If a write has no clear answer
 
@@ -346,8 +352,9 @@ database, so all your worlds go back together.
 npx cf@latest d1 time-travel restore <database_id> --timestamp "2026-12-30T09:00:00+00:00"
 ```
 
-Settings shows the database ID. Use a time shortly before the change. `+00:00`
-means UTC.
+Settings shows the database ID. If you are not signed in, run
+`npx cf@latest auth login` first and choose the same Cloudflare account. Use a
+time shortly before the change. `+00:00` means UTC.
 
 Then click **Check again** in Settings. Don't delete an emptied database: after
 you restore a deleted one, Time Travel can't go back to a moment before that.

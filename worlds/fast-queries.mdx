@@ -260,7 +260,9 @@ These are the defaults of the hosted API for each query:
   need more, count first, then page with `ORDER BY`, `LIMIT` and `OFFSET`. Each
   page reads everything again.
 - 5 seconds. After that you get `QUERY_TIMEOUT`.
-- 100,000 rows built while the query runs. After that you get `QUERY_TOO_LARGE`.
+- 100,000 rows built while the query runs, or 30,000 for a world
+  [in your own Cloudflare account](/guides/connect-cloudflare#how-much-one-query-can-read).
+  After that you get `QUERY_TOO_LARGE`.
 
 After either error, add a constant or split the query. Sending the same query
 again does not help.
