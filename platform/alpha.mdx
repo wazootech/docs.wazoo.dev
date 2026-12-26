@@ -52,7 +52,9 @@ These are active limitations during the alpha:
   10 ms of CPU time there. Some searches by meaning, imports and reindexes can
   need more, and then fail with `503`. Try a search or a reindex again. After a
   failed import, check the World before you repeat it. A paid Cloudflare Workers
-  plan allows more CPU time. Facts that are already stored are not affected
+  plan allows more CPU time, after you
+  [raise the limit of the Worker](/guides/connect-cloudflare#cpu-time). Facts
+  that are already stored are not affected
   ([worlds-api#403](https://github.com/wazootech/worlds-api/issues/403)).
 - Search: the hosted alpha uses full-text search by default. To add vector
   search to a world, [bring your own embedding key](/guides/byok-embeddings).

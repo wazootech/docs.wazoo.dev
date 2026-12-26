@@ -39,9 +39,11 @@ creates itself, asks for no lasting access, and gives it up when the setup ends.
 If that can't be confirmed, the Console tells you and links to the page in
 Cloudflare where you can revoke it.
 
-After the setup, Wazoo keeps a key to its own Worker, the name and ID of your
-Cloudflare account, and the names of what it created. The key works for the
-Wazoo database and search index, and for nothing else in your account.
+After the setup, Wazoo keeps a key to its own Worker, the Worker's address, the
+name and ID of your Cloudflare account, and the names and IDs of what it
+created. When you disconnect, it deletes the key and keeps the rest, so that it
+recognizes your database if you connect again. The key works for the Wazoo
+database and search index, and for nothing else in your account.
 
 If you use a separate Cloudflare account for Wazoo, the access covers only what
 is in that account.
@@ -62,9 +64,10 @@ worlds. Your facts pass through Wazoo when you use them.
 
 ## Connect
 
-You need a Cloudflare account that has a `workers.dev` address. If you never
-used Workers, open Workers & Pages in the Cloudflare dashboard once. The free
-plan is enough to connect.
+You need a [Cloudflare account](https://dash.cloudflare.com/sign-up) with a
+verified email address and a `workers.dev` address. If you never used Workers,
+open Workers & Pages in the Cloudflare dashboard once. The free plan is enough
+to connect. It allows 10 D1 databases, and Wazoo needs one of them.
 
 <Steps>
   <Step title="Start in the Console">
@@ -74,8 +77,13 @@ plan is enough to connect.
   </Step>
   <Step title="Allow access">
     Sign in to Cloudflare, choose the account, and allow the access. Do this
-    within 10 minutes. If you give access to several accounts, Wazoo asks which
-    one to use, and you sign in once more.
+    within 10 minutes. Leave the Vectorize permission on if you want search by
+    meaning.
+
+    Allow only the account you want to use. If you allow several, Wazoo uses
+    the one you connected before, or asks you to choose and to sign in once
+    more.
+
   </Step>
   <Step title="Wait for the setup">
     It can take over a minute. If you close the page, Settings shows how far the
@@ -107,18 +115,19 @@ Your Cloudflare plan counts what your worlds use, together with everything else
 in that account. Wazoo's own storage and daily write limits don't apply to these
 worlds. One import still takes up to 10,000 facts and 5 MB.
 
-| Cloudflare's free plan                                                           | Limit                                                |
-| :------------------------------------------------------------------------------- | :--------------------------------------------------- |
-| [Worker requests](https://developers.cloudflare.com/workers/platform/limits/)    | 100,000 a day                                        |
-| [CPU time](https://developers.cloudflare.com/workers/platform/limits/)           | 10 ms for each Worker request                        |
-| [Rows written in D1](https://developers.cloudflare.com/d1/platform/pricing/)     | 100,000 a day                                        |
-| [Rows read in D1](https://developers.cloudflare.com/d1/platform/pricing/)        | 5 million a day                                      |
-| [Size of one D1 database](https://developers.cloudflare.com/d1/platform/limits/) | 500 MB                                               |
-| [Stored vectors](https://developers.cloudflare.com/vectorize/platform/pricing/)  | 5 million dimensions, about 3,200 of Wazoo's vectors |
-| [Queried vectors](https://developers.cloudflare.com/vectorize/platform/pricing/) | 30 million dimensions a month                        |
+| Cloudflare's free plan                                                             | Limit                                                |
+| :--------------------------------------------------------------------------------- | :--------------------------------------------------- |
+| [Worker requests](https://developers.cloudflare.com/workers/platform/limits/)      | 100,000 a day                                        |
+| [CPU time](https://developers.cloudflare.com/workers/platform/limits/)             | 10 ms for each Worker request                        |
+| [Rows written in D1](https://developers.cloudflare.com/d1/platform/pricing/)       | 100,000 a day                                        |
+| [Rows read in D1](https://developers.cloudflare.com/d1/platform/pricing/)          | 5 million a day                                      |
+| [Size of one D1 database](https://developers.cloudflare.com/d1/platform/limits/)   | 500 MB                                               |
+| [D1 storage of the account](https://developers.cloudflare.com/d1/platform/limits/) | 5 GB                                                 |
+| [Stored vectors](https://developers.cloudflare.com/vectorize/platform/pricing/)    | 5 million dimensions, about 3,200 of Wazoo's vectors |
+| [Queried vectors](https://developers.cloudflare.com/vectorize/platform/pricing/)   | 30 million dimensions a month                        |
 
-The daily limits start again at 00:00 UTC. A paid Cloudflare plan raises them,
-and allows more CPU time.
+The daily limits start again at 00:00 UTC. A paid Cloudflare plan raises them.
+It also allows more CPU time, after [one more step](#cpu-time).
 
 How much you write matters more than how often you ask. These are estimates of
 what a free account can do in a day if it does only that. They are calculated
@@ -129,7 +138,7 @@ from tests on a local copy, not measured on a real account:
 | Import texts, 100 or more at a time       | 6,200 facts     | Rows written  |
 | Add facts one by one                      | 5,200 facts     | Rows written  |
 | Import links between things               | 7,600 facts     | Rows written  |
-| Queries about one thing                   | 100,000         | Requests      |
+| Queries about one thing                   | Up to 100,000   | Requests      |
 | Queries over a whole world of 1,200 facts | 1,300           | Rows read     |
 | Keyword searches                          | 2,000 to 29,000 | Rows read     |
 | Exports of 1,200 facts                    | 500             | Rows read     |
@@ -140,17 +149,22 @@ the table says.
 
 When a limit is reached, your facts stay in the database, but requests to your
 worlds can fail. The API then returns `503` with the code `SERVICE_UNAVAILABLE`.
-For these limits, its message and Settings name the limit:
+For these limits, its message names the limit. Settings names the daily ones
+too:
 
-| What is used up            | What to do                                                                                                 |
-| :------------------------- | :--------------------------------------------------------------------------------------------------------- |
-| Requests of the day        | Wait until 00:00 UTC, or move to a paid Cloudflare plan.                                                   |
-| Rows read or written today | Wait until 00:00 UTC, or move to a paid Cloudflare plan.                                                   |
-| Size of the Wazoo database | Delete facts, or move to a paid plan. A deleted world frees its space only after 30 days.                  |
-| D1 storage of the account  | Delete other databases that you don't need, or move to a paid plan. Don't delete the one with your worlds. |
+| What is used up            | What to do                                                                                                                               |
+| :------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------- |
+| Requests of the day        | Wait until 00:00 UTC, or move to a paid Cloudflare plan.                                                                                 |
+| Rows read or written today | Wait until 00:00 UTC, or move to a paid Cloudflare plan.                                                                                 |
+| Size of the Wazoo database | Delete facts, or move to a paid plan. If deleting fails too, only a paid plan helps. A deleted world frees its space only after 30 days. |
+| D1 storage of the account  | Delete other databases that you don't need, or move to a paid plan. Don't delete the one with your worlds.                               |
 
-Then click **Check again** in Settings. You don't need to sign in to Cloudflare
-again.
+Your worlds then work again. If Settings shows **Check again**, click it. You
+don't need to sign in to Cloudflare again.
+
+While Wazoo can't reach your Cloudflare account, you can't create new worlds. If
+you disconnect, new worlds are stored by Wazoo again, within the limit for your
+account.
 
 When the vectors are used up, Wazoo can't name that limit. Look at Vectorize in
 the Cloudflare dashboard.
@@ -164,12 +178,15 @@ vectors go in small pieces.
 If a request still needs more than your plan allows, the API returns `503`
 without naming the limit:
 
-- A read says that your account did not answer. Try it again.
-- A write says that your account did not say whether it did this write. See
+- If it says that your account did not answer, try the request again.
+- If it says that your account did not say whether it did this write, don't
+  repeat it yet. See
   [If a write has no clear answer](#if-a-write-has-no-clear-answer).
 
-If this happens often, a paid Workers plan allows more CPU time. Facts that are
-already stored are not affected.
+If this happens often, a paid Workers plan allows more CPU time. The Worker you
+already have keeps the old limit after you upgrade. To raise it, open Workers &
+Pages in the Cloudflare dashboard, choose the Wazoo Worker, and change the CPU
+time limit under Settings. Facts that are already stored are not affected.
 
 ## How much one query can read
 
@@ -180,10 +197,11 @@ local measurements. This limit doesn't apply to worlds stored by Wazoo.
 [Write fast SPARQL queries](/worlds/fast-queries) explains what makes a query
 read less.
 
-Above it, the API returns `503` with the code `SERVICE_UNAVAILABLE` and says to
-ask for less. Repeating the same query doesn't help. Every fact that the query
-reads counts, not only the results, so `LIMIT`, `FILTER` and `COUNT` don't make
-it smaller. Do this instead:
+Above it, the API returns `503` with the code `SERVICE_UNAVAILABLE` and says
+that the request reads more than Wazoo can take at once. Repeating the same
+query doesn't help. Every fact that the query reads counts, not only the
+results, so `LIMIT`, `FILTER` and `COUNT` don't make it smaller. Do this
+instead:
 
 1. [Search](/worlds/search) for the thing you want to know about.
 1. Query with its ID as the subject or object. Wazoo then reads only the facts
@@ -218,6 +236,8 @@ Cloudflare account.
 - Your worlds stay in your list and in your database, but can't be opened. They
   still count toward the 10.
 - New worlds are stored by Wazoo again, within the limit for your account.
+- Facts of worlds that you deleted less than 30 days before also stay in your
+  database, until you delete it.
 - To use the worlds again, connect the same Cloudflare account.
 - To connect another account instead, delete the worlds of the first one in the
   Console. To keep them, [move them](#move-an-existing-world) before you
@@ -285,7 +305,9 @@ keeps its ID.
    npx cf@latest d1 undelete <database_id>
    ```
 
-1. Run it in your terminal, signed in to the same Cloudflare account.
+1. Run it in your terminal. You need [Node.js](https://nodejs.org). If you are
+   not signed in, run `npx cf@latest auth login` first and choose the same
+   Cloudflare account.
 1. In Settings, click **Connect Cloudflare again** and choose that account. If
    you haven't done this since the deletion, **Check again** is enough.
 
@@ -321,8 +343,11 @@ Cloudflare's free plan, or 30 days on the paid plan. It replaces the whole
 database, so all your worlds go back together.
 
 ```bash title="Go back to an earlier moment"
-npx wrangler d1 time-travel restore <database_name> --timestamp=<unix_timestamp>
+npx cf@latest d1 time-travel restore <database_id> --timestamp "2026-12-30T09:00:00+00:00"
 ```
+
+Settings shows the database ID. Use a time shortly before the change. `+00:00`
+means UTC.
 
 Then click **Check again** in Settings. Don't delete an emptied database: after
 you restore a deleted one, Time Travel can't go back to a moment before that.
@@ -342,9 +367,10 @@ world, and import the file. Wazoo's [limits](/platform/pricing) apply to the new
 world.
 
 A large world can take more than one day on Cloudflare's free plan. For example,
-14,500 short facts, about 37.5 MB, write about 188,000 rows (calculated), and
-the plan allows 100,000 a day. When the script stops at the limit, run it again
-after 00:00 UTC. Facts that are already there are not added twice.
+14,500 facts write about 190,000 rows if they are links between things, and
+about 230,000 if they are short texts (estimated). The plan allows 100,000 a
+day, so this takes two or three days. When the script stops at the limit, run it
+again after 00:00 UTC. Facts that are already there are not added twice.
 
 ## Next steps
 
