@@ -106,7 +106,12 @@ models are not accepted.
     | :----------------------------- | :--------------------------------------------------------------------------------------- |
     | `completed`                    | All vectors are built.                                                                   |
     | `completed_with_vector_errors` | Some vectors failed. `vectorSync` lists what. Call reindex again to retry.                |
-    | `in_progress`                  | A large world reindexes in windows. Call reindex again until the status is `completed`. |
+    | `in_progress`                  | A large world reindexes in windows, or text arrived during the reindex. Call reindex again until the status is `completed`. |
+
+    If you import text while a reindex runs, some of it can miss its vectors.
+    Pause your writes before you call reindex again. Except for the windows of a
+    large world, each call embeds the whole world again, and your provider bills
+    you for it.
 
     Vector indexing is asynchronous. When reindex reports `completed`, your
     vectors are written, but the vector index can take a minute or more to start
@@ -130,6 +135,11 @@ models are not accepted.
     | `no_credential` | There is no active key for this model's provider. Store one.         |
     | `invalid`       | The provider rejected your key. Store a new key.                     |
     | `unconfigured`  | The world has no allowlisted embedding model. Choose one.            |
+
+    A world can also become `partial` when you write text while your key is not
+    usable, for example because the provider rejected it. The text is stored and
+    keyword search finds it, but it has no vector. Store a working key, then
+    reindex.
 
     A world becomes `stale` when you change its model, when you revoke the key
     its model uses, or when removing vectors after a delete fails. While a world
