@@ -43,7 +43,75 @@ the world ID under your account.
 
 Call `GET /v1/worlds` with the same platform token. If the world appears, retry
 your request with its `id` instead of its display name. If it's missing, check
-that your token belongs to the account that owns the world.
+that your token belongs to the account that owns the world. The list leaves out
+deleted worlds: see [Restore a deleted world](#restore-a-deleted-world).
+
+### Restore a deleted world
+
+You can restore a world for 30 days after you delete it. The Console has no
+button for this, so use the Platform API or the
+[TypeScript SDK](/platform/typescript-sdk#worlds).
+
+You need:
+
+- A [platform token](/console/tokens#token-types) (`wzp_`) with the
+  `worlds.write` scope. Tokens have it unless you chose other scopes. A world
+  token can delete its world, but not restore it.
+- Room for one more world within your [world limit](#world-limit-reached-429). A
+  deleted world doesn't count toward it, but a restored one does.
+
+<Steps>
+  <Step title="Find the world ID">
+    Skip this step if you know the ID. Otherwise, export your account data. In
+    the `worlds` list of the response, look for the world's `displayName` with
+    the `state` `deleted`, and copy its `id`.
+
+    ```bash
+    curl -s "https://api.wazoo.dev/v1/users/me/export" \
+      -H "Authorization: Bearer $WAZOO_PLATFORM_TOKEN"
+    ```
+
+    This request needs the `users.read` scope. Settings in the Console exports
+    the same data as a file.
+
+  </Step>
+  <Step title="Restore the world">
+    Replace the example ID with yours:
+
+    ```bash
+    export WORLD_ID="w_01jd8x5mqv7k3n9r2t4w6y8z0b"
+
+    curl -s -X POST "https://api.wazoo.dev/v1/worlds/$WORLD_ID/undelete" \
+      -H "Authorization: Bearer $WAZOO_PLATFORM_TOKEN"
+    ```
+
+    The response is `200` with the world, and its `state` is `ACTIVE`.
+
+  </Step>
+</Steps>
+
+The world comes back with its ID, facts, text, vectors, settings, and change
+records. Its world tokens work again, except those that expired or that you
+revoked. If they all expired,
+[create a new one](/console/tokens#create-a-token).
+
+If the world was deleted with a world token, `GET /v1/worlds` still lists it as
+`ACTIVE`, but requests to it fail. You can restore it in the same way.
+
+If the request fails, the code says why:
+
+| Status | Code                         | What it means                                                              |
+| :----- | :--------------------------- | :------------------------------------------------------------------------- |
+| 400    | `WORLD_RESTORE_EXPIRED`      | The 30 days are over. The world can't be restored.                         |
+| 400    | `FAILED_PRECONDITION`        | The world is not deleted.                                                  |
+| 401    | `UNAUTHENTICATED`            | The token is not a valid platform token.                                   |
+| 403    | `PERMISSION_DENIED`          | The token lacks a scope, or Wazoo suspended the world. See the message.    |
+| 404    | `NOT_FOUND`                  | Your account has no world with this ID.                                    |
+| 409    | `WORLD_RESTORE_BLOCKED`      | The world can't be restored as things are now. See the message.            |
+| 410    | `WORLD_GONE`                 | The world's data no longer exists.                                         |
+| 429    | `RESOURCE_EXHAUSTED`         | Your account is at its world limit. Delete another world first.            |
+| 502    | `WORLD_UNDELETE_FAILED`      | Something failed on our side. Try again in a moment.                       |
+| 503    | `WORLD_DATABASE_UNAVAILABLE` | The world's database can't be reached. Try again if `retryable` is `true`. |
 
 ## Connection issues
 
@@ -91,8 +159,9 @@ when your account already has as many active Worlds as it can: 1 if it was
 created from December 24, 2026 (UTC), else 10. `quota.limitQuantity` in the
 response is your limit.
 
-Delete a World to make room for another. You can restore it for 30 days, once
-you have room again. Export it first if you want to keep its data for longer.
+Delete a World to make room for another. You can
+[restore it](#restore-a-deleted-world) for 30 days, once you have room again.
+Export it first if you want to keep its data for longer.
 
 ### Storage limit reached (413)
 
