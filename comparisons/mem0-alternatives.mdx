@@ -98,11 +98,11 @@ ORDER BY DESC(?date)
 
 You can see that the agent has two answers, and which source to check.
 
-A hosted world can also record which API key wrote each fact and when. This is
-off by default. To turn it on, send `{ "provenance": true }` to
-`PATCH https://data.wazoo.dev/worlds/{worldId}` with a world token. Read the
-records with `POST https://data.wazoo.dev/worlds/{worldId}/provenance`. Facts
-written while it is off have no records.
+A new hosted world also records which API key wrote each fact and when. Read the
+records with `POST https://data.wazoo.dev/worlds/{worldId}/provenance`. To turn
+this on for a world created before it was the default, send
+`{ "provenance": true }` to `PATCH https://data.wazoo.dev/worlds/{worldId}` with
+a world token. Facts written while it is off have no records.
 
 ## How Cognee, Letta, Mem0, and Zep differ from Worlds
 

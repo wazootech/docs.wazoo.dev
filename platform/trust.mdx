@@ -64,9 +64,11 @@ too.
 
 ## Change records
 
-A world can record when each fact was written or removed, and by which API key.
-This is a setting on each world, and changes made while it is off are not
-recorded.
+A world can record when each fact was written or removed, by which API key, and
+from what source. This is a setting on each world. It is on in new worlds, and
+changes made while it is off are not recorded. The records of a removed fact,
+with the name of its source, stay until the world is erased. They hold an ID
+made from the fact, not its text.
 
 ## What Wazoo does not offer
 
