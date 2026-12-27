@@ -21,7 +21,8 @@ until you turn it on. Read the records, or turn recording on or off, with the
 
 To name the source, add `source` to an import. When provenance is off, the facts
 are imported, the source is not saved, and the response contains
-`"sourceIgnored": true`.
+`"sourceIgnored": true`. Importing a fact that is already stored keeps its first
+source, and the new one is not recorded.
 
 ### Import quads
 

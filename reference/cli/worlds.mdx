@@ -62,8 +62,9 @@ wazoo worlds import <worldId> --file ./data.ttl
 ```
 
 `--source` names where the data came from. The world keeps it with each new
-fact. If provenance is off, the source is not saved and the output contains
-`sourceIgnored`.
+fact. Importing a fact that is already stored keeps its first source, and the
+new one is not recorded. If provenance is off, the source is not saved and the
+output contains `sourceIgnored`.
 
 ```bash
 wazoo worlds import <worldId> --file ./data.ttl --source crm-export
