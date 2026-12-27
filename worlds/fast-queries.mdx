@@ -256,9 +256,9 @@ of those items once.
 
 These are the defaults of the hosted API for each query:
 
-- 1,000 rows returned. The response does not say that rows were left out. If you
-  need more, count first, then page with `ORDER BY`, `LIMIT` and `OFFSET`. Each
-  page reads everything again.
+- 1,000 rows returned. When rows were left out, the response has the header
+  [`X-Results-Truncated: true`](/worlds/query#result-limit). If you need more,
+  page with `ORDER BY`, `LIMIT` and `OFFSET`. Each page reads everything again.
 - 5 seconds. After that you get `QUERY_TIMEOUT`.
 - 100,000 rows built while the query runs. After that you get `QUERY_TOO_LARGE`.
 
