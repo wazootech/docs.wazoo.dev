@@ -42,9 +42,13 @@ check the header before you treat an answer as complete.
 
 To read every result, add `LIMIT 1000`, `OFFSET 0` and an `ORDER BY` that gives
 each result its own place, such as all the variables you select. Raise the
-offset by 1,000 until a page has fewer than 1,000 results. The
-`wazoo_sparql_query` tool of the Wazoo MCP server returns only the body, so an
-agent that uses it can't see the header.
+offset by 1,000 until a page has fewer than 1,000 results. Each page runs the
+whole query again, so one that fails with `QUERY_TOO_LARGE` fails on every page.
+To read a whole world, export it instead.
+
+The Wazoo CLI, the `executeSparql` tool and the `wazoo_sparql_query` tool of the
+Wazoo MCP server return only the body, so they can't show the header. With them,
+treat exactly 1,000 results as possibly incomplete.
 
 ### Neuro-symbolic reasoning
 
