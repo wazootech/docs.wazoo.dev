@@ -268,7 +268,9 @@ again does not help.
 ## Rules for agents
 
 Agents that use the Wazoo MCP server get this text with the `wazoo_sparql_query`
-tool. For other agents, copy it into a prompt:
+tool. For other agents, copy it into a prompt. Only that tool adds the second
+text about missing rows, so tell other agents to check the
+[`X-Results-Truncated` header](/worlds/query#result-limit) instead:
 
 ```text title="SPARQL rules for Wazoo Worlds"
 Run a SPARQL SELECT or ASK query on a world's RDF graph.
@@ -280,6 +282,6 @@ Each triple pattern is read on its own, using only the constants written in it. 
 - Do not send a path with a variable at both ends. It starts at every item in the world and can time out, also with + or *. In place of ?a ex:reportsTo+ ?b, send ?a ex:reportsTo ?b and follow the links yourself.
 - For missing facts, use MINUS with a shared variable: ?task a ex:Task MINUS { ?task ex:due ?due }. Keep patterns that belong together in one MINUS. NOT EXISTS reads the whole world.
 - Only the default graph is searched unless you write GRAPH <name>. GRAPH ?g reads the whole world: use it once, to find the graph.
-- LIMIT and COUNT do not reduce what is read. At most 1,000 rows come back, with no warning. If you need more, COUNT first, then page with ORDER BY, LIMIT and OFFSET.
+- LIMIT and COUNT do not reduce what is read. At most 1,000 rows come back. If there are more, a second text after the JSON says so. Then narrow the query, or page with LIMIT, OFFSET and an ORDER BY that gives each row its own place, such as all selected variables.
 - After QUERY_TIMEOUT or QUERY_TOO_LARGE, add a constant or split the query. Do not resend it.
 ```
