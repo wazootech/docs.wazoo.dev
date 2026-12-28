@@ -95,7 +95,7 @@ records. Its world tokens work again, except those that expired or that you
 revoked. If they all expired,
 [create a new one](/console/tokens#create-a-token).
 
-You can also restore a world that was deleted with a world token in this way.
+This also works for a world that was deleted with a world token.
 
 If the request fails, the code says why:
 
@@ -143,10 +143,11 @@ The JSON file must contain an array of objects, each with `subject`,
 
 The Worlds Data API (`data.wazoo.dev`) limits requests, including reads:
 
-- `429` with the code `RATE_LIMITED`: this world token sent requests too fast.
-  Each token can send about 120 requests a minute, with bursts of about 60. The
-  API can run in several places that count separately, so the exact limit
-  varies.
+- `429` with the code `RATE_LIMITED`: too many requests came with the same world
+  token. Each token can send about 120 requests a minute, with bursts of
+  about 60. The API can run in several places that count separately, so the
+  exact limit varies. Through the MCP server, requests from other accounts can
+  cause this too.
 - `503` with the code `SERVER_BUSY`: there is no room for another SPARQL request
   right now. Requests from other accounts can cause this too.
 
