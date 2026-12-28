@@ -61,6 +61,15 @@ N-Triples, N-Quads, and Trig.
 wazoo worlds import <worldId> --file ./data.ttl
 ```
 
+`--source` names where the data came from. The world keeps it with each new
+fact. Importing a fact that is already stored keeps its first source, and the
+new one is not recorded. If provenance is off, the source is not saved and the
+output contains `sourceIgnored`.
+
+```bash
+wazoo worlds import <worldId> --file ./data.ttl --source crm-export
+```
+
 ### `wazoo worlds export`
 
 Export all facts stated in a world, without the facts it inferred. `--format`
@@ -94,10 +103,12 @@ wazoo worlds sparql <worldId> --query "SELECT * WHERE { ?s ?p ?o } LIMIT 10"
 
 ### `wazoo worlds update`
 
-Turn provenance or SHACL checks on or off for a world.
+Turn provenance or SHACL checks on or off for a world. Both are on in a new
+world. A world created before provenance was on by default has it off until you
+turn it on.
 
 ```bash
-wazoo worlds update <worldId> --provenance on
+wazoo worlds update <worldId> --provenance off
 wazoo worlds update <worldId> --shacl off
 ```
 

@@ -14,9 +14,15 @@ of facts. A world stores current state: a deleted fact is removed, and hosted
 worlds do not keep earlier values yet
 ([worlds-sdk-ts#221](https://github.com/wazootech/worlds-sdk-ts/issues/221)).
 
-A world can record provenance: when each fact was written, by which API key, and
-from what source. It is off by default. Turn it on and read it with the
+A new world records provenance: when each fact was written, by which API key,
+and from what source. A world created before this was the default has it off
+until you turn it on. Read the records, or turn recording on or off, with the
 [Wazoo CLI](/reference/cli/worlds#wazoo-worlds-provenance).
+
+To name the source, add `source` to an import. When provenance is off, the facts
+are imported, the source is not saved, and the response contains
+`"sourceIgnored": true`. Importing a fact that is already stored keeps its first
+source, and the new one is not recorded.
 
 ### Import quads
 
