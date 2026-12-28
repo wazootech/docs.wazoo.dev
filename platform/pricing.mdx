@@ -11,8 +11,7 @@ and paid plans are not available yet.
 - Free access: Access to hosted Worlds, the Wazoo Console, and the Platform API
   is free during the alpha.
 - Daily write limit: each account has a limit on the database rows its Worlds
-  write each day (UTC). Reading is never limited. See
-  [Usage limits](#usage-limits).
+  write each day (UTC). It never stops reads. See [Usage limits](#usage-limits).
 - World limit: accounts created from December 24, 2026 (UTC) can have 1 active
   World during the alpha, and earlier ones 10. A deleted World does not count,
   but restoring it needs a free place.
@@ -33,7 +32,7 @@ produce, including index rows, so it measures stored data and not requests:
 - A world with inference enabled stores the inferred quads too, so one asserted
   quad can use many more rows.
 - SPARQL updates, imports, and the inference back-fill are refused once you
-  reach the limit. Queries, search, and export are never refused.
+  reach the limit. Queries, search, and export keep working.
 - The count resets at 00:00 UTC.
 
 Settings in the [Console](https://console.wazoo.dev) shows your plan, the rows
@@ -41,6 +40,9 @@ you have written today, and your limit. When you reach the limit, writes return
 `429` with the code `WRITE_BUDGET_EXCEEDED` until the count resets. Reads keep
 working. See
 [Troubleshooting](/platform/troubleshooting#write-limit-reached-429).
+
+Requests have a separate limit, which also applies to reads. See
+[Too many requests](/platform/troubleshooting#too-many-requests-429-or-503).
 
 Wazoo does not yet record import bytes or query duration per account.
 

@@ -26,6 +26,17 @@ export WAZOO_PLATFORM_TOKEN="wzp_YOUR_PLATFORM_TOKEN"
 
 ## 1. Create a world
 
+If you already have a world, for example from a quickstart, use it instead: a
+new account can have 1 active world. List your worlds, set `WORLD_ID` to the
+`id` as shown below, and continue with [step 2](#2-mint-a-world-token):
+
+```bash
+curl -s "https://api.wazoo.dev/v1/worlds" \
+  -H "Authorization: Bearer $WAZOO_PLATFORM_TOKEN"
+```
+
+Otherwise, create one:
+
 ```bash
 curl -s -X POST "https://api.wazoo.dev/v1/worlds" \
   -H "Authorization: Bearer $WAZOO_PLATFORM_TOKEN" \
@@ -55,8 +66,8 @@ export WORLD_ID="w_01jd8x5mqv7k3n9r2t4w6y8z0b"
 
 ## 2. Mint a world token
 
-World tokens are what the data plane authenticates. Mint one scoped to the world
-you just created:
+World tokens are what the data plane authenticates. Mint one scoped to your
+world:
 
 ```bash
 curl -s -X POST "https://api.wazoo.dev/v1/worlds/$WORLD_ID/auth/tokens" \
@@ -120,7 +131,8 @@ curl -s -X POST "https://data.wazoo.dev/worlds/$WORLD_ID/search" \
   }'
 ```
 
-Results come back best-first with the matched quad and a relevance score:
+Results come back best-first with the matched quad and a relevance score. A
+world with other data can return more results:
 
 ```json
 {

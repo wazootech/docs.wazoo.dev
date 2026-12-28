@@ -30,6 +30,10 @@ After signing in, click **Create World** and enter a display name. The platform
 mints the world's ID; you do not choose one. Use the returned `id` in API
 requests.
 
+If you already have a world, for example from the
+[Developer quickstart](/quickstart), you can use that one. A new account can
+have 1 active world.
+
 ## 3. Create a world token
 
 Open the **Tokens** tab of the world, enter a name, and click **Create Token**.
@@ -43,8 +47,8 @@ Open the **Import** tab. Upload a file with graph data. The console accepts:
 
 - JSON quads: an array of objects with `subject`, `predicate`, and `object`
   fields.
-- Plain text: one chunk of text per line, indexed for full-text and vector
-  search.
+- Plain text: one chunk of text per line, indexed for full-text search. For
+  vector search too, [bring your own embedding key](/guides/byok-embeddings).
 
 If you do not have data yet, upload a JSON file with this content and click
 **Execute Import**:

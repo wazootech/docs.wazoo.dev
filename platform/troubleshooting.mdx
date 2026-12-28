@@ -95,8 +95,7 @@ records. Its world tokens work again, except those that expired or that you
 revoked. If they all expired,
 [create a new one](/console/tokens#create-a-token).
 
-If the world was deleted with a world token, `GET /v1/worlds` still lists it as
-`ACTIVE`, but requests to it fail. You can restore it in the same way.
+You can also restore a world that was deleted with a world token in this way.
 
 If the request fails, the code says why:
 
@@ -122,7 +121,8 @@ behind a corporate VPN, you may need to allowlist the domain.
 
 ### API returns 502 or 503
 
-The service is temporarily unavailable. Wait a few minutes and retry.
+The service is temporarily unavailable. Wait a few minutes and retry. If the
+code is `SERVER_BUSY`, see [Too many requests](#too-many-requests-429-or-503).
 
 ## Import errors
 
@@ -138,6 +138,20 @@ The JSON file must contain an array of objects, each with `subject`,
 `predicate`, and `object` fields. Fix the file and try again.
 
 ## Limits
+
+### Too many requests (429 or 503)
+
+The Worlds Data API (`data.wazoo.dev`) limits requests, including reads:
+
+- `429` with the code `RATE_LIMITED`: this world token sent requests too fast.
+  Each token can send about 120 requests a minute, with bursts of about 60. The
+  API can run in several places that count separately, so the exact limit
+  varies.
+- `503` with the code `SERVER_BUSY`: there is no room for another SPARQL request
+  right now. Requests from other accounts can cause this too.
+
+The refused request did not run. Wait for the number of seconds in the
+`Retry-After` header, then send it again.
 
 ### Write limit reached (429)
 

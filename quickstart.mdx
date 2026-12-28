@@ -24,6 +24,9 @@ If you prefer calling the Wazoo Platform API directly using HTTP/cURL:
     ```
   </Step>
   <Step title="Create a new world">
+    If the list already shows a world, skip this step and use its `id`. A new
+    account can have 1 active world.
+
     ```bash
     curl -s -X POST "https://api.wazoo.dev/v1/worlds" \
       -H "Authorization: Bearer wzp_YOUR_PLATFORM_TOKEN" \
@@ -35,14 +38,14 @@ If you prefer calling the Wazoo Platform API directly using HTTP/cURL:
     ```
     The Worlds API mints an immutable `w_<ULID>` ID and returns it as
     `world.id`, which callers reuse unchanged in later requests.
+
   </Step>
 </Steps>
 
 <Note>
   A world with no data and no data-plane token is not queryable yet. For the
-  complete path from an empty account to a first search and SPARQL result — mint
-  a `wzw_` world token, import, search, query — see [Your first
-  query](/worlds/first-query).
+  next steps in this world — mint a `wzw_` world token, import, search, query —
+  see [Your first query](/worlds/first-query).
 </Note>
 
 ## Coding agents
