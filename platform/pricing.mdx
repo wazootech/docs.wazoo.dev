@@ -11,8 +11,7 @@ and paid plans are not available yet.
 - Free access: Access to hosted Worlds, the Wazoo Console, and the Platform API
   is free during the alpha.
 - Daily write limit: each account has a limit on the database rows its Worlds
-  write each day (UTC). Reading is never limited. See
-  [Usage limits](#usage-limits).
+  write each day (UTC). It never stops reads. See [Usage limits](#usage-limits).
 - World limit: accounts created from December 24, 2026 (UTC) can have 1 active
   World stored by Wazoo during the alpha, and earlier ones 10. If you
   [connect your own Cloudflare account](/guides/connect-cloudflare), you can
@@ -33,12 +32,15 @@ and paid plans are not available yet.
 Your Worlds share one daily write limit. It counts the database rows that writes
 produce, including index rows, so it measures stored data and not requests:
 
-- Each stored quad uses about 13 rows, or about 18 if its value is text. Each
+- Each stored quad uses about 15 rows, or about 20 if its value is text. Each
   request adds about 1. Long text uses more.
+- About 2 of those rows, for each quad written or removed, record
+  [provenance](/glossary#provenance). A World that has it turned off doesn't use
+  them.
 - A world with inference enabled stores the inferred quads too, so one asserted
   quad can use many more rows.
 - SPARQL updates, imports, and the inference back-fill are refused once you
-  reach the limit. Queries, search, and export are never refused.
+  reach the limit. Queries, search, and export keep working.
 - The count resets at 00:00 UTC.
 
 Settings in the [Console](https://console.wazoo.dev) shows your plan, the rows
@@ -47,16 +49,21 @@ you have written today, and your limit. When you reach the limit, writes return
 working. See
 [Troubleshooting](/platform/troubleshooting#write-limit-reached-429).
 
+Requests have a separate limit, which also applies to reads. See
+[Too many requests](/platform/troubleshooting#too-many-requests-429-or-503).
+
 Wazoo does not yet record import bytes or query duration per account.
 
 ### Storage
 
-Storage counts your facts and their search index. 37.5 MB is about 14,500 short
-facts.
+Storage counts your facts, their search index and their
+[provenance](/glossary#provenance). 37.5 MB is about 12,000 short facts, or
+about 14,500 in a World that has provenance turned off.
 
-A deleted World still uses storage for 30 days, because you can restore it
-during that time. So you can delete a full World and fill another one, but a
-third one has to wait until the first is erased.
+A deleted World still uses storage for 30 days, because you can
+[restore it](/platform/troubleshooting#restore-a-deleted-world) during that
+time. So you can delete a full World and fill another one, but a third one has
+to wait until the first is erased.
 
 When a write would pass a limit, nothing from it is stored, and it returns `413`
 with the reason `STORAGE_LIMIT_EXCEEDED`. Queries, search, export and deletes

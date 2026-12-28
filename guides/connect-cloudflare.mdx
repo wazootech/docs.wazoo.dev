@@ -131,13 +131,14 @@ It also allows more CPU time, after [one more step](#cpu-time).
 
 How much you write matters more than how often you ask. These are estimates of
 what a free account can do in a day if it does only that. They are calculated
-from tests on a local copy, not measured on a real account:
+from tests on a local copy, not measured on a real account. They count the
+provenance that new worlds record:
 
 | Use                                       | About           | What runs out |
 | :---------------------------------------- | :-------------- | :------------ |
-| Import texts, 100 or more at a time       | 6,200 facts     | Rows written  |
-| Add facts one by one                      | 5,200 facts     | Rows written  |
-| Import links between things               | 7,600 facts     | Rows written  |
+| Import texts, 100 or more at a time       | 5,500 facts     | Rows written  |
+| Add facts one by one                      | 4,700 facts     | Rows written  |
+| Import links between things               | 6,600 facts     | Rows written  |
 | Queries about one thing                   | Up to 100,000   | Requests      |
 | Queries over a whole world of 1,200 facts | 1,300           | Rows read     |
 | Keyword searches                          | 2,000 to 29,000 | Rows read     |
@@ -171,7 +172,29 @@ the Cloudflare dashboard.
 
 ### CPU time
 
-Vectors need the most CPU time. Wazoo reads and writes them 10 at a time, and
+Cloudflare's free plan allows 10 ms of CPU time for each request to the Worker.
+Wazoo splits large imports, exports and queries into smaller requests to stay
+below that. Very large ones can still go over it, and Cloudflare can then stop
+them. Text in other languages than English needs more CPU time than English text
+of the same length.
+
+This is the most CPU time that one request took in a test on a free account on
+December 28, 2026. A long text here has about 800 characters. Cloudflare stopped
+none of these requests, but it doesn't promise that:
+
+| Use                                   | English | Japanese |
+| :------------------------------------ | :------ | :------- |
+| Import 300 long texts                 | 6.4 ms  | 8.8 ms   |
+| Export 900 long texts                 | 4.4 ms  | 7.2 ms   |
+| One query that returns 900 long texts | 3.7 ms  | 10.2 ms  |
+
+In a harder test, with 70 texts of 31,400 accented letters each in one import,
+the import took up to 15.7 ms and the export up to 17.1 ms.
+
+To stay below the limit, import fewer long texts at a time, and query for the
+facts about one thing instead of a whole world.
+
+Vectors need much CPU time too. Wazoo reads and writes them 10 at a time, and
 sends smaller batches when Cloudflare stops one. Imports with more than two
 vectors go in small pieces.
 
@@ -265,8 +288,8 @@ Until you delete them, they can still cost you money. Deleting your Wazoo
 account also leaves them there, and the last dialog lists them.
 
 If you delete a world but keep the connection, Wazoo erases its facts from your
-database after 30 days. Until then, you can restore it through the
-[Platform API](/platform/api).
+database after 30 days. Until then, you can
+[restore it](/platform/troubleshooting#restore-a-deleted-world).
 
 ## If something happens to the database
 
@@ -374,10 +397,10 @@ world, and import the file. Wazoo's [limits](/platform/pricing) apply to the new
 world.
 
 A large world can take more than one day on Cloudflare's free plan. For example,
-14,500 facts write about 190,000 rows if they are links between things, and
-about 230,000 if they are short texts (estimated). The plan allows 100,000 a
-day, so this takes two or three days. When the script stops at the limit, run it
-again after 00:00 UTC. Facts that are already there are not added twice.
+14,500 facts write about 220,000 rows if they are links between things, and
+about 260,000 if they are short texts (estimated). The plan allows 100,000 a
+day, so this takes three days. When the script stops at the limit, run it again
+after 00:00 UTC. Facts that are already there are not added twice.
 
 ## Next steps
 
