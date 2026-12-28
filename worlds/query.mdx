@@ -46,9 +46,11 @@ offset by 1,000 until a page has fewer than 1,000 results. Each page runs the
 whole query again, so one that fails with `QUERY_TOO_LARGE` fails on every page.
 To read a whole world, export it instead.
 
-The Wazoo CLI, the `executeSparql` tool and the `wazoo_sparql_query` tool of the
-Wazoo MCP server return only the body, so they can't show the header. With them,
-treat exactly 1,000 results as possibly incomplete.
+The `wazoo_sparql_query` tool of the Wazoo MCP server reads the header for you.
+When results are missing, it returns a second text after the JSON that says so.
+
+The Wazoo CLI and the `executeSparql` tool return only the body, so they can't
+show the header. With them, treat exactly 1,000 results as possibly incomplete.
 
 ### Neuro-symbolic reasoning
 
