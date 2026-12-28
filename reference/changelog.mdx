@@ -7,6 +7,24 @@ Notable user-facing changes to the Wazoo platform and packages, newest first.
 The Platform API and Worlds API deploy continuously, so their entries use the
 deployment date. Package entries use the version published to npm.
 
+## 2026-12-28
+
+### Provenance in new Worlds
+
+#### Changed
+
+- A new World records when each fact was written or removed, by which API key,
+  and from what source. Existing Worlds keep their setting
+  ([#421](https://github.com/wazootech/worlds-api/pull/421)). See
+  [Update](/worlds/update#state-mutations).
+- With provenance on, a stored quad uses about 15 rows of the daily limit, or
+  20 with text, instead of 13 or 18.
+
+#### Added
+
+- An import that names a source while provenance is off now answers
+  `"sourceIgnored": true`. The facts are imported, but the source is not saved.
+
 ## 2026-12-25
 
 ### Higher limits
