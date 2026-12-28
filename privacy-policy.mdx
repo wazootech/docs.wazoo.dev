@@ -35,8 +35,9 @@ a child under 13 without verifiable parental consent, we will delete it.
   uses Google Analytics.
 - If someone asks for or enters a sign-in code directly through the Platform
   API, not in the Console, their IP address and a hash of the email address,
-  each with a count of requests. We use them to limit sign-in attempts. We have
-  not set an end date for them, and deleting your account does not remove them.
+  each with a count of requests. We use them to limit sign-in attempts. Each
+  count lasts an hour, and we normally delete it within an hour after that.
+  Backups can keep it for up to 30 more days.
 
 ## How we use information
 
@@ -84,9 +85,12 @@ the future, we will update this policy and honor Global Privacy Control signals.
 
 You can export your account data and delete your account from Settings in the
 Console. Deleting your account removes your account information, cancels any
-subscription, and marks your worlds for deletion. After a 30-day grace period,
-we begin deleting the data in those worlds. Large worlds and backups take
-longer, so data can remain for 60 days or more. See
+subscription, and marks your worlds for deletion. This does not yet remove your
+sign-in record at WorkOS, which includes your email address. We remove that
+separately. To ask about it, contact the team at
+[wazoo.dev/meet](https://wazoo.dev/meet). After a 30-day grace period, we begin
+deleting the data in those worlds. Large worlds and backups take longer, so data
+can remain for 60 days or more. See
 [Trust and security](/platform/trust#deletion-and-export). Stripe keeps billing
 records, such as invoices and the customer record, as it is required to for tax
 and accounting purposes.
