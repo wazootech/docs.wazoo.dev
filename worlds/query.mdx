@@ -27,6 +27,31 @@ curl -s -X POST "https://data.wazoo.dev/worlds/w_01jd8x5mqv7k3n9r2t4w6y8z0b/spar
   }'
 ```
 
+### Result limit
+
+A `SELECT` query returns at most 1,000 results. When there are more, the
+response has this header:
+
+```http title="Header of a response with missing results"
+X-Results-Truncated: true
+```
+
+Without the header, the answer is complete. A query with its own `LIMIT` of
+1,000 or less never gets it. The body is standard SPARQL JSON in both cases, so
+check the header before you treat an answer as complete.
+
+To read every result, add `LIMIT 1000`, `OFFSET 0` and an `ORDER BY` that gives
+each result its own place, such as all the variables you select. Raise the
+offset by 1,000 until a page has fewer than 1,000 results. Each page runs the
+whole query again, so one that fails with `QUERY_TOO_LARGE` fails on every page.
+To read a whole world, export it instead.
+
+The `wazoo_sparql_query` tool of the Wazoo MCP server reads the header for you.
+When results are missing, it returns a second text after the JSON that says so.
+
+The Wazoo CLI and the `executeSparql` tool return only the body, so they can't
+show the header. With them, treat exactly 1,000 results as possibly incomplete.
+
 ### Neuro-symbolic reasoning
 
 Worlds fuses semantic discovery with symbolic logic. Hybrid search disambiguates

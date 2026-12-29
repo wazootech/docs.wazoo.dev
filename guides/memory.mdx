@@ -33,9 +33,10 @@ flowchart LR
     G -->|SPARQL| AG
 ```
 
-Worlds can keep the source of each fact. Turn on
-[provenance](/reference/cli/worlds#wazoo-worlds-provenance) for your world, or
-store each source in its own graph. Worlds stores the current facts. To keep
+Worlds can keep the source of each fact. Name the source when you import into a
+new world, or store each source in its own graph. A world created before
+[provenance](/reference/cli/worlds#wazoo-worlds-provenance) was on by default
+keeps no source until you turn it on. Worlds stores the current facts. To keep
 history, store the old and new versions as separate facts, each with a date and
 a source. The sections below walk through the stages.
 
@@ -58,8 +59,8 @@ extractor fails to notice never reaches the graph.
 ## Ground: provenance
 
 A claim can land in the world's RDF graph with its source: which document,
-conversation, or trajectory it came from. Provenance is off by default, and a
-source sent while it is off is not saved. When a claim has been tested against
+conversation, or trajectory it came from. Provenance is on in new worlds. While
+it is off, a source you send is not saved. When a claim has been tested against
 reality, the evidence records that too, including failed attempts. A rule that
 eight trajectories contradicted reads differently from a rule one trajectory
 suggested, and the graph keeps both distinguishable.
