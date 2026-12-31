@@ -7,6 +7,31 @@ Notable user-facing changes to the Wazoo platform and packages, newest first.
 The Platform API and Worlds API deploy continuously, so their entries use the
 deployment date. Package entries use the version published to npm.
 
+## 2026-12-31
+
+### New query engine
+
+The hosted API now uses `@wazootech/sparql-engine` 0.6.1 and Worlds 0.16.16
+([#443](https://github.com/wazootech/worlds-api/pull/443)).
+
+#### Changed
+
+- `FILTER EXISTS` and `FILTER NOT EXISTS` read only the facts that match, not
+  all facts of the graph. See
+  [Ask for what is missing](/worlds/fast-queries#ask-for-what-is-missing).
+- Property paths with `+` or `*` between two variables read less and finish
+  sooner.
+- Some rare queries give other results, for example with `VALUES` after
+  `GROUP BY`, or with `GRAPH` in an update. The
+  [engine's release notes](https://github.com/wazootech/sparql-engine/blob/main/CHANGELOG.md)
+  list each change.
+- A request body over 5 MiB gets a 413 on every route.
+
+#### Fixed
+
+- Searching a long text with `CONTAINS`, `STRBEFORE` or `STRAFTER` can no longer
+  run far past the time limit.
+
 ## 2026-12-30
 
 ### Search finds any word
