@@ -61,15 +61,28 @@ N-Triples, N-Quads, and Trig.
 wazoo worlds import <worldId> --file ./data.ttl
 ```
 
-### `wazoo worlds export`
-
-Export world graph quads/triples. `--format` takes a
-[content type](/console/export#use-the-api). The command exports 100 quads
-unless you set `--limit`, and does not say when it leaves some out.
+`--source` names where the data came from. The world keeps it with each new
+fact. Importing a fact that is already stored keeps its first source, and the
+new one is not recorded. If provenance is off, the source is not saved and the
+output contains `sourceIgnored`.
 
 ```bash
-wazoo worlds export <worldId> --format text/turtle --limit 10000
+wazoo worlds import <worldId> --file ./data.ttl --source crm-export
 ```
+
+### `wazoo worlds export`
+
+Export all facts stated in a world, without the facts it inferred. `--format`
+takes a [content type](/console/export#use-the-api) or a short name such as
+`turtle`. For a backup, use `nquads`: the default, `json`, leaves out datatypes
+and languages.
+
+```bash
+wazoo worlds export <worldId> --format nquads > world.nq
+```
+
+With `--limit`, the command exports at most that many facts, and says when it
+leaves some out. Before version 0.1.2, it exported 100 unless you set `--limit`.
 
 ### `wazoo worlds search`
 
@@ -90,10 +103,12 @@ wazoo worlds sparql <worldId> --query "SELECT * WHERE { ?s ?p ?o } LIMIT 10"
 
 ### `wazoo worlds update`
 
-Turn provenance or SHACL checks on or off for a world.
+Turn provenance or SHACL checks on or off for a world. Both are on in a new
+world. A world created before provenance was on by default has it off until you
+turn it on.
 
 ```bash
-wazoo worlds update <worldId> --provenance on
+wazoo worlds update <worldId> --provenance off
 wazoo worlds update <worldId> --shacl off
 ```
 

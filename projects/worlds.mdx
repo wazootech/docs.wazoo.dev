@@ -1,7 +1,8 @@
 ---
 title: "Worlds"
 description:
-  "Worlds gives agents infinite context through verifiable knowledge graphs."
+  "Worlds gives agents verifiable memory: facts in a knowledge graph that they
+  can query exactly."
 ---
 
 Worlds is Wazoo's context engine. It stores facts as knowledge graphs, exposes
@@ -56,6 +57,10 @@ Hosted Worlds has two surfaces:
 3. Save it as `WAZOO_PLATFORM_TOKEN`.
 
 ### Create a world
+
+If you already have a world,
+[list your worlds](/worlds/first-query#1-create-a-world), set `WORLD_ID` to its
+`id`, and skip this request. A new account can have 1 active world.
 
 ```bash
 curl -s -X POST "https://api.wazoo.dev/v1/worlds" \

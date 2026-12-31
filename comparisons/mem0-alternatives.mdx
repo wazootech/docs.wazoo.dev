@@ -2,8 +2,8 @@
 title: "Mem0 alternatives when you need to see why a memory is wrong"
 sidebarTitle: "Mem0 alternatives"
 description:
-  "How Mem0, Zep, Letta, Cognee, Hindsight, and Worlds let you trace, inspect,
-  and correct a wrong agent memory, with prices and licenses."
+  "How Mem0, Zep, Letta, Cognee, Hindsight, and Worlds let you trace and inspect
+  a wrong agent memory, and how you correct it, with prices and licenses."
 ---
 
 Your agent told a customer something false, and the false thing was in its
@@ -98,11 +98,17 @@ ORDER BY DESC(?date)
 
 You can see that the agent has two answers, and which source to check.
 
-A hosted world can also record which API key wrote each fact and when. This is
-off by default. To turn it on, send `{ "provenance": true }` to
-`PATCH https://data.wazoo.dev/worlds/{worldId}` with a world token. Read the
-records with `POST https://data.wazoo.dev/worlds/{worldId}/provenance`. Facts
-written while it is off have no records.
+Fix a wrong fact with one SPARQL update. The next query returns the new value.
+Importing the new value adds it and leaves the old one in place. The
+[hosted MCP server](/integrations/agents-skills-mcp) only reads, so an agent
+connected only through it cannot make the correction. Use the console SPARQL
+editor, the CLI, or the data plane instead.
+
+A new hosted world also records which API key wrote each fact and when. Read the
+records with `POST https://data.wazoo.dev/worlds/{worldId}/provenance`. To turn
+this on for a world created before it was the default, send
+`{ "provenance": true }` to `PATCH https://data.wazoo.dev/worlds/{worldId}` with
+a world token. Facts written while it is off have no records.
 
 ## How Cognee, Letta, Mem0, and Zep differ from Worlds
 

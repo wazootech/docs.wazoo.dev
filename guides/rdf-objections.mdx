@@ -112,8 +112,9 @@ The example data above has no schema. The next section adds one without
 rewriting the existing facts.
 
 A hosted world checks every write against the shapes in its graph
-`https://wazoo.dev/ns/worlds#shapes`, and refuses a write that breaks them with
-a 422. The check is on by default, with a per-world opt-out (`shacl: false`).
+`https://schema.wazoo.dev/ShapesGraph`, and refuses a write that breaks them
+with a 422. The check is on by default, with a per-world opt-out
+(`shacl: false`).
 
 ## How does a schema change work?
 
