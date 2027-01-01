@@ -1,5 +1,6 @@
 ---
 title: "Grok Bot"
+icon: "/images/icons/grok-bot.svg"
 description: "Connect Worlds to Grok Bot with the wazoo CLI"
 ---
 
@@ -72,10 +73,10 @@ wazoo worlds sparql "$WORLD_ID" \
   --query "SELECT ?s ?p ?o WHERE { ?s ?p ?o } LIMIT 10" \
   --token "$WORLDS_TOKEN"
 
-# Record new facts, labeled with where they came from
+# Record new facts, with a label for their source.
 wazoo worlds import "$WORLD_ID" --file notes.ttl --source grok-bot --token "$WORLDS_TOKEN"
 
-# Export the graph as Turtle
+# Export all stated facts as Turtle
 wazoo worlds export "$WORLD_ID" --format turtle --token "$WORLDS_TOKEN"
 ```
 

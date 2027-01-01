@@ -33,8 +33,9 @@ models are not accepted.
 
 ## Prerequisites
 
-- A Wazoo platform token (`wzp_`) with the `users.write` scope to store, list,
-  and revoke keys. See [Tokens](/console/tokens) for more information.
+- If you use the API for your keys: a Wazoo platform token (`wzp_`) with the
+  `users.write` scope to store, list, and revoke keys. See
+  [Tokens](/console/tokens) for more information.
 - A world and a world token (`wzw_`) for it. Choosing a model for the world and
   reindexing it (rebuilding its search index with that model) require a token
   with the `data:write` scope. Searching requires `data:read`.
@@ -46,7 +47,8 @@ models are not accepted.
 
 <Steps>
   <Step title="Store your provider key">
-    Send the key to the Platform API with your platform token.
+    In the Console, open [Settings](https://console.wazoo.dev/settings/), go to Embedding keys, and
+    select Add key next to your provider. Or send the key to the Platform API with your platform token:
 
     ```bash title="Store an OpenAI key"
     curl -s -X PUT "https://api.wazoo.dev/v1/users/me/embedding-providers/openai" \
@@ -104,12 +106,19 @@ models are not accepted.
     | :----------------------------- | :--------------------------------------------------------------------------------------- |
     | `completed`                    | All vectors are built.                                                                   |
     | `completed_with_vector_errors` | Some vectors failed. `vectorSync` lists what. Call reindex again to retry.                |
-    | `in_progress`                  | A large world reindexes in windows. Call reindex again until the status is `completed`. |
+    | `in_progress`                  | A large world reindexes in windows, or text arrived during the reindex. Call reindex again until the status is `completed`. |
+
+    If you import text while a reindex runs, search can miss some of it, by
+    keyword too, until the next reindex. Pause your writes before you call
+    reindex again.
+
+    Each new reindex embeds the whole world again, and your provider bills you
+    for it. The calls for one large world share one pass, but text that arrives
+    during the pass can make a new pass necessary.
 
     Vector indexing is asynchronous. When reindex reports `completed`, your
     vectors are written, but the vector index can take a minute or more to start
-    serving them. Keyword search reflects your data immediately, so results
-    still return in the meantime.
+    serving them. In the meantime, keyword search still returns results.
 
   </Step>
   <Step title="Check the world's status">
@@ -128,6 +137,10 @@ models are not accepted.
     | `no_credential` | There is no active key for this model's provider. Store one.         |
     | `invalid`       | The provider rejected your key. Store a new key.                     |
     | `unconfigured`  | The world has no allowlisted embedding model. Choose one.            |
+
+    While the status is `invalid`, new text is stored without a vector, and only
+    keyword search finds it. If you add text to a `ready` world in that time, its
+    status is `partial` after you store a working key. Reindex the world then.
 
     A world becomes `stale` when you change its model, when you revoke the key
     its model uses, or when removing vectors after a delete fails. While a world
@@ -155,6 +168,9 @@ models are not accepted.
 
 ## List, rotate, and revoke keys
 
+You can also see, replace, and remove your keys in the Console, under Settings,
+Embedding keys. The Console shows only the last four characters of a key.
+
 List the keys a namespace holds. Revoked keys stay in the list so their status
 stays readable:
 
@@ -163,7 +179,9 @@ curl -s "https://api.wazoo.dev/v1/users/me/embedding-providers" \
   -H "Authorization: Bearer $WAZOO_PLATFORM_TOKEN"
 ```
 
-To rotate a key, send the same `PUT` with the new key.
+To rotate a key, send the same `PUT` with the new key. For up to a minute,
+searches can still use the old key, so wait a minute before you revoke it at the
+provider.
 
 To revoke a key, delete it:
 

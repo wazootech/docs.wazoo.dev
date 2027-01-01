@@ -22,12 +22,13 @@ out.
 
 1. Open the [Wazoo Console](https://console.wazoo.dev).
 2. Select a world.
-3. Click **Export** in the sidebar.
+3. Open the **Export** tab.
 4. Select the export format.
-5. Click **Download**.
+5. Click the download button, for example **Download .ttl**.
 
 The console downloads the stated facts as a file. Plain text holds only imported
-text.
+text. N-Triples can't hold named graphs, so use N-Quads for a world that has
+them. Imported text is always in a named graph.
 
 If you import the file into a world with inference on, Wazoo infers the left-out
 facts again. To copy a whole world, see [Move a world](/guides/move-a-world).

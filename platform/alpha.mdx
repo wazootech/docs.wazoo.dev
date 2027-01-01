@@ -52,6 +52,29 @@ These are active limitations during the alpha:
 - Mobile screens: the console is designed for desktop browsers
   ([wazoo-console#203](https://github.com/wazootech/wazoo-console/issues/203)).
 
+### Known bugs
+
+We know about these, and will fix them in later releases:
+
+- Search can miss text that you add while a reindex of the same world runs. A
+  reindex that is cut off can also leave text out. The facts stay stored. Run
+  the reindex again while nothing else writes to the world
+  ([worlds-sdk-ts#513](https://github.com/wazootech/worlds-sdk-ts/issues/513),
+  [worlds-api#426](https://github.com/wazootech/worlds-api/issues/426)).
+- Some rare SPARQL queries give a wrong answer without an error:
+  - `HAVING` does nothing in a query that has no `GROUP BY` and no aggregate.
+    Use `FILTER` instead
+    ([sparql-engine#418](https://github.com/wazootech/sparql-engine/issues/418)).
+  - A variable with the name of a built-in JavaScript property, such as
+    `?constructor`, can lose rows. Use another name
+    ([sparql-engine#426](https://github.com/wazootech/sparql-engine/issues/426)).
+  - `NOW()` can change within one query
+    ([sparql-engine#425](https://github.com/wazootech/sparql-engine/issues/425)).
+  - `BNODE("a")` can return two different nodes for one row
+    ([sparql-engine#435](https://github.com/wazootech/sparql-engine/issues/435)).
+- Two updates of the same fact at the same time can leave two values. See
+  [how to avoid this](/worlds/fast-queries#avoid-two-values).
+
 ## Privacy
 
 The Console asks you to confirm that you are at least 13 years old before
@@ -62,5 +85,5 @@ handles personal information and users under 13.
 
 - [Getting started](/getting-started): from sign-up to first query.
 - [Console overview](/console/overview): explore console features.
-- [Quickstart](/quickstart): connect to the API in 2 minutes.
+- [Quickstart](/quickstart): create a world with the API.
 - [Troubleshooting](/platform/troubleshooting): common errors and fixes.

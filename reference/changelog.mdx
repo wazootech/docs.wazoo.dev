@@ -7,6 +7,76 @@ Notable user-facing changes to the Wazoo platform and packages, newest first.
 The Platform API and Worlds API deploy continuously, so their entries use the
 deployment date. Package entries use the version published to npm.
 
+## 2026-12-31
+
+### New query engine
+
+The hosted API now uses `@wazootech/sparql-engine` 0.6.1 and Worlds 0.16.16
+([#443](https://github.com/wazootech/worlds-api/pull/443)).
+
+#### Changed
+
+- `FILTER EXISTS` and `FILTER NOT EXISTS` read only the facts that match, not
+  all facts of the graph. See
+  [Ask for what is missing](/worlds/fast-queries#ask-for-what-is-missing).
+- Property paths with `+` or `*` between two variables read less and finish
+  sooner.
+- Some rare queries give other results, for example with `VALUES` after
+  `GROUP BY`, or with `GRAPH` in an update. The
+  [engine's release notes](https://github.com/wazootech/sparql-engine/blob/main/CHANGELOG.md)
+  list each change.
+- A request body over 5 MiB gets a 413 on every route.
+
+#### Fixed
+
+- Searching a long text with `CONTAINS`, `STRBEFORE` or `STRAFTER` can no longer
+  run far past the time limit.
+
+## 2026-12-30
+
+### Search finds any word
+
+#### Fixed
+
+- A search with several words now finds texts that hold any of them. Before, one
+  word that no text held gave no results
+  ([#441](https://github.com/wazootech/worlds-api/pull/441)).
+
+## 2026-12-28
+
+### Provenance in new Worlds
+
+#### Changed
+
+- A new World records when each fact was written or removed, by which API key,
+  and from what source. Existing Worlds keep their setting
+  ([#421](https://github.com/wazootech/worlds-api/pull/421)). See
+  [Update](/worlds/update#state-mutations).
+- With provenance on, a stored quad uses about 15 rows of the daily limit, or 20
+  with text, instead of 13 or 18.
+
+#### Added
+
+- An import that names a source while provenance is off now answers
+  `"sourceIgnored": true`. The facts are imported, but the source is not saved.
+
+## 2026-12-25
+
+### Higher limits
+
+#### Changed
+
+- A stored quad now uses about 13 rows of the daily limit instead of 9, because
+  each World has four more indexes, which make reads faster
+  ([#389](https://github.com/wazootech/worlds-api/pull/389)).
+- The daily limits rise by half, to 75,000 rows on the free plan and 1,500,000
+  on Pro, so you can store about as much a day as before
+  ([#276](https://github.com/wazootech/wazoo-api/pull/276)).
+- A World can store 37.5 MB instead of 30 MB. All your Worlds together can store
+  75 MB instead of 60 MB, or 375 MB instead of 300 MB if your account was
+  created before December 24, 2026 (UTC). See
+  [Storage](/platform/pricing#storage).
+
 ## 2026-12-19
 
 ### [Worlds SDK 0.16.4](https://github.com/wazootech/worlds-sdk-ts/blob/main/packages/sdk/CHANGELOG.md)

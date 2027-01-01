@@ -63,6 +63,7 @@ import {
   listWorlds,
   updateWorld,
   deleteWorld,
+  undeleteWorld,
   createClient,
 } from "@wazootech/client";
 
@@ -102,7 +103,13 @@ await updateWorld({
 
 // Soft-delete (recoverable for 30 days)
 await deleteWorld({ client, path: { worldId } });
+
+// Restore it
+await undeleteWorld({ client, path: { worldId } });
 ```
+
+See [Restore a deleted world](/platform/troubleshooting#restore-a-deleted-world)
+for what comes back and why a restore can fail.
 
 `world.id` is the immutable `w_<ULID>` ID minted by the Worlds API. Reuse it
 unchanged as the `worldId` path value.
@@ -131,7 +138,8 @@ const client = createClient({
 // List tokens
 const { data } = await listPlatformTokens({ client });
 
-// Create a token (secret shown once)
+// Create a token (secret shown once). Creating and revoking need users.write,
+// which a token only has if you chose it.
 const created = await createPlatformToken({
   client,
   body: {
@@ -147,8 +155,8 @@ await deletePlatformToken({ client, path: { tokenName: "my-read-token" } });
 
 ## World auth tokens
 
-World data-plane tokens use the `wzw_` prefix. They are scoped to a single
-namespace and optionally a single world.
+World data-plane tokens use the `wzw_` prefix. Each one works for a single world
+and expires after at most 30 days.
 
 ```typescript
 import {

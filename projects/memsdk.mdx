@@ -21,17 +21,17 @@ list workflows even when the product behavior is conceptually the same.
 
 MemSDK freezes a proven interface instead of inventing a new one. It provides:
 
-- `SupermemoryInterface` as a type-level contract.
+- `MemsdkInterface` as a type-level contract.
 - Zod schemas for runtime request validation.
 - Adapters that prove the contract can map to real backends.
 
 ## Repositories
 
-| Location                                                                                | Purpose                                          |
-| --------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| [memsdk](https://github.com/wazootech/memsdk)                                           | Core interface and schemas                       |
-| [memsdk/packages/letta](https://github.com/wazootech/memsdk/tree/main/packages/letta)   | Letta-backed implementation                      |
-| [memsdk/packages/worlds](https://github.com/wazootech/memsdk/tree/main/packages/worlds) | [Worlds](/projects/worlds)-backed implementation |
+| Location                                                                                | Purpose                                                       |
+| --------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| [memsdk](https://github.com/wazootech/memsdk)                                           | Core interface and schemas                                    |
+| [memsdk/packages/letta](https://github.com/wazootech/memsdk/tree/main/packages/letta)   | Letta-backed implementation                                   |
+| [memsdk/packages/worlds](https://github.com/wazootech/memsdk/tree/main/packages/worlds) | [Worlds](/projects/worlds)-backed adapter, writes only so far |
 
 The adapters used to live in their own `memsdk-letta` and `memsdk-worlds`
 repositories, which are now archived.
@@ -117,16 +117,16 @@ server-side unless browser bundling has been validated for your app.
 Use the core contract to write backend-agnostic app code:
 
 ```typescript
-import type { SupermemoryInterface } from "@wazootech/memsdk";
+import type { MemsdkInterface } from "@wazootech/memsdk";
 
-function buildApp(client: SupermemoryInterface) {
-  return client.search({ q: "project notes" });
+function buildApp(client: MemsdkInterface) {
+  return client.search("user_123", { query: "project notes" });
 }
 ```
 
-`search` is a callable top-level method on the contract. The legacy
-`search.documents`, `search.execute`, and `search.memories` variants are
-deprecated; use `client.search()` for v4 memory search.
+The contract follows version 5 of the Supermemory API. The first argument of
+every call is a namespace, such as a user ID. `SupermemoryInterface` is the
+contract's old name. It still works, but it is deprecated.
 
 ### Raw API to typed results
 
@@ -153,8 +153,8 @@ const client = new LettaMemoryClient({
   apiKey: "sk-your-api-key",
 });
 
-const results = await client.search({ q: "project notes" });
-// results: typed SearchResults from the contract
+const results = await client.search("user_123", { query: "project notes" });
+// results: a typed SearchResponse from the contract
 ```
 
 ### Wire in an adapter
@@ -167,15 +167,11 @@ const client = new LettaMemoryClient({
   apiKey: "sk-your-api-key",
 });
 
-await client.add({
+await client.add("user_123", {
   content: "Dhravya prefers ML over traditional programming.",
-  containerTag: "user_123",
 });
 
-const results = await client.search({
-  q: "ML",
-  containerTag: "user_123",
-});
+const results = await client.search("user_123", { query: "ML" });
 console.log(results.results);
 // [{ id: "mem_123", similarity: 0.93, memory: "Dhravya prefers ML over traditional programming.", ... }]
 ```
