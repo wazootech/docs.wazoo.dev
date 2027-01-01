@@ -1,0 +1,50 @@
+---
+title: "Post-quantum TLS"
+description:
+  "Check how Wazoo protects traffic and which TLS settings your client uses."
+---
+
+## Check a host
+
+The December 18, 2026 scan found hybrid key exchange on all four hosts. Each
+host earned 60 points for traffic and none for certificates.
+
+| Host              | Grade      | Live check                                                                                  |
+| ----------------- | ---------- | ------------------------------------------------------------------------------------------- |
+| wazoo.dev         | C (60/100) | [Website](https://ismywebsitepostquantum.vercel.app/api/v1/check?domain=wazoo.dev)          |
+| console.wazoo.dev | C (60/100) | [Console](https://ismywebsitepostquantum.vercel.app/api/v1/check?domain=console.wazoo.dev)  |
+| api.wazoo.dev     | C (60/100) | [Platform API](https://ismywebsitepostquantum.vercel.app/api/v1/check?domain=api.wazoo.dev) |
+| data.wazoo.dev    | C (60/100) | [Worlds API](https://ismywebsitepostquantum.vercel.app/api/v1/check?domain=data.wazoo.dev)  |
+
+Open a live check to see the latest JSON result. Check `scannedAt` and `grade`.
+Look for `X25519MLKEM768` in `traffic.checks`.
+
+## What hybrid key exchange protects
+
+The scan negotiated TLS 1.3 with forward secrecy. `X25519MLKEM768` combines
+X25519 with the post-quantum algorithm ML-KEM. This helps protect traffic from
+attackers who record it now to decrypt it later.
+
+All four hosts require at least TLS 1.2. They still accept static RSA key
+exchange on TLS 1.2. Those connections lack forward secrecy and post-quantum
+protection.
+
+## Certificates
+
+Hybrid key exchange does not change certificate signatures. Each host served a
+90-day ECDSA P-256 certificate. Google Trust Services' WE1 intermediate also
+uses P-256.
+
+The
+[CA/Browser Forum](https://cabforum.org/working-groups/server/baseline-requirements/requirements/#632-certificate-operational-periods-and-key-pair-usage-periods)
+limits new certificates to 200 days. That limit drops to 100 days on March
+15, 2027.
+
+## Check your API client
+
+[Go 1.24](https://go.dev/doc/godebug) and
+[OpenSSL 3.5](https://docs.openssl.org/3.5/man3/SSL_CTX_set1_curves/) offer
+`X25519MLKEM768` by default. Your app can override these defaults.
+
+Check the negotiated group in your client's TLS logs. TLS 1.3 alone does not
+confirm hybrid key exchange.
