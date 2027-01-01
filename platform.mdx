@@ -16,11 +16,12 @@ Use the Platform API when you are provisioning or managing resources. Use the
 Worlds Data API when an application or agent needs to query or update graph
 state.
 
-Limits are based on the database rows your writes produce. Worlds counts the
-rows written for each account every day and refuses further writes once the
-account reaches its daily limit; reads are never limited. See
-[Pricing](/platform/pricing#usage-limits). Alpha access does not require
-payment.
+Worlds counts the database rows written for each account every day and refuses
+further writes once the account reaches its daily limit. That limit never stops
+reads. See [Pricing](/platform/pricing#usage-limits) for this and other limits.
+Requests have a
+[separate limit](/platform/troubleshooting#too-many-requests-429-or-503). Alpha
+access does not require payment.
 
 The Console is the human-facing control surface for the same platform concepts.
 Some Console flows are still in development and may not be available to every
@@ -36,11 +37,10 @@ user.
   icon="/images/icons/typescript.svg"
   href="/platform/typescript-sdk"
 >
-  Use `@wazootech/worlds-sdk` for embedded graph operations: import, search, and
-  SPARQL.
+  Use `@wazootech/client` to manage worlds, tokens, and usage from TypeScript.
 </Card>
 
   <Card title="Open Console" icon="app-window" href="https://console.wazoo.dev">
-    Open the alpha Console when your account has access.
+    Sign up or sign in to the alpha Console.
   </Card>
 </CardGroup>

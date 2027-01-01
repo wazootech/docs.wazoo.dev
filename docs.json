@@ -69,7 +69,7 @@
     "groups": [
       {
         "group": "Welcome",
-        "pages": ["introduction", "projects", "manifesto", "glossary"]
+        "pages": ["introduction", "projects", "glossary"]
       },
       {
         "group": "Platform",
@@ -77,6 +77,7 @@
           "quickstart",
           "platform/alpha",
           "platform/pricing",
+          "platform/trust",
           "platform",
           "platform/api",
           "platform/typescript-sdk",
@@ -91,7 +92,6 @@
           "projects/wiki",
           "projects/linked-markdown",
           "projects/memsdk",
-          "projects/workspace",
           "projects/wazoobench"
         ]
       },
@@ -102,6 +102,7 @@
           "worlds/first-query",
           "worlds/search",
           "worlds/query",
+          "worlds/fast-queries",
           "worlds/update",
           "worlds/client"
         ]
@@ -119,6 +120,7 @@
           "guides/rdf-objections",
           "guides/multi-wiki",
           "guides/byok-embeddings",
+          "guides/move-a-world",
           "guides/voice-agent"
         ]
       },
@@ -150,16 +152,10 @@
           "integrations/ai-sdk",
           "integrations/claude-code",
           "integrations/codex",
-          "integrations/gemini-api",
           "integrations/grok-bot",
           "integrations/grok-build",
           "integrations/mastra",
-          "integrations/n8n",
-          "integrations/openclaw",
-          "integrations/opencode",
-          "integrations/openai",
-          "integrations/zapier",
-          "integrations/zo"
+          "integrations/opencode"
         ]
       },
       {
@@ -167,42 +163,26 @@
         "pages": [
           "comparisons/index",
           "comparisons/mem0-alternatives",
+          "comparisons/memclaw",
           "comparisons/cocoindex",
-          "comparisons/cognee",
           "comparisons/diy-memory-infra",
-          "comparisons/diy-triplestore",
-          "comparisons/document-databases",
           "comparisons/gbrain",
           "comparisons/google-dataplex",
           "comparisons/google-okf",
-          "comparisons/google-search",
           "comparisons/graphiti",
           "comparisons/hermes",
-          "comparisons/key-value-stores",
           "comparisons/langmem",
-          "comparisons/letta",
           "comparisons/llm-wiki",
-          "comparisons/maindex",
-          "comparisons/mem0",
-          "comparisons/memblock",
-          "comparisons/memclaw",
           "comparisons/memmachine",
           "comparisons/memsearch",
-          "comparisons/memspan",
-          "comparisons/memsync",
-          "comparisons/message-queues",
-          "comparisons/palantir",
           "comparisons/polygres",
-          "comparisons/reducto",
           "comparisons/relational-databases",
           "comparisons/supermemory",
-          "comparisons/textql",
           "comparisons/triplestores",
           "comparisons/trustgraph",
           "comparisons/twilio-memory-store",
           "comparisons/vault-ld",
-          "comparisons/vector-databases",
-          "comparisons/zep"
+          "comparisons/vector-databases"
         ]
       },
       {
@@ -249,7 +229,6 @@
           "GET /worlds/{worldId}",
           "PATCH /worlds/{worldId}",
           "DELETE /worlds/{worldId}",
-          "POST /worlds/{worldId}/undelete",
           "GET /worlds/{worldId}/export",
           "POST /worlds/{worldId}/import",
           "POST /worlds/{worldId}/search",
@@ -286,10 +265,6 @@
           {
             "label": "MemSDK",
             "href": "/projects/memsdk"
-          },
-          {
-            "label": "Workspace",
-            "href": "/projects/workspace"
           }
         ]
       },
@@ -302,10 +277,10 @@
           },
           {
             "label": "API reference",
-            "href": "/reference"
+            "href": "/worlds-api/worlds/list-worlds"
           },
           {
-            "label": "Worlds CLI reference",
+            "label": "Wazoo CLI reference",
             "href": "/reference/cli"
           },
           {
@@ -327,11 +302,19 @@
           },
           {
             "label": "Alpha",
-            "href": "https://wazoo.dev/alpha"
+            "href": "/platform/alpha"
           },
           {
             "label": "Brand",
             "href": "https://wazoo.dev/brand"
+          },
+          {
+            "label": "Pricing",
+            "href": "/platform/pricing"
+          },
+          {
+            "label": "Trust and security",
+            "href": "/platform/trust"
           },
           {
             "label": "Privacy policy",
@@ -372,6 +355,70 @@
   },
   "redirects": [
     {
+      "source": "/comparisons/cognee",
+      "destination": "/comparisons/mem0-alternatives#cognee"
+    },
+    {
+      "source": "/comparisons/diy-triplestore",
+      "destination": "/comparisons/triplestores#running-your-own-triplestore"
+    },
+    {
+      "source": "/comparisons/document-databases",
+      "destination": "/comparisons"
+    },
+    {
+      "source": "/comparisons/google-search",
+      "destination": "/comparisons"
+    },
+    {
+      "source": "/comparisons/key-value-stores",
+      "destination": "/comparisons"
+    },
+    {
+      "source": "/comparisons/letta",
+      "destination": "/comparisons/mem0-alternatives#letta"
+    },
+    {
+      "source": "/comparisons/maindex",
+      "destination": "/comparisons"
+    },
+    {
+      "source": "/comparisons/mem0",
+      "destination": "/comparisons/mem0-alternatives#mem0"
+    },
+    {
+      "source": "/comparisons/memblock",
+      "destination": "/comparisons"
+    },
+    {
+      "source": "/comparisons/memspan",
+      "destination": "/comparisons"
+    },
+    {
+      "source": "/comparisons/memsync",
+      "destination": "/comparisons"
+    },
+    {
+      "source": "/comparisons/message-queues",
+      "destination": "/comparisons"
+    },
+    {
+      "source": "/comparisons/palantir",
+      "destination": "/comparisons"
+    },
+    {
+      "source": "/comparisons/reducto",
+      "destination": "/comparisons"
+    },
+    {
+      "source": "/comparisons/textql",
+      "destination": "/comparisons"
+    },
+    {
+      "source": "/comparisons/zep",
+      "destination": "/comparisons/mem0-alternatives#zep"
+    },
+    {
       "source": "/platform/private-beta",
       "destination": "/platform/alpha"
     },
@@ -382,6 +429,62 @@
     {
       "source": "/integrations/cursor",
       "destination": "/integrations/grok-build"
+    },
+    {
+      "source": "/integrations/agno",
+      "destination": "/integrations/agents-skills-mcp"
+    },
+    {
+      "source": "/integrations/claude-memory-tool",
+      "destination": "/integrations/agents-skills-mcp"
+    },
+    {
+      "source": "/integrations/crewai",
+      "destination": "/integrations/agents-skills-mcp"
+    },
+    {
+      "source": "/integrations/gemini-api",
+      "destination": "/integrations/agents-skills-mcp"
+    },
+    {
+      "source": "/integrations/gemini-live-api",
+      "destination": "/integrations/agents-skills-mcp"
+    },
+    {
+      "source": "/integrations/langchain",
+      "destination": "/integrations/agents-skills-mcp"
+    },
+    {
+      "source": "/integrations/langgraph",
+      "destination": "/integrations/agents-skills-mcp"
+    },
+    {
+      "source": "/integrations/ms-agent-framework",
+      "destination": "/integrations/agents-skills-mcp"
+    },
+    {
+      "source": "/integrations/n8n",
+      "destination": "/integrations/agents-skills-mcp"
+    },
+    {
+      "source": "/integrations/openai",
+      "destination": "/integrations/agents-skills-mcp"
+    },
+    {
+      "source": "/integrations/openclaw",
+      "destination": "/integrations/agents-skills-mcp"
+    },
+    {
+      "source": "/integrations/viasocket",
+      "destination": "/integrations/agents-skills-mcp"
+    },
+    {
+      "source": "/integrations/zapier",
+      "destination": "/integrations/agents-skills-mcp"
+    },
+    {
+      "source": "/integrations/zo",
+      "destination": "/integrations/agents-skills-mcp"
     },
     {
       "source": "/agents",
@@ -398,20 +501,28 @@
       "destination": "/introduction"
     },
     {
+      "source": "/manifesto",
+      "destination": "/introduction"
+    },
+    {
+      "source": "/projects/workspace",
+      "destination": "https://github.com/wazootech/workspace-cli"
+    },
+    {
       "source": "/workspace",
-      "destination": "/projects/workspace"
+      "destination": "https://github.com/wazootech/workspace-cli"
     },
     {
       "source": "/wiki/:slug*",
-      "destination": "/projects/wiki/:slug*"
+      "destination": "/projects/wiki"
     },
     {
       "source": "/linked-markdown/:slug*",
-      "destination": "/projects/linked-markdown/:slug*"
+      "destination": "/projects/linked-markdown"
     },
     {
       "source": "/memsdk/:slug*",
-      "destination": "/projects/memsdk/:slug*"
+      "destination": "/projects/memsdk"
     },
     {
       "source": "/what-were-building",
@@ -427,7 +538,7 @@
     },
     {
       "source": "/skills/wspace",
-      "destination": "/projects/workspace"
+      "destination": "https://github.com/wazootech/workspace-cli"
     },
     {
       "source": "/projects/wiki/templates",

@@ -9,5 +9,16 @@
   "lockFileMaintenance": {
     "enabled": true
   },
-  "minimumReleaseAge": "3 days"
+  "minimumReleaseAge": "3 days",
+  "packageRules": [
+    {
+      "description": "worlds-indexeddb is parked at 0.16.3 and needs that exact SDK version",
+      "matchFileNames": ["agents/package.json"],
+      "matchPackageNames": [
+        "@wazootech/worlds-sdk",
+        "@wazootech/worlds-indexeddb"
+      ],
+      "enabled": false
+    }
+  ]
 }

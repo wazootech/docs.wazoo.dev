@@ -1,6 +1,6 @@
 ---
 title: "Console quickstart"
-description: "From invite to your first query in the Wazoo Web Console UI."
+description: "From sign-up to your first query in the Wazoo Web Console UI."
 ---
 
 <Note>
@@ -8,39 +8,49 @@ description: "From invite to your first query in the Wazoo Web Console UI."
   quickstart](/quickstart).
 </Note>
 
-This guide walks you from your invite email through signing in, creating a
-world, importing data, and running your first graph pattern query (SPARQL).
+This guide walks you through signing up, creating a world, importing data, and
+running your first graph pattern query (SPARQL).
 
 ## Before you start
 
-You need an invite to the Wazoo alpha. Sign up at
-[wazoo.dev/alpha](https://wazoo.dev/alpha).
+You need an email address that can receive a one-time passcode, and you must be
+at least 13 years old. Anyone can sign up, no approval needed, and the alpha is
+free. Wazoo is not available in every country yet.
 
-## 1. Sign in
+## 1. Sign up or sign in
 
-Visit [console.wazoo.dev](https://console.wazoo.dev). Sign in with the email
-address you used to join the alpha. You will receive a one-time passcode.
-
-If your email is not on the allowlist, you will see an error. Contact the team
-if you believe you should have access.
+Visit [console.wazoo.dev](https://console.wazoo.dev). Confirm that you are at
+least 13 years old, choose your country, enter your email address, and enter the
+one-time passcode sent to it. Your account is created the first time you sign
+in.
 
 ## 2. Create a world
 
-After signing in, click **Create world** and enter a display name. The platform
-mints the world's ID; you do not choose one. Use the returned `id` in API
-requests.
+If you already have a world, for example from the
+[Developer quickstart](/quickstart), open it and skip this step. A new account
+can have 1 active world.
 
-## 3. Import data
+Otherwise, click **Create World** and enter a display name. The platform mints
+the world's ID; you do not choose one. Use the returned `id` in API requests.
 
-Click **Import** in the sidebar. Upload a file with graph data. The console
-accepts:
+## 3. Create a world token
+
+Open the **Tokens** tab of the world, enter a name, and click **Create Token**.
+Copy the token, because you can't see it again. The console uses it for this
+world until you close the browser tab. Importing, searching, and running queries
+need it.
+
+## 4. Import data
+
+Open the **Import** tab. Upload a file with graph data. The console accepts:
 
 - JSON quads: an array of objects with `subject`, `predicate`, and `object`
   fields.
-- Plain text: one chunk of text per line, indexed for full-text and vector
-  search.
+- Plain text: one chunk of text per line, indexed for full-text search. For
+  vector search too, [bring your own embedding key](/guides/byok-embeddings).
 
-If you do not have data yet, upload a JSON file with this content:
+If you do not have data yet, upload a JSON file with this content and click
+**Execute Import**:
 
 ```json
 [
@@ -67,9 +77,9 @@ If you do not have data yet, upload a JSON file with this content:
 ]
 ```
 
-## 4. Run your first graph query (SPARQL)
+## 5. Run your first graph query (SPARQL)
 
-Click **SPARQL** in the sidebar. Paste this query and click **Run**:
+Open the **SPARQL** tab. Paste this query and click **Execute Query**:
 
 ```sparql
 PREFIX schema: <https://schema.org/>

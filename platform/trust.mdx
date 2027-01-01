@@ -1,0 +1,104 @@
+---
+title: "Trust and security"
+description:
+  "Where your data is stored, who can reach it, how deletion works, and what
+  Wazoo does not offer during the alpha."
+---
+
+This page describes how the hosted Wazoo Platform handles your data today. To
+manage tokens, see [Security](/contribute/security). For personal information,
+see the [privacy policy](/privacy-policy).
+
+## Where your data is stored
+
+- Cloudflare hosts the platform. World data and account records are stored in
+  Cloudflare D1 databases that run in western North America. You cannot choose
+  another region.
+- D1 encrypts data at rest and in transit. See
+  [Cloudflare's D1 data security page](https://developers.cloudflare.com/d1/reference/data-security/).
+- If you turn on vector search for a world, its vectors and the text they were
+  made from are also stored in Cloudflare Vectorize.
+- Cloudflare also stores logs from the platform's services.
+- The [privacy policy](/privacy-policy#sharing) lists the other providers that
+  process data for Wazoo.
+
+## Who can reach your data
+
+- A platform token (`wzp_`) works across your account. Depending on its scopes,
+  it can manage your worlds, read their data through the MCP server, and create
+  world tokens. Protect it as you would protect the data itself.
+- A world token (`wzw_`) works on one world. With the `data:write` scope, it can
+  change the world's data and settings, and delete the world.
+- A world token expires after at most 30 days. You can limit it to reading, and
+  you can [revoke it](/console/tokens#revoke-a-token) at any time.
+- Wazoo stores a hash of each token, not the token itself, so a lost token
+  cannot be recovered.
+- The Console saves the world tokens you create or add in your browser's session
+  storage, so that its query, search, and import pages can use them. Each
+  browser tab keeps its own copy, and signing out clears them. Until then,
+  anyone who can use that tab can read them.
+- Hosted worlds share one database. The API limits each request to the world its
+  token allows.
+- Wazoo operators can access stored data to run and support the service.
+
+## Embedding provider keys
+
+If you [bring your own embedding key](/guides/byok-embeddings), Wazoo encrypts
+it with AES-256-GCM and never returns it. The text of your world is sent to the
+provider you chose, to create embeddings. Your search queries are sent there
+too.
+
+## Deletion and export
+
+- A deleted world stops serving data immediately. You can restore it for 30
+  days. After that, a daily job deletes its facts, text, vectors, and change
+  records. The job removes a limited number of records each day across all
+  worlds, so a large world can take weeks to clear.
+- A record of the world itself, such as its ID and dates, is kept.
+- Cloudflare keeps database backups for up to 30 days after data is removed. In
+  total, data can remain for 60 days or more after you delete a world.
+- You can export your account data and delete your account from Settings in the
+  Console. Deleting your account also marks your worlds for deletion, and you
+  can't restore them.
+- To undo a deletion, see
+  [Restore a deleted world](/platform/troubleshooting#restore-a-deleted-world).
+- You can export a world's data while the world is active. Export it before you
+  delete the world. See [Export](/console/export).
+
+## Change records
+
+A world can record when each fact was written or removed, by which API key, and
+from what source. This is a setting on each world. It is on in new worlds, and
+changes made while it is off are not recorded. The records of a removed fact,
+with the name of its source, stay until the world is erased. They hold an ID
+made from the fact, not its text.
+
+## What Wazoo does not offer
+
+During the alpha, Wazoo does not have:
+
+- SOC 2 or ISO 27001 certification, or a HIPAA agreement. Cloudflare's own
+  certifications do not cover Wazoo.
+- A choice of data region.
+- Single sign-on through your company's identity provider. Sign-in uses a
+  one-time passcode sent by email.
+- An audit log of account activity that you can read.
+- An uptime guarantee.
+
+Consider these limits before you store sensitive or regulated data.
+
+## Report a security problem
+
+Email [ethan@wazoo.dev](mailto:ethan@wazoo.dev). Do not open a public issue.
+
+Include:
+
+- What the problem is and what someone could do with it.
+- The steps to reproduce it.
+- The URL, or the package and version, that it affects.
+
+Do not include:
+
+- Tokens, passwords, or keys, even expired ones. Say which kind you found and
+  where.
+- Personal data or data from a world that is not yours.

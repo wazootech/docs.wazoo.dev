@@ -7,13 +7,13 @@ description:
 
 ## At a glance
 
-|                   | Worlds                                   | DIY memory stack                                        |
-| :---------------- | :--------------------------------------- | :------------------------------------------------------ |
-| Graph model       | RDF triples                              | Custom schema or relational tables                      |
-| Retrieval         | Hybrid search + pattern queries (SPARQL) | Custom vector + SQL index queries                       |
-| Provenance        | Recorded as data in named graphs         | Custom versioning & logging tables                      |
-| Ingestion         | Import API                               | Custom ETL pipeline & queues                            |
-| Pieces to operate | One engine                               | Postgres, pgvector, queue worker, ETL script, audit log |
+|                   | Worlds                            | DIY memory stack                                        |
+| :---------------- | :-------------------------------- | :------------------------------------------------------ |
+| Graph model       | RDF triples                       | Custom schema or relational tables                      |
+| Retrieval         | Keyword or hybrid search + SPARQL | Custom vector + SQL index queries                       |
+| Provenance        | Recorded as data in named graphs  | Custom versioning & logging tables                      |
+| Ingestion         | Import API                        | Custom ETL pipeline & queues                            |
+| Pieces to operate | One engine                        | Postgres, pgvector, queue worker, ETL script, audit log |
 
 ## The maintenance cost of a DIY memory stack
 
@@ -37,8 +37,8 @@ The work that actually adds up:
   has to operate it.
 
 Worlds handles these cases directly. Facts are RDF quads in named graphs, and
-retrieval combines vector similarity, keyword search, and pattern matching
-(SPARQL) in a single engine.
+retrieval combines keyword search and pattern matching (SPARQL) in a single
+engine, plus vector similarity once you bring an embedding key.
 
 ## When Worlds fits
 
@@ -55,7 +55,7 @@ retrieval combines vector similarity, keyword search, and pattern matching
 
 ## Coexistence
 
-The `@wazootech/worlds-postgres` and `@wazootech/worlds-libsql`
-[adapters](/contribute/self-host) let a world run inside the database you
-already operate. Your data stays where it is, and Worlds becomes the context
-engine that makes it queryable by agents.
+The `@wazootech/worlds-sqlite` and `@wazootech/worlds-cloudflare`
+[adapters](/contribute/self-host) let a world run in a SQLite file or a
+Cloudflare D1 database that you operate. Your data stays where it is, and Worlds
+becomes the context engine that makes it queryable by agents.

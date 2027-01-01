@@ -19,7 +19,9 @@ wazoo tokens list [options]
 
 ### `wazoo tokens create`
 
-Create a new API token with a descriptive label.
+Create a new API token with a descriptive label. The token you sign in with
+needs the `users.write` scope, which new tokens don't have unless you choose it
+in the Console.
 
 ```bash
 wazoo tokens create -n <name> [options]

@@ -11,7 +11,7 @@ with examples you can run against a world.
 
 ## Prerequisites
 
-- A Wazoo alpha account. Sign up at [wazoo.dev/alpha](https://wazoo.dev/alpha).
+- A Wazoo account. Sign up at [console.wazoo.dev](https://console.wazoo.dev).
 - A world token (`wzw_`) with the `data:read` and `data:write` scopes, generated
   on the [Console tokens page](/console/tokens), exported as `WORLDS_TOKEN`.
 - A world ID, exported as `WORLD_ID`.
@@ -112,8 +112,9 @@ The example data above has no schema. The next section adds one without
 rewriting the existing facts.
 
 A hosted world checks every write against the shapes in its graph
-`https://wazoo.dev/ns/worlds#shapes`, and refuses a write that breaks them with
-a 422. The check is on by default, with a per-world opt-out (`shacl: false`).
+`https://schema.wazoo.dev/ShapesGraph`, and refuses a write that breaks them
+with a 422. The check is on by default, with a per-world opt-out
+(`shacl: false`).
 
 ## How does a schema change work?
 

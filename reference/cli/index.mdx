@@ -9,24 +9,23 @@ worlds, manage API tokens, and perform graph data operations from your terminal.
 
 ## Installation
 
-The CLI is not published as a package, so do not install one with a similar
-name. Run it from its [repository](https://github.com/wazootech/wazoo-cli), with
-Node.js and [pnpm](https://pnpm.io/installation):
+Install the CLI from npm. It needs Node.js 22 or newer:
 
 ```bash
-git clone https://github.com/wazootech/wazoo-cli.git
-cd wazoo-cli
-pnpm install
-pnpm run build
-node bin/wazoo.js --help
+npm install -g @wazootech/cli
+wazoo --help
 ```
 
-These docs write `wazoo` for `node bin/wazoo.js`. In Bash, run this in the
-`wazoo-cli` folder to make the examples work as written:
+To run it without installing it:
 
 ```bash
-alias wazoo="node $PWD/bin/wazoo.js"
+npx @wazootech/cli --help
 ```
+
+The package is `@wazootech/cli`, and `wazoo` is only the command name. Wazoo
+does not publish the CLI under any other package name, so do not install one
+with a similar name. To run it from source, see its
+[repository](https://github.com/wazootech/wazoo-cli).
 
 ## Global options
 

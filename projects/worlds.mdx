@@ -1,7 +1,8 @@
 ---
 title: "Worlds"
 description:
-  "Worlds gives agents infinite context through verifiable knowledge graphs."
+  "Worlds gives agents verifiable memory: facts in a knowledge graph that they
+  can query exactly."
 ---
 
 Worlds is Wazoo's context engine. It stores facts as knowledge graphs, exposes
@@ -19,18 +20,20 @@ discard the rest, instead of keeping every message.
 - **SPARQL queries**: Declarative graph traversal and reasoning.
 - **API and CLI surfaces**: Programmatic and terminal workflows for creating,
   importing, exporting, searching, and querying worlds.
-- **Edge-ready adapters**: LibSQL/Turso backends for durable deployments.
+- **Storage adapters**: SQLite and Cloudflare D1 backends for durable
+  deployments.
 
 ## Repositories
 
-| Repository                                                                            | Purpose                              |
-| ------------------------------------------------------------------------------------- | ------------------------------------ |
-| [worlds-sdk-ts](https://github.com/wazootech/worlds-sdk-ts)                           | Core SDK and in-memory backend       |
-| [worlds-client](https://github.com/wazootech/worlds-api/tree/main/clients/typescript) | Generated data-plane HTTP client     |
-| [worlds-libsql](https://github.com/wazootech/worlds-libsql)                           | LibSQL/Turso adapter                 |
-| [worlds-api](https://github.com/wazootech/worlds-api)                                 | Hosted Worlds Data API               |
-| [wazoobench](https://github.com/wazootech/wazoobench)                                 | Memory-lift benchmarks for agents    |
-| [sparql-engine](https://github.com/wazootech/sparql-engine)                           | Native SPARQL engine and SqliteStore |
+| Repository                                                                                    | Purpose                           |
+| --------------------------------------------------------------------------------------------- | --------------------------------- |
+| [worlds-sdk-ts](https://github.com/wazootech/worlds-sdk-ts)                                   | Core SDK and in-memory backend    |
+| [worlds-client](https://github.com/wazootech/worlds-api/tree/main/clients/typescript)         | Generated data-plane HTTP client  |
+| [worlds-sqlite](https://github.com/wazootech/worlds-sdk-ts/tree/main/packages/sqlite)         | SQLite adapter                    |
+| [worlds-cloudflare](https://github.com/wazootech/worlds-sdk-ts/tree/main/packages/cloudflare) | Cloudflare D1 adapter             |
+| [worlds-api](https://github.com/wazootech/worlds-api)                                         | Hosted Worlds Data API            |
+| [wazoobench](https://github.com/wazootech/wazoobench)                                         | Memory-lift benchmarks for agents |
+| [sparql-engine](https://github.com/wazootech/sparql-engine)                                   | Native SPARQL engine              |
 
 ## Quickstart
 
@@ -48,12 +51,16 @@ Hosted Worlds has two surfaces:
 
 ### Prerequisites
 
-1. [Get access to the hosted Wazoo alpha](/platform/alpha).
+1. [Sign up for the hosted Wazoo alpha](/platform/alpha).
 2. Generate a platform token (`wzp_`) from the
    [Console tokens page](/console/tokens).
 3. Save it as `WAZOO_PLATFORM_TOKEN`.
 
 ### Create a world
+
+If you already have a world,
+[list your worlds](/worlds/first-query#1-create-a-world), set `WORLD_ID` to its
+`id`, and skip this request. A new account can have 1 active world.
 
 ```bash
 curl -s -X POST "https://api.wazoo.dev/v1/worlds" \
@@ -95,7 +102,7 @@ curl -s -X POST "https://data.wazoo.dev/worlds/$WORLD_ID/import" \
   -H "Content-Type: application/json" \
   -d '{
     "contentType": "application/json",
-    "data": "[{\"subject\":\"urn:user:person\",\"predicate\":\"https://wazoo.dev/#uses\",\"object\":\"urn:wazoo:worlds\"}]"
+    "data": "[{\"subject\":\"urn:user:person\",\"predicate\":\"https://example.com/uses\",\"object\":\"urn:wazoo:worlds\"}]"
   }'
 ```
 
@@ -114,7 +121,7 @@ curl -s -X POST "https://data.wazoo.dev/worlds/$WORLD_ID/sparql" \
   -H "Authorization: Bearer $WORLDS_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
-    "query": "PREFIX wazoo: <https://wazoo.dev/#> SELECT ?resource WHERE { <urn:user:person> wazoo:uses ?resource }"
+    "query": "PREFIX ex: <https://example.com/> SELECT ?resource WHERE { <urn:user:person> ex:uses ?resource }"
   }'
 ```
 
@@ -167,7 +174,7 @@ await client.import({
   source: {
     kind: "serialized",
     data: `
-      <urn:user:person> <https://wazoo.dev/#uses> <urn:wazoo:worlds> .
+      <urn:user:person> <https://example.com/uses> <urn:wazoo:worlds> .
       <urn:wazoo:worlds> <https://schema.org/name> "Worlds" .
     `,
     contentType: "text/turtle",
@@ -177,7 +184,7 @@ await client.import({
 const results = await client.search({ query: "worlds" });
 const response = await client.sparql({
   query:
-    "SELECT ?resource WHERE { <urn:user:person> <https://wazoo.dev/#uses> ?resource }",
+    "SELECT ?resource WHERE { <urn:user:person> <https://example.com/uses> ?resource }",
 });
 ```
 
@@ -185,13 +192,13 @@ The `sparqlEngine` option accepts any implementation of `SparqlEngineInterface`.
 The native [WazooSparqlEngine](https://github.com/wazootech/sparql-engine)
 implements that interface and is the engine used here.
 
-Durable embedded backends are published as separate packages, including
-`@wazootech/worlds-libsql` (LibSQL/Turso) and `@wazootech/worlds-postgres`.
+Durable embedded backends are published as separate packages:
+`@wazootech/worlds-sqlite` and `@wazootech/worlds-cloudflare` (D1).
 
 ### Next steps
 
 - [Search](/worlds/search)
 - [Query](/worlds/query)
 - [Update](/worlds/update)
-- [Worlds API](/reference)
+- [Worlds API](https://docs.wazoo.dev/worlds-api/worlds/list-worlds)
 - [Wazoobench](/projects/wazoobench)

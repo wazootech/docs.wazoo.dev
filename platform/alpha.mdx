@@ -5,15 +5,19 @@ description:
   and the Platform API."
 ---
 
-The Wazoo Platform is in alpha. Sign up to get access to hosted Worlds, the
-Console, and the Platform API.
+The Wazoo Platform is in alpha. Sign up to use hosted Worlds, the Console, and
+the Platform API.
 
 ## Sign up
 
-Visit [wazoo.dev/alpha](https://wazoo.dev/alpha) and fill out the form. After
-you're added to the allowlist, you can sign in to the
-[Console](https://console.wazoo.dev) with your email. Sign-in uses a one-time
-passcode (WorkOS).
+Anyone can sign up, no approval needed, in the
+[Console](https://console.wazoo.dev). You need:
+
+- A verified email address. Sign-in sends it a one-time passcode (WorkOS).
+- To confirm that you are at least 13 years old.
+- To choose your country. Wazoo is not available in every country yet.
+
+Your account is created the first time you sign in.
 
 ## What's included
 
@@ -26,28 +30,50 @@ passcode (WorkOS).
 
 ## Alpha status
 
-The Platform API is public-facing and production-oriented. Some Console flows
-are still in development and may not be available to every user. Alpha access
-does not require payment.
+The Platform API is public-facing and production-oriented. Alpha access does not
+require payment.
 
 ## Known limitations
 
 These are active limitations during the alpha:
 
-- Data-plane API: the Worlds Data API is stable but may see breaking changes
-  before general availability.
-- Console flows: some Console features are still in development and may not be
-  available to every user.
-- No self-service signup: access is managed through a manual allowlist.
-- Free, with limits: alpha access is free and paid plans are not available yet.
-  A daily write limit and a limit of 10 active Worlds apply, and both may be
-  adjusted. See [Pricing](/platform/pricing#usage-limits).
+- Data-plane API: the Worlds Data API can still change in ways that break
+  existing code before general availability
+  ([worlds-sdk-ts#465](https://github.com/wazootech/worlds-sdk-ts/issues/465)).
+- Free, with limits: alpha access is free and paid plans are not available yet
+  ([wazoo-api#12](https://github.com/wazootech/wazoo-api/issues/12)). A daily
+  write limit and a limit on active Worlds apply, and both may be adjusted.
+  Accounts created from December 24, 2026 (UTC) can have 1 active World, and
+  earlier ones 10. Storage is limited too, and a deleted World uses it for 30
+  more days. See [Pricing](/platform/pricing#usage-limits).
 - Search: the hosted alpha uses full-text search by default. To add vector
   search to a world, [bring your own embedding key](/guides/byok-embeddings).
-  Successful imports rebuild the full-text projection, but the manual
-  [Reindex](/console/reindex) action currently reports completion without
-  rebuilding.
-- Mobile responsiveness: the console is optimized for desktop browsers.
+  After a reindex, new vectors can take a few minutes to appear in search.
+- Mobile screens: the console is designed for desktop browsers
+  ([wazoo-console#203](https://github.com/wazootech/wazoo-console/issues/203)).
+
+### Known bugs
+
+We know about these, and will fix them in later releases:
+
+- Search can miss text that you add while a reindex of the same world runs. A
+  reindex that is cut off can also leave text out. The facts stay stored. Run
+  the reindex again while nothing else writes to the world
+  ([worlds-sdk-ts#513](https://github.com/wazootech/worlds-sdk-ts/issues/513),
+  [worlds-api#426](https://github.com/wazootech/worlds-api/issues/426)).
+- Some rare SPARQL queries give a wrong answer without an error:
+  - `HAVING` does nothing in a query that has no `GROUP BY` and no aggregate.
+    Use `FILTER` instead
+    ([sparql-engine#418](https://github.com/wazootech/sparql-engine/issues/418)).
+  - A variable with the name of a built-in JavaScript property, such as
+    `?constructor`, can lose rows. Use another name
+    ([sparql-engine#426](https://github.com/wazootech/sparql-engine/issues/426)).
+  - `NOW()` can change within one query
+    ([sparql-engine#425](https://github.com/wazootech/sparql-engine/issues/425)).
+  - `BNODE("a")` can return two different nodes for one row
+    ([sparql-engine#435](https://github.com/wazootech/sparql-engine/issues/435)).
+- Two updates of the same fact at the same time can leave two values. See
+  [how to avoid this](/worlds/fast-queries#avoid-two-values).
 
 ## Privacy
 
@@ -57,7 +83,7 @@ handles personal information and users under 13.
 
 ## Next steps
 
-- [Getting started](/getting-started): onboarding from invite to first query.
+- [Getting started](/getting-started): from sign-up to first query.
 - [Console overview](/console/overview): explore console features.
-- [Quickstart](/quickstart): connect to the API in 2 minutes.
+- [Quickstart](/quickstart): create a world with the API.
 - [Troubleshooting](/platform/troubleshooting): common errors and fixes.

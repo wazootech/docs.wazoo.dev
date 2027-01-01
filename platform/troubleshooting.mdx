@@ -3,16 +3,16 @@ title: "Troubleshooting"
 description: "Common errors and solutions for the Wazoo Platform."
 ---
 
-## Allowlist errors
+## Sign-in issues
 
-### Not on the allowlist
+### Sent back to the sign-in page
 
-Your email has not been added to the alpha allowlist. This can happen if:
+The Console returns you to the sign-in page without creating an account if:
 
-- You signed up but have not been approved yet.
-- You signed in with a different email than the one you used to sign up.
-
-Contact the team if you believe you should have access.
+- You have not confirmed that you are at least 13 years old. Tick the box on the
+  sign-in page and continue.
+- Your email address is not verified. Sign in again with the one-time passcode
+  sent to your email.
 
 ## Token issues
 
@@ -23,8 +23,9 @@ Your token is malformed or has been revoked. Generate a new token from the
 
 ### Token expired
 
-World tokens do not expire by default but can be revoked. Platform tokens may
-have a limited lifespan depending on how they were created.
+World tokens expire after at most 30 days. Generate a new one from the
+[tokens page](/console/tokens) in the console. Platform tokens may have a
+limited lifespan depending on how they were created.
 
 ### Unauthorized
 
@@ -42,7 +43,74 @@ the world ID under your account.
 
 Call `GET /v1/worlds` with the same platform token. If the world appears, retry
 your request with its `id` instead of its display name. If it's missing, check
-that your token belongs to the account that owns the world.
+that your token belongs to the account that owns the world. The list leaves out
+deleted worlds: see [Restore a deleted world](#restore-a-deleted-world).
+
+### Restore a deleted world
+
+You can restore a world for 30 days after you delete it. The Console has no
+button for this, so use the Platform API or the
+[TypeScript SDK](/platform/typescript-sdk#worlds).
+
+You need:
+
+- A [platform token](/console/tokens#token-types) (`wzp_`) with the
+  `worlds.write` scope. Tokens have it unless you chose other scopes. A world
+  token can delete its world, but not restore it.
+- Room for one more world within your [world limit](#world-limit-reached-429). A
+  deleted world doesn't count toward it, but a restored one does.
+
+<Steps>
+  <Step title="Find the world ID">
+    Skip this step if you know the ID. Otherwise, export your account data. In
+    the `worlds` list of the response, look for the world's `displayName` with
+    the `state` `deleted`, and copy its `id`.
+
+    ```bash
+    curl -s "https://api.wazoo.dev/v1/users/me/export" \
+      -H "Authorization: Bearer $WAZOO_PLATFORM_TOKEN"
+    ```
+
+    This request needs the `users.read` scope. Settings in the Console exports
+    the same data as a file.
+
+  </Step>
+  <Step title="Restore the world">
+    Replace the example ID with yours:
+
+    ```bash
+    export WORLD_ID="w_01jd8x5mqv7k3n9r2t4w6y8z0b"
+
+    curl -s -X POST "https://api.wazoo.dev/v1/worlds/$WORLD_ID/undelete" \
+      -H "Authorization: Bearer $WAZOO_PLATFORM_TOKEN"
+    ```
+
+    The response is `200` with the world, and its `state` is `ACTIVE`.
+
+  </Step>
+</Steps>
+
+The world comes back with its ID, facts, text, vectors, settings, and change
+records. Its world tokens work again, except those that expired or that you
+revoked. If they all expired,
+[create a new one](/console/tokens#create-a-token).
+
+This also works for a world that was deleted with a world token.
+
+If the request fails, the code says why:
+
+| Status | Code                         | What it means                                                              |
+| :----- | :--------------------------- | :------------------------------------------------------------------------- |
+| 400    | `WORLD_RESTORE_EXPIRED`      | The 30 days are over. The world can't be restored.                         |
+| 400    | `FAILED_PRECONDITION`        | The world is not deleted.                                                  |
+| 401    | `UNAUTHENTICATED`            | The token is not a valid platform token.                                   |
+| 403    | `PERMISSION_DENIED`          | The token lacks a scope, or Wazoo suspended the world. See the message.    |
+| 404    | `NOT_FOUND`                  | Your account has no world with this ID.                                    |
+| 409    | `WORLD_RESTORE_BLOCKED`      | The world can't be restored as things are now. See the message.            |
+| 410    | `WORLD_GONE`                 | The world's data no longer exists.                                         |
+| 429    | `RESOURCE_EXHAUSTED`         | Your account is at its world limit. Delete another world first.            |
+| 502    | `WORLD_UNDELETE_FAILED`      | Something failed on our side. Try again in a moment.                       |
+| 503    | `WORLD_DATABASE_UNAVAILABLE` | The world's database can't be reached. Try again if `retryable` is `true`. |
 
 ## Connection issues
 
@@ -53,7 +121,8 @@ behind a corporate VPN, you may need to allowlist the domain.
 
 ### API returns 502 or 503
 
-The service is temporarily unavailable. Wait a few minutes and retry.
+The service is temporarily unavailable. Wait a few minutes and retry. If the
+code is `SERVER_BUSY`, see [Too many requests](#too-many-requests-429-or-503).
 
 ## Import errors
 
@@ -70,6 +139,21 @@ The JSON file must contain an array of objects, each with `subject`,
 
 ## Limits
 
+### Too many requests (429 or 503)
+
+The Worlds Data API (`data.wazoo.dev`) limits requests, including reads:
+
+- `429` with the code `RATE_LIMITED`: too many requests came with the same world
+  token. Each token can send about 120 requests a minute, with bursts of
+  about 60. The API can run in several places that count separately, so the
+  exact limit varies. Through the MCP server, requests from other accounts can
+  cause this too.
+- `503` with the code `SERVER_BUSY`: there is no room for another SPARQL request
+  right now. Requests from other accounts can cause this too.
+
+The refused request did not run. Wait for the number of seconds in the
+`Retry-After` header, then send it again.
+
 ### Write limit reached (429)
 
 A write returns `429` with the code `WRITE_BUDGET_EXCEEDED` and a message that
@@ -85,9 +169,24 @@ daily limit allows. Nothing from the refused request was written.
 
 ### World limit reached (429)
 
-Creating a World returns `429` with the code `RESOURCE_EXHAUSTED` when your
-account already holds 10 active Worlds. Delete a World you no longer need, or
-contact the Wazoo team.
+Creating or restoring a World returns `429` with the code `RESOURCE_EXHAUSTED`
+when your account already has as many active Worlds as it can: 1 if it was
+created from December 24, 2026 (UTC), else 10. `quota.limitQuantity` in the
+response is your limit.
+
+Delete a World to make room for another. You can
+[restore it](#restore-a-deleted-world) for 30 days, once you have room again.
+Export it first if you want to keep its data for longer.
+
+### Storage limit reached (413)
+
+A write returns `413` with the reason `STORAGE_LIMIT_EXCEEDED` when the World or
+your account has no storage left for it. Nothing from the refused request was
+stored. See the [limits](/platform/pricing#storage).
+
+Delete facts first in a request of their own, or write less. Deleting the World
+does not free its storage at once: a deleted World still uses it for 30 days. To
+free it now, delete the facts before you delete the World.
 
 ## Search issues
 
@@ -99,10 +198,10 @@ available in the hosted alpha.
 
 ### Search results are stale
 
-A successful hosted import rebuilds the full-text search projection. The manual
-[Reindex](/console/reindex) action currently returns `completed` without
-rebuilding. If SPARQL finds the quads but search does not, contact the Wazoo
-team rather than retrying Reindex.
+A successful hosted import rebuilds the full-text search projection. If SPARQL
+finds the quads but search does not, run [Reindex](/console/reindex), which
+rebuilds the projection from the stored quads. If search is still stale, contact
+the Wazoo team.
 
 ## Verify a world is working
 

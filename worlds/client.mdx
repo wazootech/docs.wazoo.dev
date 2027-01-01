@@ -56,6 +56,10 @@ const client = createClient({
 
 ## List worlds
 
+`listWorlds` needs a key for a whole namespace, which you can create on a
+self-hosted API. A hosted world token gets a 403, so list hosted worlds with
+[`@wazootech/client`](/platform/typescript-sdk#worlds).
+
 ```ts
 const response = await listWorlds({ client });
 
@@ -74,7 +78,7 @@ import { searchWorld } from "@wazootech/worlds-client";
 const response = await searchWorld({
   client,
   path: { worldId: "w_01jd8x5mqv7k3n9r2t4w6y8z0b" },
-  body: { query: "Ethan's manager", limit: 5 },
+  body: { query: "Ethan", limit: 5 },
 });
 
 for (const result of response.data?.results ?? []) {

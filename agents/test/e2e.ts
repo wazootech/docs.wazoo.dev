@@ -19,6 +19,8 @@ import {
 } from "./harness.ts";
 import { checkDefaultModel } from "./default-model.ts";
 import { checkCleanLoad, checkFirstRun } from "./first-run.ts";
+import { checkReturningVisitor } from "./returning-visitor.ts";
+import { checkShapes } from "./shapes.ts";
 
 const browser: Browser = await chromium.launch({
   headless: true,
@@ -106,6 +108,12 @@ await check(
     assert.match(await runProposal(page, true), /act_on_fact: succeeded/);
     await context.close();
   },
+);
+
+await check("shapes: each one still rejects bad data", () => checkShapes());
+
+await check("returning visitor: old facts carried over, still checked", () =>
+  checkReturningVisitor(browser),
 );
 
 await check("peer: consent first, decline means no contact", async () => {
