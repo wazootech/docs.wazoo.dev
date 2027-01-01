@@ -16,7 +16,7 @@ The documentation covers:
 
 ## Development
 
-[Mintlify CLI](https://www.npmjs.com/package/mintlify):
+[Mintlify CLI](https://npmx.dev/package/mintlify):
 
 ```bash
 pnpm install
